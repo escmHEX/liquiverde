@@ -5,6 +5,7 @@ import type { Item, Store } from '../store'
 import BarcodeLookup from './BarcodeLookup'
 import './market.css'
 import MarketFooter from './MarketFooter'
+import { Indicators } from '../basket/Impact'
 
 // Keep the first, last and nearby pages accessible without rendering a long list.
 function pageLinks(page: number, last: number): (number | null)[] {
@@ -46,6 +47,7 @@ function ProductCard({ item, store, eager }: { item: Item; store: Store; eager: 
         <span className="market-product-brand">{item.brand}</span>
         <h3>{item.name}</h3>
         <span className="market-product-size">{item.size}</span>
+        <Indicators score={item.score} co2Grams={item.co2Grams} />
         <div className="market-card-price">
           <strong>{store.money(item.price)}</strong>
           {quantity > 0 && <small>{quantity} en tu lista</small>}
@@ -186,8 +188,8 @@ export default function Market(s: Store) {
           <section className="market-hero" aria-labelledby="market-title">
             <img src={haul} width="1983" height="793" alt="" fetchPriority="high" />
             <div className="market-hero-copy">
-              <h1 id="market-title">Arma tu lista de compras</h1>
-              <p>Elige tus productos y revisa si te alcanza el presupuesto.</p>
+              <h1 id="market-title">¿Cuánto puedes ahorrar?</h1>
+              <p>Agrega tus productos para ver el ahorro y la huella de carbono de tu compra.</p>
               <button className="market-primary" type="button" onClick={goToProducts}>
                 Explorar productos <ArrowDown size={17} aria-hidden="true" />
               </button>

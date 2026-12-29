@@ -4,7 +4,7 @@ import { money, photo, type Item, type Store } from './store'
 import './base.css'
 import Market from './catalog/Market'
 import { useCatalog } from './catalog/useCatalog'
-import BasketPanel from './basket/BasketPanel'
+import BasketPanel, { type Preferences } from './basket/BasketPanel'
 
 interface BasketEntry {
   item: Item
@@ -19,6 +19,7 @@ interface Detail {
 
 function Shop() {
   const { groups, ...catalogState } = useCatalog()
+  const [preferences, savePreferences] = useState<Preferences>({ budget: '', priority: 'balanced' })
   const [basket, setBasket] = useState<BasketEntry[]>([])
   const [panel, setPanel] = useState<Detail | 'cart' | null>(null)
   const [notice, setNotice] = useState<{ text: string } | null>(null)
@@ -101,6 +102,8 @@ function Shop() {
       {panel && (
         <BasketPanel
           store={store}
+          preferences={preferences}
+          savePreferences={savePreferences}
           panel={panel === 'cart' ? panel : panel.item}
           close={() => setPanel(null)}
         />

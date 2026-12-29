@@ -63,6 +63,14 @@ El precio recibe el máximo hasta el 50 % de la referencia y cero desde el 130 %
 
 La suma se calcula con fracciones de enteros `BigInt` y se redondea una sola vez, con los medios puntos hacia arriba. El entero publicado es la unidad que se optimiza. Una puntuación alta puede reflejar ventajas sociales o económicas aunque las emisiones sean mayores.
 
+En **Mi lista**, el puntaje de la compra sugerida es el promedio por unidad. Para cada producto elegido, $s_i$ representa su puntaje y $q_i$ su cantidad.
+
+$$
+\bar{s} = \frac{\sum_i q_i s_i}{\sum_i q_i}
+$$
+
+Solo se redondea el valor que se muestra en pantalla. La huella de la compra suma los gramos de CO2e de todas las unidades. La tienda usa el total original como límite y aplica el menor de los dos valores si se indica un presupuesto. El ejemplo de la API permite explorar también límites superiores.
+
 ## 3. Mochila multiobjetivo de elección múltiple
 
 Sean $q_i$ la cantidad solicitada, $B$ el presupuesto y $x_{ij}$ la elección del producto $j$ para la línea $i$. La restricción de una elección por línea impide ahorrar eliminando artículos.

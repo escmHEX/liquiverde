@@ -75,7 +75,7 @@
   flex-shrink: 0;
   border-radius: 11px;
   background: var(--market-accent);
-  color: var(--market-primary-dark);
+  color: #00673d;
 }
 
 .market-search {
@@ -449,7 +449,6 @@
   align-items: baseline;
   flex-wrap: wrap;
   gap: 3px 7px;
-  margin-top: auto;
   padding: 12px 0 9px;
 }
 
@@ -664,4 +663,14 @@
   .market-list-button span {
     display: none;
   }
+}
+
+.market-card-body .market-product-size {
+  margin-bottom: 9px;
+}
+
+.market-card-body .indicators {
+  padding-top: 8px;
+  border-top: 1px solid #eeeef4;
+  margin: auto 0 3px;
 }
