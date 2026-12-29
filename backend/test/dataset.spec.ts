@@ -6,11 +6,34 @@ import { productSchema } from '../src/contracts/schemas'
 
 const products: Product[] = seedProducts
 
+const addedFormats = [
+  ['skim-milk', 'Lácteos', '1 L'],
+  ['cream', 'Lácteos', '200 ml'],
+  ['cream-cheese', 'Lácteos', '200 g'],
+  ['condensed-milk', 'Lácteos', '397 g'],
+  ['chocolate-milk', 'Lácteos', '1 L'],
+  ['sponge', 'Aseo del hogar', '3 unidades'],
+  ['softener', 'Aseo del hogar', '1 L'],
+  ['toilet-paper', 'Aseo del hogar', '4 rollos de 30 m'],
+  ['adult-diapers-m', 'Cuidado personal', '16 unidades'],
+  ['adult-diapers-l', 'Cuidado personal', '16 unidades'],
+  ['wipes', 'Cuidado personal', '80 unidades'],
+  ['liquid-soap', 'Cuidado personal', '250 ml'],
+  ['toothbrush', 'Cuidado personal', '2 unidades'],
+  ['sparkling-water', 'Bebidas', '1,5 L'],
+  ['cola', 'Bebidas', '1,5 L'],
+  ['orange-soda', 'Bebidas', '1,5 L'],
+  ['apple-juice', 'Bebidas', '1 L'],
+  ['iced-tea', 'Bebidas', '500 ml'],
+  ['sports-drink', 'Bebidas', '500 ml'],
+  ['tonic', 'Bebidas', '350 ml'],
+] as const
+
 describe('demo product dataset', () => {
   it('contains unique products accepted by the production schema', () => {
-    expect(products).toHaveLength(100)
+    expect(products).toHaveLength(180)
     expect(new Set(products.map((product) => product.category)).size).toBe(5)
-    expect(new Set(products.map((product) => product.groupId)).size).toBe(25)
+    expect(new Set(products.map((product) => product.groupId)).size).toBe(45)
     expect(new Set(products.map((product) => product.id)).size).toBe(products.length)
 
     for (const product of products) {
@@ -18,6 +41,22 @@ describe('demo product dataset', () => {
       expect(result.success, `${product.id}: ${result.error?.message ?? ''}`).toBe(true)
     }
   })
+
+  it.each(addedFormats)(
+    'gives %s the requested category, size and brand IDs',
+    (groupId, category, size) => {
+      const brandGroup = category === 'Lácteos' || category === 'Bebidas' ? 'rice' : 'detergent'
+      const expectedIds = products
+        .filter((product) => product.groupId === brandGroup)
+        .map((product) => groupId + product.id.slice(brandGroup.length))
+      const group = products.filter((product) => product.groupId === groupId)
+
+      expect(group.map((product) => product.id).sort()).toEqual(expectedIds.sort())
+      for (const product of group) {
+        expect(product).toMatchObject({ category, size })
+      }
+    },
+  )
 
   it('preserves the unit, attributes the selected footprint and calculates exact savings for every brand', () => {
     for (const original of products) {
@@ -74,6 +113,7 @@ describe('demo product dataset', () => {
     }
 
     for (const [groupId, group] of groups) {
+      expect(group, groupId).toHaveLength(4)
       expect(new Set(group.map((p) => p.brand)).size, groupId).toBe(4)
       expect(new Set(group.map(score)).size, groupId).toBeGreaterThan(1)
       const [{ category, name, referencePrice, size }] = group
