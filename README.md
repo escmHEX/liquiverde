@@ -10,7 +10,7 @@ Instala Docker Desktop o Docker Engine con Compose v2 y abre una terminal en la 
 docker compose --env-file .env.example up --build -d --wait
 ```
 
-Abre [LiquiVerde](http://127.0.0.1:8180). Busca un producto, agrégalo a tu lista y abre **Mi lista**. Ingresa tu presupuesto y pulsa **Optimizar mi lista**. Puedes ver la compra completa o consultar el plan por semana.
+Abre [LiquiVerde](http://127.0.0.1:8180). Busca un producto, agrégalo a tu lista y abre **Mi lista**. La sugerencia equilibra el precio y la sostenibilidad sin superar el total de los productos elegidos. Revisa el ahorro total y el plan por semana. En **Preferencias** puedes fijar un límite menor o cambiar la prioridad. Usa **Editar mi lista** para ajustar cantidades.
 
 El comando descarga las imágenes de Docker, crea una base PostgreSQL local, aplica las migraciones y carga 100 productos.
 

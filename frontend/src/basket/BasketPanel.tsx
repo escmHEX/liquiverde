@@ -1,32 +1,42 @@
-import { useId, useLayoutEffect, useRef, useState } from 'react'
-import type { FormEvent, MouseEvent } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import type { FormEvent, MouseEvent, ReactNode } from 'react'
 import type { OptimizationRequest, OptimizationResult } from '@liquiverde/shared'
-import { ArrowRight, CalendarDays, Leaf, Minus, Plus, ShoppingBag, X } from '../icons'
+import {
+  ArrowRight,
+  CalendarDays,
+  ChevronDown,
+  Leaf,
+  Minus,
+  Pencil,
+  PiggyBank,
+  Plus,
+  ShoppingBag,
+  Sliders,
+  X,
+} from '../icons'
 import type { Item, Store } from '../store'
 import { fetchApi } from '../api'
 import Hint from './Hint'
 import { groupSelections } from './groupSelections'
+import { Carbon, Indicators, footprint } from './Impact'
 import './basket.css'
 
 interface BasketPanelProps {
   store: Store
   panel: Item | 'cart'
   close: () => void
+  preferences: Preferences
+  savePreferences: (value: Preferences) => void
 }
 
 const maxQuantity = 20
 const maxDistinctProducts = 20
 const maxBudget = 10_000_000
-const numbers = new Intl.NumberFormat('es-CL')
-const options = {
+type Priority = NonNullable<OptimizationRequest['priority']>
+const options: Record<Priority, string> = {
   savings: 'Menor precio',
   balanced: 'Equilibrar precio y sostenibilidad',
   sustainability: 'Mayor puntaje de sostenibilidad',
-}
-type Priority = keyof typeof options
-
-function grams(amount: number) {
-  return numbers.format(amount) + ' g de CO2e'
 }
 
 function isBackdrop(event: MouseEvent<HTMLDialogElement>) {
@@ -62,9 +72,7 @@ function ProductDetails({ store, product }: { store: Store; product: Item }) {
           <h3>{selected.name}</h3>
           <span className="basket-muted">{selected.size}</span>
           <strong className="basket-product-price">{store.money(selected.price)}</strong>
-          <span className="basket-score">
-            <Leaf size={16} aria-hidden="true" /> {selected.score}/100 en sostenibilidad
-          </span>
+          <Indicators score={selected.score} co2Grams={selected.co2Grams} />
         </div>
       </div>
 
@@ -81,8 +89,7 @@ function ProductDetails({ store, product }: { store: Store; product: Item }) {
               />
               <span>
                 <strong>{item.brand}</strong>
-                <small>{item.score}/100 en sostenibilidad</small>
-                <small>Huella estimada de {grams(item.co2Grams)}</small>
+                <Indicators score={item.score} co2Grams={item.co2Grams} />
               </span>
               <span className="basket-amount">
                 <strong>{store.money(item.price)}</strong>
@@ -112,7 +119,9 @@ function BasketResult({
   result,
   store,
   edit,
+  settings,
 }: {
+  settings: ReactNode
   result: OptimizationResult
   store: Store
   edit: () => void
@@ -161,21 +170,9 @@ function BasketResult({
         </p>
       )}
 
-      <dl className="basket-result-summary">
-        <div>
-          <dt>Total</dt>
-          <dd className="basket-result-total">{store.money(result.totalCost)}</dd>
-        </div>
-        <div>
-          <dt>
-            Huella estimada{' '}
-            <Hint label="Qué significa CO2e">
-              Las emisiones de tu compra se expresan en gramos de dióxido de carbono equivalente.
-            </Hint>
-          </dt>
-          <dd>{grams(result.totalCo2Grams)}</dd>
-        </div>
-      </dl>
+      <Summary result={result} store={store} />
+      {settings}
+      <h3 className="purchase-list-title">Productos sugeridos</h3>
       <ul aria-label="Lista de compras" className="basket-lines">
         {items.map(({ productId, quantity }) => {
           const product = catalog.get(productId)!
@@ -219,37 +216,275 @@ function BasketResult({
           </ul>
         </details>
       )}
+    </>
+  )
+}
 
-      <button className="basket-primary" type="button" onClick={edit}>
-        Editar mi lista
+function Summary({ result, store }: { result: OptimizationResult; store: Store }) {
+  const points = result.items.reduce((sum, line) => sum + line.score * line.quantity, 0)
+  const units = result.items.reduce((sum, line) => sum + line.quantity, 0)
+  const score = Math.round(points / units)
+
+  return (
+    <>
+      <dl className="purchase-cost">
+        <div className="purchase-saving">
+          <dt>
+            <PiggyBank size={25} /> {result.savings > 0 ? 'Ahorras' : 'Ahorro'}
+          </dt>
+          <dd>{store.money(result.savings)}</dd>
+        </div>
+        <div className="purchase-total">
+          <dt>Total de la compra</dt>
+          <dd>{store.money(result.totalCost)}</dd>
+        </div>
+      </dl>
+      <dl className="purchase-impact">
+        <div>
+          <dt>
+            <Leaf className="green-leaf" size={21} /> Sostenibilidad
+          </dt>
+          <dd>
+            {score}
+            <span>/100</span>
+          </dd>
+        </div>
+        <div>
+          <dt>
+            <Carbon size={21} /> Huella estimada
+            <Hint label="Qué significa CO2e">
+              La huella de carbono se expresa en dióxido de carbono equivalente.
+            </Hint>
+          </dt>
+          <dd>{footprint(result.totalCo2Grams)}</dd>
+        </div>
+      </dl>
+    </>
+  )
+}
+
+export interface Preferences {
+  budget: string
+  priority: Priority
+}
+
+function Settings({ value, apply }: { value: Preferences; apply: (value: Preferences) => void }) {
+  const [budget, setBudget] = useState(value.budget)
+  const [priority, setPriority] = useState(value.priority)
+  const [error, setError] = useState('')
+  const input = useRef<HTMLInputElement>(null)
+  const id = useId()
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const amount = Number(budget)
+    if (
+      input.current?.validity.badInput ||
+      !Number.isInteger(amount) ||
+      amount < 0 ||
+      amount > maxBudget
+    ) {
+      setError('Escribe un monto en pesos entre $0 y $10.000.000, sin decimales.')
+      input.current?.focus()
+      return
+    }
+    apply({ budget, priority })
+  }
+
+  return (
+    <details
+      className="purchase-prefs"
+      onToggle={(event) => {
+        if (!event.currentTarget.open) {
+          setBudget(value.budget)
+          setPriority(value.priority)
+          setError('')
+        }
+      }}
+    >
+      <summary>
+        <Sliders size={17} /> Preferencias <ChevronDown size={18} />
+      </summary>
+      <form className="basket-form" onSubmit={submit} noValidate>
+        <label htmlFor={id + '-priority'}>¿Qué quieres priorizar?</label>
+        <select
+          id={id + '-priority'}
+          value={priority}
+          onChange={(event) => setPriority(event.target.value as Priority)}
+        >
+          {Object.entries(options).map(([key, label]) => (
+            <option key={key} value={key}>
+              {label}
+            </option>
+          ))}
+        </select>
+        <label htmlFor={id}>Presupuesto en pesos (opcional)</label>
+        <input
+          type="number"
+          ref={input}
+          id={id}
+          step="1"
+          min="0"
+          max={maxBudget}
+          inputMode="numeric"
+          placeholder="Sin límite adicional"
+          value={budget}
+          onChange={(event) => {
+            setBudget(event.target.value)
+            setError('')
+          }}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? id + '-error' : undefined}
+        />
+        {error && (
+          <small id={id + '-error'} role="alert" className="basket-hint">
+            {error}
+          </small>
+        )}
+        <button type="submit" className="basket-primary">
+          Aplicar preferencias
+        </button>
+      </form>
+    </details>
+  )
+}
+
+function BasketEdit({
+  store,
+  beforeRemoval,
+  suggest,
+}: {
+  store: Store
+  beforeRemoval: () => void
+  suggest: () => void
+}) {
+  return (
+    <>
+      <ul className="basket-lines" aria-label="Productos de mi lista">
+        {store.cart.map((line) => {
+          const item = store.catalog.find((product) => product.id === line.productId)
+          if (!item) return null
+          const label = item.name + ' de ' + item.brand
+          return (
+            <li className="basket-line" key={line.productId}>
+              <img src={store.photo(item)} alt="" width="52" height="52" />
+              <div>
+                <strong>{item.name}</strong>
+                <small>
+                  {item.brand}, {item.size}
+                </small>
+                <strong>{store.money(item.price * line.quantity)}</strong>
+              </div>
+              <div className="basket-stepper">
+                <button
+                  className="basket-icon-button"
+                  type="button"
+                  aria-label={'Quitar una unidad de ' + label}
+                  onClick={() => {
+                    if (line.quantity === 1) beforeRemoval()
+                    store.add(item, -1)
+                  }}
+                >
+                  <Minus size={16} />
+                </button>
+                <output aria-label={'Cantidad de ' + label}>{line.quantity}</output>
+                <button
+                  className="basket-icon-button"
+                  type="button"
+                  aria-label={'Agregar una unidad de ' + label}
+                  disabled={line.quantity >= maxQuantity}
+                  onClick={() => store.add(item)}
+                >
+                  <Plus size={16} />
+                </button>
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+      <p className="basket-total">
+        <strong>Total de mi lista</strong> <strong>{store.money(store.total)}</strong>
+      </p>
+      <button type="button" className="basket-primary" onClick={suggest}>
+        Ver lista sugerida <ArrowRight size={19} />
       </button>
     </>
   )
 }
 
-export default function BasketPanel({ store, panel, close }: BasketPanelProps) {
+interface Suggestion {
+  body: string
+  attempt: number
+  result?: OptimizationResult
+  issue?: string
+}
+
+export default function BasketPanel({
+  store,
+  panel,
+  close,
+  preferences,
+  savePreferences,
+}: BasketPanelProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
-  const budgetInput = useRef<HTMLInputElement>(null)
   const backdropPointer = useRef(false)
-  const request = useRef<AbortController | null>(null)
   const titleId = useId()
-  const budgetId = useId()
-  const hintId = useId()
-  const [budget, setBudget] = useState('')
-  const [priority, setPriority] = useState<Priority>('savings')
-  const [result, setResult] = useState<OptimizationResult | null>(null)
-  const [loading, setLoading] = useState(false)
-  const [issue, setIssue] = useState('')
-  const [budgetError, setBudgetError] = useState('')
+  const [editing, setEditing] = useState(false)
+  const [suggestion, setSuggestion] = useState<Suggestion>()
+  const [attempt, setAttempt] = useState(0)
   const product = panel === 'cart' ? null : panel
-  const title = product
-    ? 'Compara alternativas'
-    : result
-      ? result.feasible
-        ? 'Tu lista de compras'
-        : 'Lista de compras'
-      : 'Mi lista'
+  const empty = store.cart.length === 0
+  const title = product ? 'Compara alternativas' : 'Mi lista'
+  const requestBody =
+    product || editing || empty
+      ? null
+      : JSON.stringify({
+          items: store.cart,
+          budget:
+            preferences.budget === ''
+              ? store.total
+              : Math.min(Number(preferences.budget), store.total),
+          priority: preferences.priority,
+        } satisfies OptimizationRequest)
+  const current =
+    suggestion?.body === requestBody && suggestion.attempt === attempt ? suggestion : undefined
+
+  useEffect(() => {
+    if (!requestBody) return
+    const body = requestBody
+    const controller = new AbortController()
+
+    async function prepareSuggestion() {
+      try {
+        const response = await fetchApi('/api/v1/optimize', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body,
+          signal: controller.signal,
+        })
+        if (controller.signal.aborted) return
+        if (response.status === 429) {
+          setSuggestion({ body, attempt, issue: 'Espera un momento antes de volver a intentarlo.' })
+          return
+        }
+        if (!response.ok) throw new Error('Optimization failed')
+        const result: OptimizationResult = await response.json()
+        if (!controller.signal.aborted) setSuggestion({ body, attempt, result })
+      } catch {
+        if (!controller.signal.aborted) {
+          setSuggestion({
+            body,
+            attempt,
+            issue: 'No pudimos preparar tu sugerencia. Tus productos siguen en la lista.',
+          })
+        }
+      }
+    }
+
+    void prepareSuggestion()
+    return () => controller.abort()
+  }, [requestBody, attempt])
 
   useLayoutEffect(() => {
     const element = dialog.current
@@ -257,8 +492,6 @@ export default function BasketPanel({ store, panel, close }: BasketPanelProps) {
     const origin = document.activeElement
     element.showModal()
     return () => {
-      request.current?.abort()
-      request.current = null
       element.close()
       if (origin instanceof HTMLElement && origin.isConnected) origin.focus({ preventScroll: true })
     }
@@ -267,52 +500,11 @@ export default function BasketPanel({ store, panel, close }: BasketPanelProps) {
   useLayoutEffect(() => {
     dialog.current?.scrollTo({ top: 0 })
     heading.current?.focus({ preventScroll: true })
-  }, [title, product?.id])
+  }, [title, product?.id, attempt, editing])
 
-  async function optimize(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (request.current || store.cart.length === 0) return
-    const limit = budget === '' ? store.total : Number(budget)
-    if (
-      budgetInput.current?.validity.badInput ||
-      !Number.isInteger(limit) ||
-      limit < 0 ||
-      limit > maxBudget
-    ) {
-      setBudgetError('Escribe un monto en pesos entre $0 y $10.000.000, sin decimales.')
-      budgetInput.current?.focus()
-      return
-    }
-
-    setBudgetError('')
-    setIssue('')
-    setLoading(true)
-    const controller = new AbortController()
-    request.current = controller
-    const body: OptimizationRequest = { items: store.cart, budget: limit, priority }
-    try {
-      const response = await fetchApi('/api/v1/optimize', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-        signal: controller.signal,
-      })
-      if (response.status === 429) {
-        setIssue('Espera un momento antes de volver a intentarlo.')
-        return
-      }
-      if (!response.ok) throw new Error('Optimization failed')
-      const next: OptimizationResult = await response.json()
-      if (!controller.signal.aborted) setResult(next)
-    } catch {
-      if (!controller.signal.aborted)
-        setIssue('No pudimos actualizar tu lista. Inténtalo de nuevo.')
-    } finally {
-      if (request.current === controller) {
-        request.current = null
-        setLoading(false)
-      }
-    }
+  function showSuggestion() {
+    setEditing(false)
+    setAttempt((last) => last + 1)
   }
 
   return (
@@ -338,124 +530,69 @@ export default function BasketPanel({ store, panel, close }: BasketPanelProps) {
             {title}
           </h2>
           <button className="basket-icon-button" type="button" aria-label="Cerrar" onClick={close}>
-            <X size={21} aria-hidden="true" />
+            <X size={21} />
           </button>
         </header>
-
+        {!product && !empty && (
+          <div className="purchase-tabs">
+            <button
+              type="button"
+              aria-pressed={!editing}
+              onClick={() => {
+                if (editing) showSuggestion()
+              }}
+            >
+              Sugerencia
+            </button>
+            <button type="button" aria-pressed={editing} onClick={() => setEditing(true)}>
+              <Pencil size={15} /> Editar mi lista
+            </button>
+          </div>
+        )}
         {product ? (
           <ProductDetails key={product.id} store={store} product={product} />
-        ) : result ? (
-          <BasketResult result={result} store={store} edit={() => setResult(null)} />
-        ) : store.cart.length === 0 ? (
+        ) : empty ? (
           <div className="basket-empty">
-            <ShoppingBag size={32} aria-hidden="true" />
+            <ShoppingBag size={32} />
             <h3>Aún no tienes productos en tu lista</h3>
-            <button className="basket-primary" type="button" onClick={close}>
+            <button type="button" className="basket-primary" onClick={close}>
               Explorar productos
             </button>
           </div>
-        ) : (
+        ) : editing ? (
+          <BasketEdit
+            store={store}
+            beforeRemoval={() => heading.current?.focus({ preventScroll: true })}
+            suggest={showSuggestion}
+          />
+        ) : current?.issue ? (
           <>
-            <ul className="basket-lines" aria-label="Productos de mi lista">
-              {store.cart.map((line) => {
-                const item = store.catalog.find((product) => product.id === line.productId)
-                if (!item) return null
-                const label = item.name + ' de ' + item.brand
-                return (
-                  <li className="basket-line" key={line.productId}>
-                    <img src={store.photo(item)} alt="" width="52" height="52" />
-                    <div>
-                      <strong>{item.name}</strong>
-                      <small>
-                        {item.brand}, {item.size}
-                      </small>
-                      <strong>{store.money(item.price * line.quantity)}</strong>
-                    </div>
-                    <div className="basket-stepper">
-                      <button
-                        className="basket-icon-button"
-                        type="button"
-                        aria-label={'Quitar una unidad de ' + label}
-                        disabled={loading}
-                        onClick={() => {
-                          if (line.quantity === 1) heading.current?.focus({ preventScroll: true })
-                          store.add(item, -1)
-                        }}
-                      >
-                        <Minus size={16} aria-hidden="true" />
-                      </button>
-                      <output aria-label={'Cantidad de ' + label}>{line.quantity}</output>
-                      <button
-                        className="basket-icon-button"
-                        type="button"
-                        aria-label={'Agregar una unidad de ' + label}
-                        disabled={loading || line.quantity >= maxQuantity}
-                        onClick={() => store.add(item)}
-                      >
-                        <Plus size={16} aria-hidden="true" />
-                      </button>
-                    </div>
-                  </li>
-                )
-              })}
-            </ul>
-
-            <p className="basket-total">
-              <strong>Total de mi lista</strong> <strong>{store.money(store.total)}</strong>
+            <p role="alert" className="basket-warning">
+              {current.issue}
             </p>
-
-            <form className="basket-form" onSubmit={optimize} noValidate>
-              <fieldset disabled={loading}>
-                <legend>Presupuesto y preferencias</legend>
-                <label htmlFor={budgetId}>Presupuesto en pesos</label>
-                <input
-                  type="number"
-                  inputMode="numeric"
-                  id={budgetId}
-                  ref={budgetInput}
-                  min={0}
-                  max={maxBudget}
-                  step={1}
-                  value={budget}
-                  aria-invalid={budgetError ? true : undefined}
-                  aria-describedby={hintId}
-                  onChange={(event) => {
-                    setBudget(event.target.value)
-                    setBudgetError('')
-                  }}
-                />
-                <small className="basket-hint" id={hintId} role={budgetError ? 'alert' : undefined}>
-                  {budgetError || 'Opcional.'}
-                </small>
-                <label htmlFor={budgetId + '-priority'}>¿Qué quieres priorizar?</label>
-                <select
-                  id={budgetId + '-priority'}
-                  value={priority}
-                  onChange={(event) => setPriority(event.target.value as Priority)}
-                >
-                  {Object.entries(options).map(([value, label]) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              </fieldset>
-              {issue && (
-                <p className="basket-warning" role="alert">
-                  {issue}
-                </p>
-              )}
-              {loading && (
-                <p className="basket-hint" role="status">
-                  Preparando tu lista...
-                </p>
-              )}
-              <button className="basket-primary" type="submit" disabled={loading}>
-                {loading ? 'Calculando...' : 'Optimizar mi lista'}{' '}
-                <ArrowRight size={18} aria-hidden="true" />
-              </button>
-            </form>
+            <button type="button" className="basket-primary" onClick={showSuggestion}>
+              Volver a intentar
+            </button>
           </>
+        ) : current?.result ? (
+          <BasketResult
+            result={current.result}
+            store={store}
+            edit={() => setEditing(true)}
+            settings={
+              <Settings
+                value={preferences}
+                apply={(next) => {
+                  savePreferences(next)
+                  showSuggestion()
+                }}
+              />
+            }
+          />
+        ) : (
+          <p role="status" className="purchase-pending">
+            Preparando tu lista...
+          </p>
         )}
       </div>
     </dialog>

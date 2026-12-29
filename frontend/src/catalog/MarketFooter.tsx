@@ -61,8 +61,9 @@ export default function MarketFooter({ onSearch, onList }: FooterProps) {
           <details name="shopping-help">
             <summary>¿Cómo armo mi lista?</summary>
             <p>
-              Busca un producto por nombre, marca o código de barras y pulsa <b>Agregar</b>. En{' '}
-              <b>Mi lista</b> puedes cambiar la cantidad o quitar el producto.
+              Busca un producto por nombre, marca o código de barras y pulsa <b>Agregar</b>. Abre{' '}
+              <b>Mi lista</b> para ver la sugerencia. Pulsa <b>Editar mi lista</b> para cambiar la
+              cantidad o quitar un producto.
             </p>
           </details>
           <details name="shopping-help">
@@ -75,15 +76,15 @@ export default function MarketFooter({ onSearch, onList }: FooterProps) {
           <details name="shopping-help">
             <summary>¿Cómo fijo un presupuesto?</summary>
             <p>
-              Abre <b>Mi lista</b>, escribe cuánto quieres gastar en pesos y pulsa
-              <b> Optimizar mi lista</b>.
+              En <b>Mi lista</b>, abre <b>Preferencias</b>. Escribe tu monto máximo y pulsa{' '}
+              <b>Aplicar preferencias</b>.
             </p>
           </details>
           <details name="shopping-help">
             <summary>¿Qué puedo comprar cada semana?</summary>
             <p>
-              Una vez que optimices tu lista, abre <b>Plan de compra por semana</b> para ver qué
-              productos comprar y cuánto gastarías cada semana.
+              En tu lista sugerida, abre <b>Plan de compra por semana</b> para ver qué productos
+              comprar y cuánto gastarías cada semana.
             </p>
           </details>
         </section>
