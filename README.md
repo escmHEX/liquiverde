@@ -12,7 +12,7 @@ docker compose --env-file .env.example up --build -d --wait
 
 Abre [LiquiVerde](http://127.0.0.1:8180). Busca un producto, agrégalo a tu lista y abre **Mi lista**. Ingresa tu presupuesto y pulsa **Optimizar mi lista**. Puedes ver la compra completa o consultar el plan por semana.
 
-El comando descarga las imágenes de Docker, crea una base PostgreSQL local, aplica las migraciones y carga 64 productos.
+El comando descarga las imágenes de Docker, crea una base PostgreSQL local, aplica las migraciones y carga 100 productos.
 
 ### Probar la API
 
@@ -62,6 +62,10 @@ El comando anterior usa `.env.example` directamente para pruebas locales. Para p
 
 Compose configura `DATABASE_URL` y el puerto interno de la API. La base de datos solo recibe conexiones en la red privada de datos. El volumen guarda únicamente el catálogo de ejemplo. Cada carga reemplaza el catálogo completo en una transacción. Usa una base dedicada. Las búsquedas, las listas y las respuestas de terceros no se guardan. Los registros de cada servicio rotan en tres archivos de 10 MB.
 
+### Contrato de la API
+
+El [catálogo paginado](http://127.0.0.1:8180/api/v1/catalog?page=1&pageSize=10) reúne las 100 presentaciones en 25 grupos comparables. La tienda muestra una tarjeta por grupo. Al abrirla puedes elegir entre cuatro marcas. La [guía de integración](docs/api.md) detalla la paginación, los errores, los límites y los reintentos para otros clientes.
+
 ### Consulta opcional de códigos de barras
 
 [Open Food Facts](https://world.openfoodfacts.org/) identifica alimentos fuera del catálogo mediante `GET /api/v1/barcodes/{code}`. Prueba el [código 3017620422003](http://127.0.0.1:8180/api/v1/barcodes/3017620422003). La respuesta incluye el enlace de origen para atribuir el producto. Los precios y el cálculo de impacto se basan únicamente en el catálogo local.
@@ -70,7 +74,7 @@ La consulta requiere salida HTTPS y funciona sin clave. El [cliente](backend/src
 
 ## Desarrollo y pruebas
 
-El monorepo separa la API NestJS sobre Express en `backend`, la aplicación React en `frontend` y los contratos de TypeScript en `packages/shared`. El catálogo de 64 registros se consulta en PostgreSQL. El motor usa una copia coherente de los productos de cada solicitud.
+El monorepo separa la API NestJS sobre Express en `backend`, la aplicación React en `frontend` y los contratos de TypeScript en `packages/shared`. El catálogo de 100 registros se consulta en PostgreSQL. El motor usa una copia coherente de los productos de cada solicitud.
 
 Con Node.js 22.23.2 y pnpm 11.25.0, ejecuta los comandos desde la raíz.
 

@@ -1,6 +1,8 @@
 # Catálogo de demostración
 
-[El catálogo](../backend/prisma/products.json) contiene 64 productos ficticios en 16 grupos. Cada grupo reúne cuatro marcas con el mismo tipo de producto, uso y contenido por unidad de venta. Por ejemplo, el grupo de leche solo incluye leche entera UHT de 1 L y el de detergente líquido incluye 3 L con un rendimiento supuesto de 40 lavados por unidad. El optimizador puede sustituir una unidad por otra dentro del mismo grupo sin cambiar la cantidad solicitada.
+[El catálogo](../backend/prisma/products.json) contiene 100 productos ficticios en 25 grupos. Cada grupo reúne cuatro marcas con el mismo tipo de producto, uso y contenido por unidad de venta. Por ejemplo, el grupo de leche solo incluye leche entera UHT de 1 L y el de detergente líquido incluye 3 L con un rendimiento supuesto de 40 lavados por unidad. El optimizador puede sustituir una unidad por otra dentro del mismo grupo sin cambiar la cantidad solicitada.
+
+En cada formato se asignaron cuatro series semanales dentro de un mismo segmento de precios. El orden de las marcas varía por producto. La huella y las condiciones de fabricación se asignan por separado. En el escenario de leche entera de 1 L, pasar de Grano Puente a Valle Lumbre reduce el costo de $1.160 a $990 y la huella estimada de 1.850 a 1.660 g de CO2e. Para el arroz de 1 kg, cambiar de Valle Lumbre a Grano Puente reduce el precio de $1.590 a $1.290, pero la huella sube de 3.800 a 4.500 g de CO2e.
 
 ## Precios y formatos
 
@@ -19,7 +21,7 @@ Los precios se expresan en pesos chilenos y varían según la marca y el formato
 
 ## Alcance de las estimaciones
 
-Las huellas, el peso y composición del empaque, y los indicadores sociales son supuestos independientes por alternativa. Los valores de cada producto, incluidos los de higiene y limpieza, se definieron para el escenario y carecen de una evaluación de ciclo de vida o auditoría de proveedores. Las diferencias de CO2 equivalente mostradas por la aplicación comparan la lista original y la propuesta bajo esos supuestos.
+Las huellas, el peso y composición del empaque, y los indicadores sociales son supuestos independientes por alternativa. Los valores de cada producto, incluidos los de higiene y limpieza, se definieron para el escenario y carecen de una evaluación de ciclo de vida o auditoría de proveedores. La API devuelve la huella original y la de la lista elegida con los mismos supuestos.
 
 ## Probar el catálogo
 
