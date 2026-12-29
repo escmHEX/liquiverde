@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test'
 test('catalog search respects accents, category, brand and exact barcodes', async ({ page }) => {
   await page.goto('/')
   const search = page.getByRole('searchbox')
-  await expect(page.getByRole('article')).toHaveCount(25)
+  await expect(page.getByRole('article')).toHaveCount(10)
   await page.getByRole('button', { name: 'Lácteos' }).click()
   await expect(page.getByRole('article')).toHaveCount(4)
   await search.fill('cafe')
@@ -21,6 +21,36 @@ test('catalog search respects accents, category, brand and exact barcodes', asyn
   await page.keyboard.press('Escape')
   await expect(panel).toHaveCount(0)
   await expect(page.getByRole('button', { name: /Comparar marcas de Arroz/ })).toBeFocused()
+})
+
+test('numbered pages preserve basket quantities, brand alternatives and filters', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const list = page.getByRole('article')
+  await expect(list).toHaveCount(10)
+  await list
+    .first()
+    .getByRole('button', { name: /^Agregar/ })
+    .click()
+  await page.getByRole('button', { name: 'Página 3' }).click()
+  await expect(list).toHaveCount(5)
+  await expect(page.getByRole('button', { name: 'Página 3' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
+  await page.getByRole('button', { name: /^Mi lista,/ }).click()
+  await page.getByRole('button', { name: 'Optimizar mi lista' }).click()
+  await expect(page.getByRole('button', { name: 'Editar mi lista' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Bebidas' }).click()
+  await expect(list).toHaveCount(2)
+  await expect(page.getByRole('navigation', { name: 'Páginas de productos' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Todos' }).click()
+  await expect(page.getByRole('button', { name: 'Página 1' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
 })
 
 test('external identification requires a click and cannot insert an unpriced product', async ({
@@ -51,11 +81,11 @@ test('external identification requires a click and cannot insert an unpriced pro
 })
 
 test('failed catalog request can be retried', async ({ page }) => {
-  await page.route('**/api/v1/products', (route) => route.fulfill({ status: 503 }), { times: 1 })
+  await page.route('**/api/v1/catalog?*', (route) => route.fulfill({ status: 503 }), { times: 1 })
   await page.goto('/')
   await expect(page.getByRole('alert')).toContainText('No pudimos cargar')
   await page.getByRole('button', { name: 'Volver a intentar' }).click()
-  await expect(page.getByRole('article')).toHaveCount(25)
+  await expect(page.getByRole('article')).toHaveCount(10)
 })
 test('a smaller budget retains all units and the final basket shows its total footprint', async ({
   page,
@@ -109,11 +139,11 @@ test('two brands that lead to the same product appear once with their combined q
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('button', { name: 'Optimizar mi lista' }).click()
   const list = dialog.getByRole('list', { name: 'Lista de compras' })
-  await expect(list.getByRole('listitem')).toHaveCount(4)
+  await expect(list.getByRole('listitem')).toHaveCount(1)
   await expect(list).toContainText('2 × Arroz')
   await expect(list).toContainText('$2.580')
   await dialog.locator('summary').click()
-  await expect(dialog.locator('details li')).toHaveCount(4)
+  await expect(dialog.locator('details li')).toHaveCount(1)
   await expect(dialog.locator('details li')).toContainText('2 × Arroz')
 })
 

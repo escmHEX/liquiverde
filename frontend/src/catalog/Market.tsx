@@ -1,10 +1,22 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { ArrowDown, ArrowRight, Leaf, Plus, Search, ShoppingBag, X } from '../icons'
 import haul from '../assets/haul.webp'
 import type { Item, Store } from '../store'
 import BarcodeLookup from './BarcodeLookup'
 import './market.css'
 import MarketFooter from './MarketFooter'
+
+// Keep the first, last and nearby pages accessible without rendering a long list.
+function pageLinks(page: number, last: number): (number | null)[] {
+  const start = Math.max(2, Math.min(page - 1, last - 3))
+  const end = Math.min(last - 1, start + 2)
+  const links: (number | null)[] = [1]
+  if (start > 2) links.push(null)
+  for (let i = start; i <= end; i++) links.push(i)
+  if (end < last - 1) links.push(null)
+  links.push(last)
+  return links
+}
 
 const barcodePattern = /^[0-9]{8,14}$/
 
@@ -56,10 +68,23 @@ function ProductCard({ item, store, eager }: { item: Item; store: Store; eager: 
 export default function Market(s: Store) {
   const searchInput = useRef<HTMLInputElement>(null)
   const productsHeading = useRef<HTMLHeadingElement>(null)
+  const moveToProducts = useRef(false)
   const query = s.search.trim()
+  const lastPage = Math.ceil(s.totalProducts / s.pageSize)
+  useEffect(() => {
+    if (s.loading) return
+    if (moveToProducts.current) {
+      moveToProducts.current = false
+      goToProducts()
+    } else if (location.hash === '#store-footer' && !query && !s.category && s.page === 1) {
+      document.getElementById('store-footer')?.scrollIntoView({ block: 'end' })
+      history.replaceState(history.state, '', location.pathname + location.search)
+    }
+  }, [s.loading, query, s.category, s.page])
   const filtered = Boolean(query || s.category)
   const barcode =
     s.products.length === 0 &&
+    !s.category &&
     barcodePattern.test(query) &&
     !s.catalog.some((item) => item.barcode === query)
   const resultTitle = query ? 'Resultados de búsqueda' : s.category || 'Productos para tu lista'
@@ -181,9 +206,9 @@ export default function Market(s: Store) {
                   {resultTitle}
                 </h2>
               )}
-              {query && (
+              {query && !s.loading && !s.loadError && (
                 <p role="status">
-                  {s.products.length === 1 ? '1 resultado' : `${s.products.length} resultados`} para{' '}
+                  {s.totalProducts === 1 ? '1 resultado' : `${s.totalProducts} resultados`} para{' '}
                   <bdi>{query}</bdi>
                 </p>
               )}
@@ -205,7 +230,18 @@ export default function Market(s: Store) {
               </button>
             )}
           </div>
-          {s.products.length > 0 ? (
+          {s.loading ? (
+            <p className="market-loading" role="status">
+              Cargando productos...
+            </p>
+          ) : s.loadError ? (
+            <div className="market-empty">
+              <p role="alert">{s.loadError}</p>
+              <button type="button" className="market-primary" onClick={s.retry}>
+                Volver a intentar
+              </button>
+            </div>
+          ) : s.products.length > 0 ? (
             <div className="market-grid">
               {s.products.map((item, index) => (
                 <ProductCard key={item.id} item={item} store={s} eager={index < 5} />
@@ -234,6 +270,31 @@ export default function Market(s: Store) {
                 </button>
               )}
             </div>
+          )}
+          {lastPage > 1 && (
+            <nav className="market-pages" aria-label="Páginas de productos">
+              {pageLinks(s.page, lastPage).map((n, index) =>
+                n === null ? (
+                  <span key={'gap' + index} aria-hidden="true">
+                    ...
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    key={n}
+                    aria-label={'Página ' + n}
+                    aria-current={n === s.page ? 'page' : undefined}
+                    onClick={() => {
+                      if (n === s.page) return
+                      moveToProducts.current = true
+                      s.setPage(n)
+                    }}
+                  >
+                    {n}
+                  </button>
+                ),
+              )}
+            </nav>
           )}
         </section>
       </main>

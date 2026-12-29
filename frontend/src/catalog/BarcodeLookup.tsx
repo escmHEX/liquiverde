@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { fetchApi } from '../api'
 
 interface Identification {
   name: string
@@ -24,7 +25,7 @@ export default function BarcodeLookup({ code }: { code: string }) {
     active.current = request
     setLookup({ status: 'pending' })
     try {
-      const response = await fetch(`/api/v1/barcodes/${encodeURIComponent(code)}`, {
+      const response = await fetchApi(`/api/v1/barcodes/${encodeURIComponent(code)}`, {
         signal: request.signal,
       })
       if (response.status === 404) {
@@ -50,16 +51,12 @@ export default function BarcodeLookup({ code }: { code: string }) {
         {lookup.status === 'idle' && <p>¿Quieres buscar este código fuera del catálogo?</p>}
         {lookup.status === 'pending' && <p>Buscando el producto...</p>}
         {lookup.status === 'missing' && (
-          <p>
-            No encontramos ese código. Revisa los números e inténtalo de nuevo.
-          </p>
+          <p>No encontramos ese código. Revisa los números e inténtalo de nuevo.</p>
         )}
         {lookup.status === 'limited' && (
-          <p>Hay muchas consultas en este momento. Vuelve a intentarlo en un minuto.</p>
+          <p>Hay muchas consultas en este momento. Vuelve a intentarlo en un momento.</p>
         )}
-        {lookup.status === 'error' && (
-          <p>No pudimos buscar el producto. Vuelve a intentarlo.</p>
-        )}
+        {lookup.status === 'error' && <p>No pudimos buscar el producto. Vuelve a intentarlo.</p>}
         {lookup.status === 'found' && (
           <>
             <h3>{lookup.product.name}</h3>
