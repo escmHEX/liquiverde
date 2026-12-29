@@ -1,0 +1,43 @@
+export interface Product {
+  id: string
+  barcode: string
+  name: string
+  brand: string
+  category: string
+  groupId: string
+  size: string
+  price: number
+  referencePrice: number
+  weeklyPrices: number[]
+  co2Grams: number
+  packagingGrams: number
+  recycledPercent: number
+  localPercent: number
+  fairTrade: boolean
+}
+export interface BasketItem {
+  productId: string
+  quantity: number
+}
+export interface OptimizationRequest {
+  items: BasketItem[]
+  budget: number
+  priority?: 'savings' | 'balanced' | 'sustainability'
+}
+export interface Selection {
+  originalId: string
+  productId: string
+  quantity: number
+  score: number
+}
+export interface OptimizationResult {
+  feasible: boolean
+  minimumCost: number
+  originalCost: number
+  totalCost: number
+  savings: number
+  originalCo2Grams: number
+  totalCo2Grams: number
+  items: Selection[]
+  plan: { productId: string; quantity: number; week: number; cost: number }[]
+}

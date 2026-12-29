@@ -1,0 +1,40 @@
+{
+  "name": "@liquiverde/backend",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "prisma:generate": "prisma generate",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "tsx prisma/seed.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/main.js",
+    "dev": "tsx watch src/main.ts",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "benchmark": "tsx test/benchmark.ts"
+  },
+  "dependencies": {
+    "@liquiverde/shared": "workspace:*",
+    "@nestjs/common": "^11",
+    "@nestjs/core": "^11",
+    "@nestjs/platform-express": "^11",
+    "@nestjs/swagger": "^11",
+    "@prisma/client": "~6.19.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "@nestjs/testing": "^11",
+    "@types/express": "^5",
+    "@types/node": "^22",
+    "@types/supertest": "^6",
+    "@vitest/coverage-v8": "^4",
+    "prisma": "~6.19.0",
+    "supertest": "^7",
+    "tsx": "^4",
+    "typescript": "~5.9.3",
+    "vitest": "^4"
+  }
+}
