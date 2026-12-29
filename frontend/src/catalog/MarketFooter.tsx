@@ -149,30 +149,28 @@ export default function MarketFooter({ onSearch, onList }: FooterProps) {
           <details name="shopping-help">
             <summary>¿Cómo armo mi lista?</summary>
             <p>
-              Busca por nombre, marca o código de barras, o elige una categoría. Pulsa{' '}
-              <b>Agregar</b> en el producto y abre <b>Mi lista</b> para ver el resumen. Pulsa{' '}
-              <b>Editar mi lista</b> para cambiar la cantidad o quitar un producto.
+              Busca un producto, pulsa <b>Elegir</b>, selecciona la marca y confirma con{' '}
+              <b>Agregar a mi lista</b>.
             </p>
           </details>
           <details name="shopping-help">
-            <summary>¿Dónde puedo elegir otra marca?</summary>
+            <summary>¿Cómo puedo ahorrar en mi compra?</summary>
             <p>
-              Pulsa <b>Comparar marcas</b> en la foto del producto. Elige la marca que prefieras y
-              pulsa <b>Agregar a mi lista</b>.
+              En el catálogo, pulsa <b>Optimizar compra</b> para revisar otras marcas. La lista solo
+              cambia si eliges <b>Aplicar a mi lista</b>.
             </p>
           </details>
           <details name="shopping-help">
             <summary>¿Cómo termino mi compra?</summary>
             <p>
-              En <b>Mi lista</b> puedes mantener tu marca si prefieres la que elegiste. Pulsa{' '}
-              <b>Ir a pagar</b>, revisa el total y elige <b>Confirmar pedido</b>. Pagas al recibir
-              tu compra.
+              Abre <b>Mi lista</b> y ajusta las cantidades. Pulsa <b>Ir a pagar</b>, revisa el total
+              y elige <b>Confirmar pedido</b>. Pagas al recibir tu compra.
             </p>
           </details>
           <details name="shopping-help">
             <summary>¿Cómo fijo un presupuesto?</summary>
             <p>
-              En <b>Mi lista</b>, abre <b>Preferencias</b>. Escribe tu monto máximo y pulsa{' '}
+              En <b>Optimizar compra</b>, abre <b>Preferencias</b>. Escribe tu monto máximo y pulsa{' '}
               <b>Aplicar preferencias</b>.
             </p>
           </details>

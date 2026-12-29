@@ -20,5 +20,5 @@ test('photos highlight only strong scores and low relative emissions', async ({ 
     expect(cloud).toBe(emissions)
   }
   await cards.filter({ hasText: 'Sur Albor' }).locator('.photo-indicators .co2-icon').click()
-  await expect(page.getByRole('dialog', { name: 'Compara alternativas' })).toBeVisible()
+  await expect(page.getByRole('dialog', { name: 'Elegir producto' })).toBeVisible()
 })

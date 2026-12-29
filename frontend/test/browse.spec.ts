@@ -89,7 +89,8 @@ test('home slides wrap, the search keeps one focus border, and adding highlights
   await expect(search).toHaveCSS('outline-style', 'none')
   await expect(page.locator('.market-search')).toHaveCSS('box-shadow', /rgb\(253, 197, 0\)/)
   await search.fill('9520000000011')
-  await page.getByRole('button', { name: /^Agregar Arroz/ }).click()
+  await page.getByRole('button', { name: /^Elegir Arroz/ }).click()
+  await page.getByRole('button', { name: 'Agregar a mi lista' }).click()
   await expect(page.locator('.shop-notice strong')).toHaveText('arroz grado 1 grano largo')
   await expect(page.locator('.shop-notice strong')).toHaveCSS(
     'color',

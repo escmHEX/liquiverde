@@ -288,7 +288,7 @@
   grid-area: 1/2/4/3;
   align-self: center;
 }
-.catalog-layout[data-view='list'] .market-add {
+.catalog-layout[data-view='list'] .market-choose {
   grid-area: 4/2;
   align-self: center;
 }
@@ -381,7 +381,7 @@
   .catalog-layout[data-view='list'] .market-card-body h3 {
     font-size: 15px;
   }
-  .catalog-layout[data-view='list'] .market-add {
+  .catalog-layout[data-view='list'] .market-choose {
     align-self: stretch;
   }
   .catalog-layout[data-view='list'] .market-product-photo {
@@ -426,9 +426,6 @@
   }
   .catalog-layout[data-view='compact'] .indicators {
     font-size: 11px;
-  }
-  .catalog-layout[data-view='list'] .market-compare-tag {
-    white-space: normal;
   }
   .catalog-views button {
     width: 34px;

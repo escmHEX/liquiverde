@@ -11,7 +11,6 @@ interface BasketEntry {
   item: Item
   options: Item[]
   quantity: number
-  keepBrand?: boolean
 }
 
 interface Detail {
@@ -23,7 +22,7 @@ function Shop() {
   const { groups, ...catalogState } = useCatalog()
   const [preferences, savePreferences] = useState<Preferences>({ budget: '', priority: 'balanced' })
   const [basket, setBasket] = useState<BasketEntry[]>([])
-  const [panel, setPanel] = useState<Detail | 'cart' | null>(null)
+  const [panel, setPanel] = useState<Detail | 'cart' | 'optimize' | null>(null)
   const [notice, setNotice] = useState<{ product: string } | null>(null)
 
   const catalog = useMemo(() => {
@@ -31,7 +30,7 @@ function Shop() {
     for (const line of basket) {
       for (const option of line.options) byId.set(option.id, option)
     }
-    if (panel && panel !== 'cart') {
+    if (panel && typeof panel !== 'string') {
       for (const option of panel.options) byId.set(option.id, option)
     }
     for (const group of groups) {
@@ -64,7 +63,8 @@ function Shop() {
     else if (quantity === 0) setBasket(basket.filter((line) => line !== existing))
     else setBasket(basket.map((line) => (line === existing ? { ...line, quantity } : line)))
 
-    if (!panel) {
+    if (panel && typeof panel !== 'string') {
+      setPanel(null)
       setNotice({ product: item.name.charAt(0).toLocaleLowerCase('es-CL') + item.name.slice(1) })
     }
   }
@@ -78,11 +78,19 @@ function Shop() {
     ...catalogState,
     catalog,
     cart,
-    keptBrands: new Set(basket.filter((line) => line.keepBrand).map((line) => line.item.id)),
-    toggleBrand: (id) =>
-      setBasket((lines) =>
-        lines.map((line) => (line.item.id === id ? { ...line, keepBrand: !line.keepBrand } : line)),
-      ),
+    optimizeCart: () => {
+      setNotice(null)
+      setPanel('optimize')
+    },
+    applyProposal: (items) => {
+      setBasket(
+        items.map(({ productId, quantity }) => {
+          const item = catalog.find((product) => product.id === productId)!
+          return { item, quantity, options: optionsFor(item) }
+        }),
+      )
+      open('cart')
+    },
     completeOrder: () => setBasket([]),
     money,
     photo,
@@ -112,7 +120,7 @@ function Shop() {
           store={store}
           preferences={preferences}
           savePreferences={savePreferences}
-          panel={panel === 'cart' ? panel : panel.item}
+          panel={typeof panel === 'string' ? panel : panel.item}
           close={() => setPanel(null)}
         />
       )}

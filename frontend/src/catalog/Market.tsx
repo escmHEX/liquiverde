@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { ArrowRight, Leaf, Plus, Search, ShoppingBag, X } from '../icons'
+import { ArrowRight, Leaf, PiggyBank, Search, ShoppingBag, X } from '../icons'
 import Carousel from './Carousel'
 import type { Item, Store } from '../store'
 import StoresButton from '../stores/StoresButton'
@@ -26,7 +26,6 @@ const barcodePattern = /^[0-9]{8,14}$/
 
 function ProductCard({ item, store, eager }: { item: Item; store: Store; eager: boolean }) {
   const quantity = store.cart.find((line) => line.productId === item.id)?.quantity ?? 0
-  const atLimit = quantity >= 20 || (quantity === 0 && store.cart.length >= 20)
   const productLabel = `${item.name} de ${item.brand}`
 
   return (
@@ -35,9 +34,9 @@ function ProductCard({ item, store, eager }: { item: Item; store: Store; eager: 
         className="market-product-photo"
         type="button"
         onClick={() => store.show(item)}
-        aria-label={`Comparar marcas de ${productLabel}`}
+        aria-haspopup="dialog"
+        aria-label={`Ver alternativas de ${productLabel}`}
       >
-        <span className="market-compare-tag">Comparar marcas</span>
         <PhotoIndicators item={item} catalog={store.catalog} />
         <img
           src={store.photo(item)}
@@ -57,14 +56,13 @@ function ProductCard({ item, store, eager }: { item: Item; store: Store; eager: 
           {quantity > 0 && <small>{quantity} en tu lista</small>}
         </div>
         <button
-          className="market-add"
+          className="market-choose"
           type="button"
-          onClick={() => store.add(item)}
-          disabled={atLimit}
-          aria-label={`Agregar ${productLabel} a la lista`}
+          onClick={() => store.show(item)}
+          aria-label={`Elegir ${productLabel}`}
+          aria-haspopup="dialog"
         >
-          {!atLimit && <Plus aria-hidden="true" size={18} />}
-          {atLimit ? 'Límite alcanzado' : 'Agregar'}
+          Elegir <ArrowRight size={17} />
         </button>
       </div>
     </article>
@@ -235,22 +233,30 @@ export default function Market(s: Store) {
                 </p>
               )}
             </div>
-            {filtered ? (
-              <button
-                type="button"
-                className="market-clear"
-                onClick={() => {
-                  reset()
-                  searchInput.current?.focus()
-                }}
-              >
-                Limpiar filtros <X size={15} aria-hidden="true" />
-              </button>
-            ) : (
-              <button type="button" className="market-clear" onClick={s.openCart}>
-                Ver mi lista <ArrowRight size={17} aria-hidden="true" />
-              </button>
-            )}
+            <div className="market-tools">
+              {filtered && (
+                <button
+                  type="button"
+                  className="market-clear"
+                  onClick={() => {
+                    reset()
+                    searchInput.current?.focus()
+                  }}
+                >
+                  Limpiar filtros <X size={15} aria-hidden="true" />
+                </button>
+              )}
+              {!s.offline && (
+                <button
+                  type="button"
+                  className="market-optimize"
+                  aria-haspopup="dialog"
+                  onClick={s.optimizeCart}
+                >
+                  <PiggyBank size={19} /> Optimizar compra
+                </button>
+              )}
+            </div>
           </div>
           <CatalogLayout store={s}>
             {s.loading ? (

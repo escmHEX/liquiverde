@@ -51,12 +51,12 @@
 }
 
 .photo-indicators {
-  grid-area: 2 / 1;
+  grid-area: 1 / 1;
   place-self: start;
   z-index: 1;
   display: grid;
   gap: 4px;
-  margin-top: 6px;
+  margin-top: 2px;
 }
 
 .photo-indicators svg {
@@ -65,7 +65,7 @@
 
 /* Reserve room beside the image only when the card is too narrow for its natural margins. */
 .photo-indicators + img {
-  grid-area: 2 / 1;
+  grid-area: 1 / 1;
   padding-inline-start: clamp(0px, 48px - 20%, 26px);
 }
 

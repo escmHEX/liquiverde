@@ -11,7 +11,7 @@ const slides = [
     id: 'savings',
     label: 'Ahorro',
     title: '¿Cuánto puedes ahorrar?',
-    description: 'Agrega tus productos para ver el ahorro y la huella de carbono de tu compra.',
+    description: 'Elige tus productos y pulsa Optimizar compra para ver cuánto puedes ahorrar.',
     action: 'Explorar productos',
     image: haul,
     width: 1983,

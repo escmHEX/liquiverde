@@ -37,8 +37,8 @@ export interface Store {
   retry: () => void
   show: (product: Item) => void
   cart: BasketItem[]
-  keptBrands: ReadonlySet<string>
-  toggleBrand: (id: string) => void
+  optimizeCart: () => void
+  applyProposal: (items: BasketItem[]) => void
   completeOrder: () => void
   add: (product: Item, delta?: number) => void
   count: number

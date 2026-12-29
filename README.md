@@ -13,9 +13,9 @@ docker compose --env-file .env.example up --build -d --wait
 El comando inicia la tienda y la API, prepara PostgreSQL y carga los 180 productos. Abre [LiquiVerde](http://127.0.0.1:8180/).
 
 1. Busca un producto, código o categoría. Dentro de una categoría puedes filtrar por marca, precio y formato.
-2. Pulsa **Comparar marcas** para ver las alternativas o **Agregar** para llevar el producto a tu lista.
-3. Abre **Mi lista**. La sugerencia equilibra precio y sostenibilidad sin superar el total que elegiste. En **Preferencias** puedes cambiar la prioridad o fijar un presupuesto menor.
-4. Marca **Mantener** para conservar una marca y usa **Editar mi lista** para ajustar cantidades.
+2. Pulsa **Elegir** o abre la foto. En **Elegir producto**, las marcas aparecen de menor a mayor precio. Elige una y pulsa **Agregar a mi lista**.
+3. Si quieres comparar el total de otras combinaciones, abre **Optimizar compra** desde el catálogo. Puedes cambiar la prioridad y el presupuesto en **Preferencias**. La propuesta solo se guarda si pulsas **Aplicar a mi lista**.
+4. Abre **Mi lista** para revisar las marcas elegidas y ajustar las cantidades.
 5. Pulsa **Ir a pagar**, revisa las marcas y el total y elige **Confirmar pedido**. La API simula la confirmación contra entrega. Devuelve un número de pedido sin guardar datos personales, generar cobros ni enviar productos.
 
 Para detener la aplicación y conservar la base de datos, ejecuta

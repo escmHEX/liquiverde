@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { FormEvent, MouseEvent, ReactNode } from 'react'
+import { environmentalRanks } from '@liquiverde/shared/src/environment'
 import { Confirmation, Review } from './Checkout'
 import type {
   OrderReceipt,
@@ -12,7 +13,6 @@ import {
   ChevronDown,
   Leaf,
   Minus,
-  Pencil,
   PiggyBank,
   Plus,
   ShoppingBag,
@@ -29,7 +29,7 @@ import './basket.css'
 
 interface BasketPanelProps {
   store: Store
-  panel: Item | 'cart'
+  panel: Item | 'cart' | 'optimize'
   close: () => void
   preferences: Preferences
   savePreferences: (value: Preferences) => void
@@ -61,6 +61,7 @@ function ProductDetails({ store, product }: { store: Store; product: Item }) {
   const choices = store.catalog
     .filter((item) => item.groupId === product.groupId)
     .sort((first, second) => first.price - second.price || second.score - first.score)
+  const ranks = environmentalRanks(choices)
   const quantity = store.cart.find((line) => line.productId === selected.id)?.quantity ?? 0
   const limit =
     quantity >= maxQuantity
@@ -97,6 +98,42 @@ function ProductDetails({ store, product }: { store: Store; product: Item }) {
                 <strong>{item.brand}</strong>
                 <Indicators item={item} catalog={choices} />
               </span>
+              <span className="choice-tags">
+                {item.price === choices[0].price && (
+                  <span>
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      stroke="#096338"
+                      strokeWidth="1.8"
+                      fill="#baf0cc"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="9.5" />
+                      <path d="M15 8.5h-4a1.8 1.8 0 0 0 0 3.6h2a1.8 1.8 0 0 1 0 3.6H9M12 6.5v11" />
+                    </svg>
+                    Mayor ahorro
+                  </span>
+                )}
+                {ranks.get(item.id) === 0 && (
+                  <span>
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      stroke="#096338"
+                      strokeWidth="1.8"
+                      fill="#baf0cc"
+                      aria-hidden="true"
+                    >
+                      <path d="M12 2a5.6 5.6 0 0 0-5.6 5.6A5.1 5.1 0 1 0 12 16a5.1 5.1 0 1 0 5.6-8.4A5.6 5.6 0 0 0 12 2Z" />
+                      <path d="M12 22V10m0 5 3-3m-3 2-3-3" />
+                    </svg>
+                    Mayor cuidado ambiental
+                  </span>
+                )}
+              </span>
               <span className="basket-amount">
                 <strong>{store.money(item.price)}</strong>
               </span>
@@ -105,18 +142,17 @@ function ProductDetails({ store, product }: { store: Store; product: Item }) {
         </fieldset>
       )}
 
-      {limit && <p className="basket-hint">{limit}</p>}
-      <button
-        className="basket-primary"
-        type="button"
-        disabled={Boolean(limit)}
-        onClick={() => {
-          store.add(selected)
-          store.openCart()
-        }}
-      >
-        Agregar a mi lista <ShoppingBag size={19} aria-hidden="true" />
-      </button>
+      <div className="product-actions">
+        {limit && <p className="basket-hint">{limit}</p>}
+        <button
+          className="basket-primary"
+          type="button"
+          disabled={Boolean(limit)}
+          onClick={() => store.add(selected)}
+        >
+          Agregar a mi lista <ShoppingBag size={19} aria-hidden="true" />
+        </button>
+      </div>
     </>
   )
 }
@@ -136,15 +172,14 @@ function BasketResult({
   edit,
   settings,
   budget,
-  review,
 }: {
   settings: ReactNode
   result: OptimizationResult
   store: Store
   edit: () => void
   budget: number
-  review: (order: OrderRequest) => void
 }) {
+  const [kept, setKept] = useState<string[]>([])
   const catalog = new Map(store.catalog.map((product) => [product.id, product]))
   if (
     result.originalCost !== store.total ||
@@ -160,7 +195,7 @@ function BasketResult({
           El catálogo cambió. Revisa los productos de tu lista.
         </p>
         <button className="basket-primary" type="button" onClick={edit}>
-          Editar mi lista
+          Ver mi lista
         </button>
       </>
     )
@@ -177,7 +212,7 @@ function BasketResult({
   }
   const lines = result.items.map(({ originalId, productId, quantity }) => {
     const original = catalog.get(originalId)!
-    const keep = store.keptBrands.has(originalId)
+    const keep = kept.includes(originalId)
     const product = keep ? original : catalog.get(productId)!
     const range = carbonRange(product, store.catalog)
     totals.totalCost += product.price * quantity
@@ -197,17 +232,20 @@ function BasketResult({
         '. Revisa las marcas o edita tu lista.'
       : ''
 
-  function proceed() {
-    const items = groupSelections(
-      lines.map(({ product, quantity }) => ({ productId: product.id, quantity })),
-    )
-    review({ items, expectedTotal: totals.totalCost, paymentMethod: 'cash-on-delivery' })
-  }
+  const selected = groupSelections(
+    lines.map(({ product, quantity }) => ({ productId: product.id, quantity })),
+  )
+  const issue =
+    warning ||
+    (selected.some((line) => line.quantity > maxQuantity)
+      ? 'Puedes llevar hasta 20 unidades por marca. Conserva alguna de las marcas que elegiste.'
+      : '')
+  const changed = lines.some((line) => line.original.id !== line.product.id)
   return (
     <>
       <Summary result={totals} store={store} />
       {settings}
-      <h3 className="purchase-list-title">Tu compra</h3>
+      <h3 className="purchase-list-title">Propuesta de compra</h3>
       <ul aria-label="Lista de compras" className="basket-lines">
         {lines.map(({ original, product, quantity, keep, canChoose }) => (
           <li className="basket-line basket-result-line" key={original.id}>
@@ -227,7 +265,11 @@ function BasketResult({
                 <input
                   type="checkbox"
                   checked={keep}
-                  onChange={() => store.toggleBrand(original.id)}
+                  onChange={() =>
+                    setKept((ids) =>
+                      keep ? ids.filter((id) => id !== original.id) : [...ids, original.id],
+                    )
+                  }
                   aria-label={'Mantener ' + original.brand + ' para ' + original.name}
                 />
                 Mantener {original.brand}
@@ -237,18 +279,18 @@ function BasketResult({
         ))}
       </ul>
       <div className="order-actions">
-        {warning && (
+        {issue && (
           <p className="basket-warning" role="alert">
-            {warning}
+            {issue}
           </p>
         )}
         <button
           type="button"
-          disabled={Boolean(warning)}
+          disabled={Boolean(issue)}
           className="basket-primary"
-          onClick={proceed}
+          onClick={() => (changed ? store.applyProposal(selected) : store.openCart())}
         >
-          Ir a pagar <ArrowRight size={19} />
+          {changed ? 'Aplicar a mi lista' : 'Ver mi lista'} <ArrowRight size={19} />
         </button>
       </div>
     </>
@@ -383,11 +425,11 @@ function Settings({ value, apply }: { value: Preferences; apply: (value: Prefere
 function BasketEdit({
   store,
   beforeRemoval,
-  suggest,
+  review,
 }: {
   store: Store
   beforeRemoval: () => void
-  suggest: () => void
+  review: (order: OrderRequest) => void
 }) {
   return (
     <>
@@ -433,18 +475,30 @@ function BasketEdit({
           )
         })}
       </ul>
-      <p className="basket-total">
-        <strong>Total de mi lista</strong> <strong>{store.money(store.total)}</strong>
-      </p>
-      {store.offline ? (
-        <p className="basket-warning" role="status">
-          Podrás ver el resumen cuando recuperes la conexión.
-        </p>
-      ) : (
-        <button type="button" className="basket-primary" onClick={suggest}>
-          Ver resumen <ArrowRight size={19} />
-        </button>
-      )}
+      <div className="order-actions">
+        <div className="order-total">
+          Total de mi lista <strong>{store.money(store.total)}</strong>
+        </div>
+        {store.offline ? (
+          <p className="basket-warning" role="status">
+            Podrás confirmar tu compra cuando recuperes la conexión.
+          </p>
+        ) : (
+          <button
+            type="button"
+            className="basket-primary"
+            onClick={() =>
+              review({
+                items: store.cart,
+                expectedTotal: store.total,
+                paymentMethod: 'cash-on-delivery',
+              })
+            }
+          >
+            Ir a pagar <ArrowRight size={19} />
+          </button>
+        )}
+      </div>
     </>
   )
 }
@@ -467,10 +521,9 @@ export default function BasketPanel({
   const heading = useRef<HTMLHeadingElement>(null)
   const backdropPointer = useRef(false)
   const titleId = useId()
-  const [editing, setEditing] = useState(false)
   const [suggestion, setSuggestion] = useState<Suggestion>()
   const [attempt, setAttempt] = useState(0)
-  const product = panel === 'cart' ? null : panel
+  const product = typeof panel === 'string' ? null : panel
   const empty = store.cart.length === 0
   const [order, review] = useState<OrderRequest>()
   const [receipt, setReceipt] = useState<OrderReceipt>()
@@ -480,12 +533,14 @@ export default function BasketPanel({
     : order
       ? 'Revisa tu pedido'
       : product
-        ? 'Compara alternativas'
-        : 'Mi lista'
+        ? 'Elegir producto'
+        : panel === 'optimize'
+          ? 'Optimizar compra'
+          : 'Mi lista'
   const budget =
     preferences.budget === '' ? store.total : Math.min(Number(preferences.budget), store.total)
   const requestBody =
-    product || editing || empty || store.offline
+    panel !== 'optimize' || empty || store.offline
       ? null
       : JSON.stringify({
           items: store.cart,
@@ -521,7 +576,7 @@ export default function BasketPanel({
           setSuggestion({
             body,
             attempt,
-            issue: 'No pudimos preparar el resumen. Tus productos siguen en la lista.',
+            issue: 'No pudimos preparar tu propuesta. Tus productos siguen en la lista.',
           })
         }
       }
@@ -545,10 +600,9 @@ export default function BasketPanel({
   useLayoutEffect(() => {
     dialog.current?.scrollTo({ top: 0 })
     heading.current?.focus({ preventScroll: true })
-  }, [title, product?.id, attempt, editing])
+  }, [title, product?.id, attempt])
 
   function showSuggestion() {
-    setEditing(false)
     setAttempt((last) => last + 1)
   }
 
@@ -584,22 +638,6 @@ export default function BasketPanel({
             <X size={21} />
           </button>
         </header>
-        {!product && !order && !empty && !store.offline && (
-          <div className="purchase-tabs">
-            <button
-              type="button"
-              aria-pressed={!editing}
-              onClick={() => {
-                if (editing) showSuggestion()
-              }}
-            >
-              Resumen
-            </button>
-            <button type="button" aria-pressed={editing} onClick={() => setEditing(true)}>
-              <Pencil size={15} /> Editar mi lista
-            </button>
-          </div>
-        )}
         {receipt ? (
           <Confirmation receipt={receipt} close={close} />
         ) : order ? (
@@ -624,12 +662,16 @@ export default function BasketPanel({
               Explorar productos
             </button>
           </div>
-        ) : editing || store.offline ? (
+        ) : panel === 'cart' ? (
           <BasketEdit
             store={store}
             beforeRemoval={() => heading.current?.focus({ preventScroll: true })}
-            suggest={showSuggestion}
+            review={review}
           />
+        ) : store.offline ? (
+          <p className="basket-warning" role="status">
+            Conéctate a internet para optimizar tu compra.
+          </p>
         ) : current?.issue ? (
           <>
             <p role="alert" className="basket-warning">
@@ -643,9 +685,8 @@ export default function BasketPanel({
           <BasketResult
             result={current.result}
             budget={budget}
-            review={review}
             store={store}
-            edit={() => setEditing(true)}
+            edit={store.openCart}
             settings={
               <Settings
                 value={preferences}
@@ -658,7 +699,7 @@ export default function BasketPanel({
           />
         ) : (
           <p role="status" className="purchase-pending">
-            Preparando tu lista...
+            Preparando tu propuesta...
           </p>
         )}
       </div>

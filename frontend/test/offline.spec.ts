@@ -41,21 +41,20 @@ test('installed shop can reload offline, edit the list and calculate when reconn
     .fill('cafe raiz')
   await page
     .getByRole('button', {
-      name: 'Agregar Café instantáneo en polvo de Raíz Cordillera a la lista',
+      name: 'Elegir Café instantáneo en polvo de Raíz Cordillera',
       exact: true,
     })
     .click()
+  await page.getByRole('button', { name: 'Agregar a mi lista' }).click()
   await page.getByRole('button', { name: /^Mi lista,/ }).click()
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('button', { name: /Agregar una unidad/ }).click()
   await expect(dialog.locator('output')).toHaveText('2')
   await expect(dialog).toContainText('cuando recuperes la conexión')
-  const result = page.waitForRequest((req) => req.url().endsWith('/optimize'))
+  await expect(dialog.getByRole('button', { name: 'Ir a pagar' })).toHaveCount(0)
   await context.setOffline(false)
-  expect((await result).postDataJSON().items).toEqual([
-    { productId: 'coffee-raiz-cordillera', quantity: 2 },
-  ])
-  await expect(dialog.getByText('Tu compra')).toBeVisible()
+  await expect(dialog.getByRole('button', { name: 'Ir a pagar' })).toBeVisible()
+  await expect(dialog.locator('output')).toHaveText('2')
   await expect(page.locator('.offline-info')).toHaveCount(0)
 })
 
