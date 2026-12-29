@@ -164,26 +164,6 @@ function BasketResult({
 }) {
   const [kept, setKept] = useState<string[]>([])
   const catalog = new Map(store.catalog.map((product) => [product.id, product]))
-  if (
-    result.originalCost !== store.total ||
-    result.items.some((line) => !catalog.has(line.originalId) || !catalog.has(line.productId)) ||
-    result.items.reduce(
-      (sum, line) => sum + catalog.get(line.productId)!.price * line.quantity,
-      0,
-    ) !== result.totalCost
-  ) {
-    return (
-      <>
-        <p className="basket-warning" role="alert">
-          El catálogo cambió. Revisa los productos de tu lista.
-        </p>
-        <button className="basket-primary" type="button" onClick={originalOrder}>
-          Seguir con mi lista
-        </button>
-      </>
-    )
-  }
-
   // Keep one choice per original line, even when two brands share a suggestion.
   const totals: PurchaseTotals = {
     totalCost: 0,
@@ -398,7 +378,17 @@ function Settings({ value, apply }: { value: Preferences; apply: (value: Prefere
   )
 }
 
-function BasketEdit({ store, beforeRemoval }: { store: Store; beforeRemoval: () => void }) {
+function BasketEdit({
+  store,
+  beforeRemoval,
+  next,
+  pay,
+}: {
+  store: Store
+  beforeRemoval: () => void
+  next: 'pending' | 'optimize' | 'pay'
+  pay: () => void
+}) {
   return (
     <>
       <ul className="basket-lines" aria-label="Productos de mi lista">
@@ -454,15 +444,68 @@ function BasketEdit({ store, beforeRemoval }: { store: Store; beforeRemoval: () 
         ) : (
           <button
             type="button"
-            className="basket-primary optimize-action"
-            onClick={store.optimizeCart}
+            className={'basket-primary' + (next === 'optimize' ? ' optimize-action' : '')}
+            disabled={next === 'pending'}
+            aria-busy={next === 'pending'}
+            onClick={next === 'optimize' ? store.optimizeCart : pay}
           >
-            <PiggyBank size={21} /> Optimizar compra <ArrowRight size={19} />
+            {next === 'pending' ? (
+              'Revisando…'
+            ) : next === 'optimize' ? (
+              <>
+                <PiggyBank size={21} /> Optimizar compra <ArrowRight size={19} />
+              </>
+            ) : (
+              <>
+                Ir a pagar <ArrowRight size={19} />
+              </>
+            )}
           </button>
         )}
       </div>
     </>
   )
+}
+
+// Only offer a proposal when the server and the cart still describe the same products.
+function validProposal(result: OptimizationResult, store: Store) {
+  if (
+    result.originalCost !== store.total ||
+    !Array.isArray(result.items) ||
+    result.items.length !== store.cart.length
+  )
+    return false
+  const quantities = new Map(store.cart.map((line) => [line.productId, line.quantity]))
+  const catalog = new Map(store.catalog.map((product) => [product.id, product]))
+  let total = 0
+  for (const line of result.items) {
+    if (
+      !line ||
+      !quantities.has(line.originalId) ||
+      quantities.get(line.originalId) !== line.quantity
+    )
+      return false
+    quantities.delete(line.originalId)
+    const alternative = catalog.get(line.productId)
+    if (!alternative || alternative.groupId !== catalog.get(line.originalId)?.groupId) return false
+    total += alternative.price * line.quantity
+  }
+  return total === result.totalCost && typeof result.feasible === 'boolean'
+}
+
+function cartAction(current: Suggestion | undefined, store: Store) {
+  if (!current) return 'pending'
+  if (!current.result?.feasible) return 'pay'
+  const selected = groupSelections(current.result.items)
+  if (selected.some((line) => line.quantity > maxQuantity)) return 'pay'
+  return selected.some(
+    (line) =>
+      !store.cart.some(
+        (original) => original.productId === line.productId && original.quantity === line.quantity,
+      ),
+  )
+    ? 'optimize'
+    : 'pay'
 }
 
 interface Suggestion {
@@ -502,15 +545,23 @@ export default function BasketPanel({
   const budget =
     preferences.budget === '' ? store.total : Math.min(Number(preferences.budget), store.total)
   const requestBody =
-    panel !== 'optimize' || empty || store.offline
+    product || order || empty || store.offline
       ? null
       : JSON.stringify({
           items: store.cart,
           budget,
           priority: preferences.priority,
         } satisfies OptimizationRequest)
-  const current =
+  const candidate =
     suggestion?.body === requestBody && suggestion.attempt === attempt ? suggestion : undefined
+  const current: Suggestion | undefined =
+    candidate?.result && !validProposal(candidate.result, store)
+      ? {
+          ...candidate,
+          result: undefined,
+          issue: 'El catálogo cambió. Revisa los productos de tu lista.',
+        }
+      : candidate
 
   useEffect(() => {
     if (!requestBody) return
@@ -532,6 +583,7 @@ export default function BasketPanel({
         }
         if (!response.ok) throw new Error('Optimization failed')
         const result: OptimizationResult = await response.json()
+        if (!result) throw new Error('No proposal')
         if (!controller.signal.aborted) setSuggestion({ body, attempt, result })
       } catch {
         if (!controller.signal.aborted) {
@@ -544,8 +596,12 @@ export default function BasketPanel({
       }
     }
 
-    void prepareSuggestion()
-    return () => controller.abort()
+    // Collapse rapid quantity edits. Entering the comparison reuses this same request.
+    const timer = window.setTimeout(() => void prepareSuggestion(), 150)
+    return () => {
+      window.clearTimeout(timer)
+      controller.abort()
+    }
   }, [requestBody, attempt])
 
   useLayoutEffect(() => {
@@ -634,6 +690,8 @@ export default function BasketPanel({
           <BasketEdit
             store={store}
             beforeRemoval={() => heading.current?.focus({ preventScroll: true })}
+            next={cartAction(current, store)}
+            pay={originalOrder}
           />
         ) : store.offline ? (
           <p className="basket-warning" role="status">

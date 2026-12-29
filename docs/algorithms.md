@@ -8,7 +8,7 @@ El [ejemplo del README](../README.md#configuración-y-api) usa dos bolsas de arr
 | Equilibrio | 4.270 CLP | 400 CLP | 42/100 | 8,10 kg de CO₂e |
 | Sostenibilidad | 4.570 CLP | 100 CLP | 43/100 | 8,02 kg de CO₂e |
 
-La lista original suma 7,50 kg de CO₂e. En este caso, las tres opciones ahorran dinero y aumentan las emisiones. El puntaje también considera el empaque, el origen y el precio.
+La lista original suma 7,50 kg de CO₂e. La propuesta equilibrada ahorra 400 CLP y emite 600 g más. El puntaje también considera el empaque, el origen y el precio.
 
 ## Productos equivalentes
 
@@ -40,7 +40,7 @@ La [puntuación](../backend/src/optimization/scoring.ts) suma tres componentes y
 | Ambiental | 55 | Hasta 30 por menores emisiones, 10 por menor peso del empaque y 15 por material reciclado. |
 | Social | 30 | Hasta 20 por producción local y 10 por comercio justo. |
 
-La tienda muestra el promedio por unidad. Así, el arroz cuenta dos veces y los tallarines una.
+La tienda muestra el promedio por unidad. Así, el arroz cuenta dos veces y los tallarines una. Para indicar cuántos puntos sube o baja, se comparan los promedios antes de redondearlos.
 
 $$
 \bar{s}=\frac{\sum_i q_i s_i}{\sum_i q_i}

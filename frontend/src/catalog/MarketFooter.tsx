@@ -163,9 +163,9 @@ export default function MarketFooter({ onSearch, onList }: FooterProps) {
           <details name="shopping-help">
             <summary>¿Cómo termino mi compra?</summary>
             <p>
-              En <b>Mi lista</b>, ajusta las cantidades y pulsa <b>Optimizar compra</b>. Elige{' '}
-              <b>Usar propuesta</b> o <b>Seguir con mi lista</b>. Revisa el total y pulsa{' '}
-              <b>Confirmar pedido</b>. Pagas al recibir tu compra.
+              En <b>Mi lista</b>, ajusta las cantidades y pulsa <b>Ir a pagar</b>. Si aparece{' '}
+              <b>Optimizar compra</b>, elige <b>Usar propuesta</b> o <b>Seguir con mi lista</b>.
+              Revisa el total y pulsa <b>Confirmar pedido</b>. Pagas al recibir tu compra.
             </p>
           </details>
           <details name="shopping-help">

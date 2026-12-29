@@ -53,7 +53,9 @@ test('installed shop can reload offline, edit the list and calculate when reconn
   await expect(dialog).toContainText('cuando recuperes la conexión')
   await expect(dialog.getByRole('button', { name: 'Optimizar compra' })).toHaveCount(0)
   await context.setOffline(false)
-  await expect(dialog.getByRole('button', { name: 'Optimizar compra' })).toBeVisible()
+  await expect(
+    dialog.getByRole('button', { name: /^(Optimizar compra|Ir a pagar)$/ }),
+  ).toBeVisible()
   await expect(dialog.locator('output')).toHaveText('2')
   await expect(page.locator('.offline-info')).toHaveCount(0)
 })

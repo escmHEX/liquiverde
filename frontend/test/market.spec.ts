@@ -161,7 +161,8 @@ test('the list keeps the original total until optimization is applied', async ({
   await expect(original.getByLabel(/^Cantidad de Leche entera UHT/)).toHaveText('2')
   await expect(original).toContainText('$2.320')
   await expect(basket.getByText('Preferencias', { exact: true })).toHaveCount(0)
-  expect(requests).toHaveLength(0)
+  await expect(basket.getByRole('button', { name: 'Optimizar compra' })).toBeVisible()
+  expect(requests).toHaveLength(1)
   await basket.getByRole('button', { name: 'Optimizar compra', exact: true }).click()
 
   const dialog = page.getByRole('dialog', { name: 'Optimizar compra' })
@@ -228,6 +229,11 @@ test('an already cheapest milk keeps its quantity and shows zero savings', async
     .getByRole('searchbox', { name: searchLabel, exact: true })
     .fill('leche entera valle lumbre')
   await addProduct(page, 'Leche entera UHT', 'Valle Lumbre')
+  await page.getByRole('button', { name: /^Mi lista,/ }).click()
+  const cart = page.getByRole('dialog', { name: 'Mi lista' })
+  await cart.getByRole('button', { name: 'Ir a pagar' }).click()
+  await expect(page.getByRole('dialog', { name: 'Revisa tu pedido' })).toContainText('Valle Lumbre')
+  await page.keyboard.press('Escape')
   const dialog = await openOptimization(page)
   await expect(dialog.locator('.purchase-saving dt')).toContainText('Ahorro')
   await expect(dialog.locator('.purchase-saving dd')).toHaveText('$0')
@@ -347,7 +353,7 @@ test('optimization can be retried with the same items after failure', async ({ p
   page.on('request', (request) => {
     if (request.url().endsWith('/api/v1/optimize')) requests.push(request.postDataJSON())
   })
-  await page.route('**/api/v1/optimize', (route) => route.fulfill({ status: 503 }), { times: 2 })
+  await page.route('**/api/v1/optimize', (route) => route.fulfill({ status: 503 }), { times: 3 })
 
   await page.goto('/')
   await page.getByRole('searchbox', { name: searchLabel, exact: true }).fill('avena valle')
@@ -371,12 +377,15 @@ test('optimization can be retried with the same items after failure', async ({ p
 
   await review.getByRole('button', { name: 'Volver a mi lista', exact: true }).click()
   const basket = page.getByRole('dialog', { name: 'Mi lista' })
-  await basket.getByRole('button', { name: 'Optimizar compra', exact: true }).click()
+  await basket.getByRole('button', { name: 'Ir a pagar' }).click()
+  await expect(order).toContainText('Valle Lumbre')
+  await page.keyboard.press('Escape')
+  await openOptimization(page)
   await expect(dialog.getByRole('alert')).toContainText('Tus productos siguen en la lista.')
   await dialog.getByRole('button', { name: 'Volver a intentar' }).click()
   await expect(dialog.getByRole('heading', { name: 'Propuesta de compra' })).toBeVisible()
   await expect(dialog.getByRole('alert')).toHaveCount(0)
-  expect(requests).toEqual([request, request, request])
+  expect(requests).toEqual([request, request, request, request])
 })
 
 test('footer actions preserve the list, return focus and keep search accessible', async ({

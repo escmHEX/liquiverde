@@ -89,3 +89,49 @@ test('an over-budget brand cannot be confirmed and changed prices preserve the l
   await dialog.getByRole('button', { name: 'Volver a mi lista' }).click()
   await expect(dialog.getByRole('listitem')).toContainText('Leche entera UHT')
 })
+
+test('changing quantity while checking invalidates a late response and prevents premature checkout', async ({
+  page,
+}) => {
+  let release!: () => void
+  const first = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  await page.route('**/api/v1/optimize', async (route) => {
+    if (route.request().postDataJSON().items[0].quantity === 1) {
+      await first
+      await route.fulfill({ status: 503 })
+    } else await route.continue()
+  })
+  const request = page.waitForRequest('**/api/v1/optimize')
+  const cart = await openMilk(page)
+  await request
+  await expect(cart.getByRole('button', { name: 'Revisando…' })).toBeDisabled()
+  await expect(cart.getByRole('button', { name: 'Ir a pagar' })).toHaveCount(0)
+  await cart.getByRole('button', { name: /Agregar una unidad/ }).click()
+  const optimize = cart.getByRole('button', { name: 'Optimizar compra' })
+  await expect(optimize).toBeEnabled()
+  release()
+  await optimize.click()
+  await expect(cart.getByRole('list', { name: 'Cambios de marca' })).toContainText(
+    '2 × Leche entera UHT',
+  )
+  await expect(cart.locator('.purchase-saving dd')).toHaveText('$340')
+})
+
+test('the lowest price can lower sustainability and increase emissions', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('searchbox').fill('cloro ciclo estero')
+  await page.getByRole('button', { name: /^Elegir Cloro/ }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByRole('button', { name: 'Agregar a mi lista' }).click()
+  await page.getByRole('button', { name: 'Optimizar compra' }).click()
+  await dialog.getByText('Preferencias', { exact: true }).click()
+  await dialog.getByRole('combobox').click()
+  await dialog.getByRole('option', { name: 'Menor precio' }).click()
+  await dialog.getByRole('button', { name: 'Aplicar preferencias' }).click()
+  await expect(dialog.locator('.purchase-saving dd')).toHaveText('$710')
+  await expect(dialog.locator('.proposal-delta.loss')).toHaveText(['1 punto menos', '258 g más'])
+  await dialog.getByRole('button', { name: /Mantener Ciclo Estero/ }).click()
+  await expect(dialog.locator('.proposal-delta')).toHaveText(['Sin cambio', 'Sin cambio'])
+})
