@@ -1,6 +1,17 @@
-import type { BasketItem, CatalogItem } from '@liquiverde/shared'
+import type { BasketItem, CatalogFacets, CatalogItem, CatalogSort } from '@liquiverde/shared'
+
+export type { CatalogFacets, CatalogSort } from '@liquiverde/shared'
 
 export type Item = CatalogItem
+
+export interface CatalogFilters {
+  brand: string[]
+  format: string[]
+  type: string[]
+  size: string[]
+  minPrice?: number
+  maxPrice?: number
+}
 
 export interface Store {
   products: Item[]
@@ -10,6 +21,11 @@ export interface Store {
   categories: string[]
   category: string
   setCategory: (value: string) => void
+  filters: CatalogFilters
+  setFilters: (value: CatalogFilters) => void
+  sort: CatalogSort
+  setSort: (value: CatalogSort) => void
+  facets: CatalogFacets | undefined
   page: number
   pageSize: number
   totalProducts: number

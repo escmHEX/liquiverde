@@ -9,14 +9,16 @@ test('catalog pages, individual products and literal search agree in PostgreSQL'
     expect(response.ok(), path).toBe(true)
     return response.json()
   }
-  const products: Product[] = await get('products')
+  const first: Product[] = await get('products')
+  expect(first).toHaveLength(100)
+  const products: Product[] = [...first, ...(await get('products?page=2'))]
   const ids = new Set(products.map((p) => p.id))
-  expect(ids.size).toBe(100)
+  expect(ids.size).toBe(180)
   const seen = new Set<string>()
-  for (let number = 1; number <= 4; number++) {
+  for (let number = 1; number <= 6; number++) {
     const page: CatalogPage = await get('catalog?page=' + number)
-    expect(page).toMatchObject({ page: number, total: 25, pageSize: 10 })
-    expect(page.groups).toHaveLength([10, 10, 5, 0][number - 1])
+    expect(page).toMatchObject({ page: number, total: 45, pageSize: 10 })
+    expect(page.groups).toHaveLength([10, 10, 10, 10, 5, 0][number - 1])
     for (const group of page.groups) {
       expect(group.products).toHaveLength(4)
       expect(group.products.some((p) => p.id === group.representativeId)).toBe(true)

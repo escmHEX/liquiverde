@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CatalogPage } from '@liquiverde/shared'
 import { fetchApi } from '../api'
+import type { CatalogFacets, CatalogFilters, CatalogSort } from '../store'
 import {
   isCatalogItem,
   readOfflineCatalog,
@@ -11,6 +12,8 @@ import {
 interface Query {
   search: string
   category: string
+  filters: CatalogFilters
+  sort: CatalogSort
   page: number
   delay: number
 }
@@ -24,12 +27,32 @@ interface Outcome {
   offlineSince: number | null
 }
 
-const pageSize = 10
+const pageSize = 12
+const emptyFilters: CatalogFilters = { brand: [], format: [], type: [], size: [] }
+const labels = ['brand', 'format', 'type', 'size'] as const
+const priceLimits = ['minPrice', 'maxPrice'] as const
 const inputDelay = 250
 const emptyGroups: CatalogPage['groups'] = []
 const emptyCategories: string[] = []
 const loadError = 'No pudimos cargar los productos.'
 const serviceWorker = import.meta.env.PROD ? navigator.serviceWorker : undefined
+
+function isCatalogFacets(value: unknown): value is CatalogFacets {
+  if (typeof value !== 'object' || !value) return false
+  const facets = value as Partial<CatalogFacets>
+  return (
+    (['brands', 'formats', 'types', 'sizes'] as const).every((name) => {
+      const values = facets[name]
+      return Array.isArray(values) && values.every((label) => typeof label === 'string')
+    }) &&
+    typeof facets.minPrice === 'number' &&
+    Number.isSafeInteger(facets.minPrice) &&
+    typeof facets.maxPrice === 'number' &&
+    Number.isSafeInteger(facets.maxPrice) &&
+    facets.minPrice >= 0 &&
+    facets.maxPrice >= facets.minPrice
+  )
+}
 
 function isCatalogPage(value: unknown, page: number): value is CatalogPage {
   if (typeof value !== 'object' || !value) return false
@@ -42,6 +65,7 @@ function isCatalogPage(value: unknown, page: number): value is CatalogPage {
     data.total >= 0 &&
     Array.isArray(data.categories) &&
     data.categories.every((category) => typeof category === 'string') &&
+    (data.facets === undefined || isCatalogFacets(data.facets)) &&
     Array.isArray(data.groups) &&
     data.groups.length <= pageSize &&
     data.groups.every(
@@ -64,7 +88,14 @@ function networkError(error: unknown) {
 
 export function useCatalog() {
   const [search, setInput] = useState('')
-  const [query, setQuery] = useState<Query>({ search: '', category: '', page: 1, delay: 0 })
+  const [query, setQuery] = useState<Query>({
+    search: '',
+    category: '',
+    filters: emptyFilters,
+    sort: 'relevance',
+    page: 1,
+    delay: 0,
+  })
   const [outcome, setOutcome] = useState<Outcome>()
   const disconnected = useRef(false)
   const workerReady = useRef(false)
@@ -75,6 +106,10 @@ export function useCatalog() {
   // items or totals for a newer query, even while the input is being debounced.
   const current = outcome?.query === query ? outcome : undefined
   const groups = current?.data?.groups ?? emptyGroups
+  const facets =
+    outcome?.query.search === query.search && outcome.query.category === query.category
+      ? outcome.data?.facets
+      : undefined
   const products = useMemo(
     () =>
       groups.flatMap(({ representativeId, products }) => {
@@ -116,11 +151,20 @@ export function useCatalog() {
   useEffect(() => {
     const controller = new AbortController()
     const params = new URLSearchParams({
+      view: 'products',
+      sort: query.sort,
       page: String(query.page),
       pageSize: String(pageSize),
       search: query.search,
       category: query.category,
     })
+
+    for (const label of labels) {
+      if (query.filters[label].length) params.set(label, query.filters[label].join('|'))
+    }
+    for (const price of priceLimits) {
+      if (query.filters[price] !== undefined) params.set(price, String(query.filters[price]))
+    }
 
     function availableOffline() {
       return Boolean(serviceWorker && (workerReady.current || serviceWorker.controller))
@@ -147,7 +191,7 @@ export function useCatalog() {
         fail(true)
         return
       }
-      const data = snapshot.page(query.search, query.category, query.page, pageSize)
+      const data = snapshot.page({ ...query, pageSize })
       setOutcome({
         query,
         categories: data.categories,
@@ -239,14 +283,26 @@ export function useCatalog() {
     setInput(value)
     const search = value.trim()
     setQuery((last) =>
-      last.search === search ? last : { ...last, search, page: 1, delay: search ? inputDelay : 0 },
+      last.search === search
+        ? last
+        : { ...last, search, filters: emptyFilters, page: 1, delay: search ? inputDelay : 0 },
     )
   }
 
   function setCategory(category: string) {
     setQuery((last) =>
-      last.category === category ? last : { ...last, category, page: 1, delay: 0 },
+      last.category === category
+        ? last
+        : { ...last, category, filters: emptyFilters, page: 1, delay: 0 },
     )
+  }
+
+  function setFilters(filters: CatalogFilters) {
+    setQuery((last) => (last.filters === filters ? last : { ...last, filters, page: 1, delay: 0 }))
+  }
+
+  function setSort(sort: CatalogSort) {
+    setQuery((last) => (last.sort === sort ? last : { ...last, sort, page: 1, delay: 0 }))
   }
 
   function setPage(page: number) {
@@ -270,6 +326,11 @@ export function useCatalog() {
     setSearch,
     category: query.category,
     setCategory,
+    filters: query.filters,
+    setFilters,
+    sort: query.sort,
+    setSort,
+    facets,
     categories: outcome?.categories ?? emptyCategories,
     page: current?.data?.page ?? query.page,
     pageSize: current?.data?.pageSize ?? pageSize,

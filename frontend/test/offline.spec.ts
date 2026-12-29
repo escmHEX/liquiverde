@@ -5,16 +5,16 @@ test('installed shop can reload offline, edit the list and calculate when reconn
   context,
 }) => {
   await page.goto('/')
-  await expect(page.getByRole('article')).toHaveCount(10)
+  await expect(page.getByRole('article')).toHaveCount(12)
   await expect(page.locator('link[rel=manifest]')).toHaveAttribute('href', '/manifest.webmanifest')
   const manifest = await page.request.get('/manifest.webmanifest')
   expect(await manifest.json()).toMatchObject({ display: 'standalone', start_url: '/', scope: '/' })
-  await page.waitForFunction(
-    () =>
-      navigator.serviceWorker.controller &&
-      JSON.parse(localStorage.getItem('liquiverde:offline-catalog') || 'null')?.items.length ===
-        100,
-  )
+  await page.waitForFunction(() => {
+    const snapshot = JSON.parse(localStorage.getItem('liquiverde:offline-catalog') || 'null')
+    return (
+      navigator.serviceWorker.controller && snapshot?.version === 2 && snapshot.items.length === 180
+    )
+  })
   const paths = await page.evaluate(async () => {
     const names = (await caches.keys()).filter((n) => n.startsWith('liquiverde:app:'))
     if (names.length !== 1) throw new Error('Expected one installed version')
@@ -29,13 +29,21 @@ test('installed shop can reload offline, edit the list and calculate when reconn
   await context.setOffline(true)
   await page.reload()
   await expect(page.locator('.offline-info time')).toHaveAttribute('datetime', /^\d{4}-/)
-  await page.getByRole('button', { name: 'Página 3' }).click()
-  await expect(page.getByRole('article')).toHaveCount(5)
-  await page.getByRole('searchbox').fill('cafe raiz')
-  await expect(page.getByRole('article')).toContainText('Raíz Cordillera')
+  const lastPage = page.getByRole('button', { name: 'Página 15', exact: true })
+  await lastPage.click()
+  await expect(lastPage).toHaveAttribute('aria-current', 'page')
+  await expect(page.getByRole('article')).toHaveCount(12)
   await page
-    .getByRole('button', { name: /^Agregar / })
-    .first()
+    .getByRole('searchbox', {
+      name: 'Escribe el nombre de un producto, código o categoría',
+      exact: true,
+    })
+    .fill('cafe raiz')
+  await page
+    .getByRole('button', {
+      name: 'Agregar Café instantáneo en polvo de Raíz Cordillera a la lista',
+      exact: true,
+    })
     .click()
   await page.getByRole('button', { name: /^Mi lista,/ }).click()
   const dialog = page.getByRole('dialog')
@@ -44,7 +52,9 @@ test('installed shop can reload offline, edit the list and calculate when reconn
   await expect(dialog).toContainText('cuando recuperes la conexión')
   const result = page.waitForRequest((req) => req.url().endsWith('/optimize'))
   await context.setOffline(false)
-  expect((await result).postDataJSON().items[0].quantity).toBe(2)
+  expect((await result).postDataJSON().items).toEqual([
+    { productId: 'coffee-raiz-cordillera', quantity: 2 },
+  ])
   await expect(dialog.getByText('Productos sugeridos')).toBeVisible()
   await expect(page.locator('.offline-info')).toHaveCount(0)
 })
