@@ -1,0 +1,275 @@
+.market-carousel {
+  position: relative;
+  display: grid;
+  grid-template-areas:
+    'stage'
+    'controls';
+}
+
+.market-carousel-stage {
+  --carousel-photo-height: 120px;
+  grid-area: stage;
+  position: relative;
+  display: grid;
+  grid-template: 'slide' auto / minmax(0, 1fr);
+  min-height: 360px;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #fbdbb1;
+  touch-action: pan-y pinch-zoom;
+}
+
+.market-carousel-slide {
+  --carousel-background: #fbdbb1;
+  --carousel-veil: rgb(255 222 178 / 0.4);
+  grid-area: slide;
+  position: relative;
+  display: flex;
+  align-items: center;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--carousel-background);
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 240ms ease,
+    visibility 0s linear 240ms;
+}
+
+.market-carousel-slide[aria-hidden='false'] {
+  z-index: 1;
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+.market-carousel-sustainability {
+  --carousel-background: #d4f1ca;
+  --carousel-veil: rgb(212 241 202 / 0.66);
+}
+
+.market-carousel-footprint {
+  --carousel-background: #b6e7fc;
+  --carousel-veil: rgb(182 231 252 / 0.66);
+}
+
+.market-carousel-photo,
+.market-carousel-slide::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.market-carousel-photo {
+  object-fit: cover;
+  z-index: -2;
+}
+
+.market-carousel-sustainability .market-carousel-photo,
+.market-carousel-footprint .market-carousel-photo {
+  object-position: center 40%;
+}
+
+.market-carousel-slide::after {
+  z-index: -1;
+  content: '';
+  background: linear-gradient(90deg, var(--carousel-veil), transparent 62%);
+}
+
+.market-carousel-copy {
+  width: min(49%, 560px);
+  padding: 34px 0 34px max(5%, 58px);
+  color: var(--market-primary-dark);
+}
+
+.market-carousel-copy :is(h1, h2) {
+  margin: 0 0 14px;
+  max-width: 16ch;
+  font-size: clamp(38px, 4.5vw, 64px);
+  line-height: 1.02;
+  letter-spacing: -0.071em;
+  font-weight: 850;
+  text-wrap: balance;
+}
+
+.market-carousel-copy p {
+  margin: 0 0 23px;
+  max-width: 36ch;
+  font-size: clamp(15px, 1.38vw, 19px);
+  line-height: 1.48;
+  font-weight: 650;
+}
+
+.market-carousel-arrow {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--market-primary);
+  border-radius: 50%;
+  background: white;
+  color: var(--market-primary-dark);
+  transform: translateY(-50%);
+}
+
+.market-carousel-previous {
+  inset-inline-start: 8px;
+}
+
+.market-carousel-previous svg {
+  transform: rotate(180deg);
+}
+
+.market-carousel-next {
+  inset-inline-end: 8px;
+}
+
+.market-carousel-arrow:hover,
+.market-carousel-rotation:hover {
+  background: var(--market-primary-soft);
+}
+
+.market-carousel-controls,
+.market-carousel-pages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.market-carousel-controls {
+  grid-area: controls;
+  gap: 5px;
+  padding-top: 5px;
+}
+
+.market-carousel-rotation {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #c7c9db;
+  border-radius: 50%;
+  background: white;
+  color: var(--market-primary-dark);
+}
+
+.market-carousel-page {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 34px;
+  border-radius: 6px;
+}
+
+.market-carousel-page::before {
+  width: 10px;
+  height: 10px;
+  border: 1px solid #73799c;
+  border-radius: 50%;
+  background: white;
+  content: '';
+}
+
+.market-carousel-page:hover::before {
+  border-color: var(--market-primary);
+  background: var(--market-primary-soft);
+}
+
+.market-carousel-page[aria-current='true']::before {
+  border-color: var(--market-primary);
+  background: var(--market-primary);
+}
+
+.market-carousel-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 1120px) {
+  .market-carousel-stage {
+    min-height: 340px;
+  }
+}
+
+@media (max-width: 620px) {
+  .market-carousel-stage {
+    min-height: 0;
+    border-radius: 14px;
+  }
+
+  .market-carousel-slide {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    justify-content: space-between;
+  }
+
+  .market-carousel-slide::after {
+    content: none;
+  }
+
+  .market-carousel-slide .market-carousel-photo {
+    position: static;
+    width: 133%;
+    max-width: none;
+    height: var(--carousel-photo-height);
+    align-self: end;
+    object-position: right 46%;
+    mask-image: linear-gradient(to bottom, transparent, black 25%);
+  }
+
+  .market-carousel-copy {
+    width: 100%;
+    padding: 18px 16px 6px;
+  }
+
+  .market-carousel-copy :is(h1, h2) {
+    max-width: 15ch;
+    margin-bottom: 9px;
+    font-size: clamp(32px, 9vw, 47px);
+  }
+
+  .market-carousel-copy p {
+    margin-bottom: 12px;
+    font-size: 14px;
+  }
+
+  .market-carousel-copy button {
+    min-height: 41px;
+  }
+
+  .market-carousel-arrow {
+    top: auto;
+    bottom: calc(var(--carousel-photo-height) / 2);
+    transform: translateY(50%);
+  }
+}
+
+@media (pointer: coarse) {
+  .market-carousel-arrow,
+  .market-carousel-rotation {
+    width: 44px;
+    height: 44px;
+  }
+
+  .market-carousel-page {
+    width: 34px;
+    height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .market-carousel-slide {
+    transition: none;
+  }
+}
