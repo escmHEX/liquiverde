@@ -37,30 +37,46 @@ function optionalText(value: string | null | undefined): string | undefined {
   return value?.trim() || undefined
 }
 
+class BarcodeRateLimitException extends HttpException {
+  constructor(readonly retryAfterSeconds: number) {
+    super('Barcode lookup rate limit reached.', HttpStatus.TOO_MANY_REQUESTS)
+  }
+}
+
 @Injectable()
 export class BarcodesService {
   private readonly requestTimes: number[] = []
+  private readonly pending = new Map<string, Promise<BarcodeIdentification>>()
 
   async lookup(barcode: string): Promise<BarcodeIdentification> {
     if (!BARCODE_PATTERN.test(barcode)) {
       throw new ApiClientException(HttpStatus.BAD_REQUEST, 'Expected a barcode of 8 to 14 digits.')
     }
 
+    const ongoing = this.pending.get(barcode)
+    if (ongoing) return ongoing
+
     this.reserveRequest()
+    // A shared lookup consumes one quota slot and keeps its original deadline.
+    const lookup = this.identify(barcode).finally(() => {
+      this.pending.delete(barcode)
+    })
+    this.pending.set(barcode, lookup)
+    return lookup
+  }
+
+  private async identify(barcode: string): Promise<BarcodeIdentification> {
     const url = new URL(`/api/v2/product/${barcode}.json`, openFoodFacts.origin)
     url.searchParams.set('fields', 'product_name_es,product_name,brands,quantity')
     const productResponse = await this.fetchProduct(url)
     if (productResponse?.status !== 1) {
-      throw new ApiClientException(HttpStatus.NOT_FOUND, 'Product not found in Open Food Facts.')
+      throw new ApiClientException(HttpStatus.NOT_FOUND, 'Product not found.')
     }
 
     const { code, product } = productResponse
     const name = optionalText(product.product_name_es) ?? optionalText(product.product_name)
     if (!name) {
-      throw new ApiClientException(
-        HttpStatus.NOT_FOUND,
-        'Product name not available in Open Food Facts.',
-      )
+      throw new ApiClientException(HttpStatus.NOT_FOUND, 'Product name unavailable.')
     }
 
     return {
@@ -79,7 +95,7 @@ export class BarcodesService {
       this.requestTimes.shift()
     }
     if (this.requestTimes.length >= openFoodFacts.requestsPerWindow) {
-      throw new HttpException('Barcode lookup rate limit reached.', HttpStatus.TOO_MANY_REQUESTS)
+      throw new BarcodeRateLimitException(Math.ceil((this.requestTimes[0] - cutoff) / 1_000))
     }
     this.requestTimes.push(now)
   }

@@ -5,6 +5,7 @@ import { Test } from '@nestjs/testing'
 import request from 'supertest'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { BarcodesModule } from '../src/barcodes/barcodes.module'
+import { BarcodesService } from '../src/barcodes/barcodes.service'
 import { openFoodFacts } from '../src/barcodes/open-food-facts.config'
 import { configureApp } from '../src/configure'
 
@@ -104,8 +105,16 @@ describe('Open Food Facts barcode lookup', () => {
       .mockResolvedValueOnce(new Response(null, { status: 404 }))
       .mockResolvedValueOnce(Response.json({ status: 1, code, product: { product_name: ' ' } }))
 
-    for (let attempt = 0; attempt < 3; attempt++) {
-      await request(app.getHttpServer()).get(route).expect(404)
+    for (const message of [
+      'Product not found.',
+      'Product not found.',
+      'Product name unavailable.',
+    ]) {
+      await request(app.getHttpServer()).get(route).expect(404, {
+        statusCode: 404,
+        code: 'NOT_FOUND',
+        message,
+      })
     }
   })
 
@@ -113,18 +122,27 @@ describe('Open Food Facts barcode lookup', () => {
     fetchMock
       .mockResolvedValueOnce(new Response('Invalid provider body'))
       .mockResolvedValueOnce(Response.json({ status: 1, code: 'https://example.org', product: {} }))
+      .mockResolvedValueOnce(new Response(null, { status: 500 }))
       .mockRejectedValueOnce(new TypeError('Private provider error'))
 
-    for (let attempt = 0; attempt < 3; attempt++) {
+    for (let attempt = 0; attempt < 4; attempt++) {
       const response = await request(app.getHttpServer()).get(route).expect(502)
-      expect(response.body).toEqual({ statusCode: 502, message: 'Bad Gateway' })
+      expect(response.body).toEqual({
+        statusCode: 502,
+        code: 'BAD_GATEWAY',
+        message: 'Bad Gateway',
+      })
     }
   })
 
   it.each([429, 503])('returns 503 for provider status %s without retrying', async (status) => {
     fetchMock.mockResolvedValueOnce(new Response(null, { status }))
 
-    await request(app.getHttpServer()).get(route).expect(503)
+    await request(app.getHttpServer()).get(route).expect(503, {
+      statusCode: 503,
+      code: 'SERVICE_UNAVAILABLE',
+      message: 'Service Unavailable',
+    })
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
@@ -133,7 +151,11 @@ describe('Open Food Facts barcode lookup', () => {
     const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValueOnce(signal)
     fetchMock.mockRejectedValueOnce(signal.reason)
 
-    await request(app.getHttpServer()).get(route).expect(504)
+    await request(app.getHttpServer()).get(route).expect(504, {
+      statusCode: 504,
+      code: 'GATEWAY_TIMEOUT',
+      message: 'Gateway Timeout',
+    })
     expect(timeout).toHaveBeenCalledWith(openFoodFacts.timeoutMs)
   })
 
@@ -144,12 +166,70 @@ describe('Open Food Facts barcode lookup', () => {
     for (let attempt = 0; attempt < openFoodFacts.requestsPerWindow; attempt++) {
       await request(app.getHttpServer()).get(route).expect(404)
     }
+    clock.mockReturnValue(openFoodFacts.windowMs - 1_500)
+    await request(app.getHttpServer())
+      .get(route)
+      .expect(429, { statusCode: 429, code: 'RATE_LIMITED', message: 'Too Many Requests' })
+      .expect('Retry-After', '2')
     clock.mockReturnValue(openFoodFacts.windowMs - 1)
-    await request(app.getHttpServer()).get(route).expect(429)
+    await request(app.getHttpServer()).get(route).expect(429).expect('Retry-After', '1')
     expect(fetchMock).toHaveBeenCalledTimes(openFoodFacts.requestsPerWindow)
 
     clock.mockReturnValue(openFoodFacts.windowMs)
     await request(app.getHttpServer()).get(route).expect(404)
     expect(fetchMock).toHaveBeenCalledTimes(openFoodFacts.requestsPerWindow + 1)
   })
+
+  it.each([200, 503])(
+    'shares a concurrent %s response and releases it on completion',
+    async (status) => {
+      const clock = vi.spyOn(performance, 'now').mockReturnValue(0)
+      const lookup = vi.spyOn(app.get(BarcodesService), 'lookup')
+      const client = request(app.getHttpServer())
+      const otherCode = '3274080005003'
+      const otherRoute = `/api/v1/barcodes/${otherCode}`
+      const reservedSlots = openFoodFacts.requestsPerWindow - 2
+      fetchMock.mockImplementation(async () => Response.json({ status: 0 }))
+      for (let attempt = 0; attempt < reservedSlots; attempt++) {
+        await client.get(otherRoute).expect(404)
+      }
+      lookup.mockClear()
+
+      let complete!: (response: Response) => void
+      const pending = new Promise<Response>((resolve) => {
+        complete = resolve
+      })
+      fetchMock.mockImplementation(async (url) => {
+        if (String(url).includes(`/${otherCode}.json`)) return Response.json({ status: 0 })
+        return pending
+      })
+
+      const responses = Promise.all([client.get(route), client.get(route), client.get(otherRoute)])
+      try {
+        await vi.waitFor(() => expect(lookup).toHaveBeenCalledTimes(3))
+        expect(fetchMock).toHaveBeenCalledTimes(openFoodFacts.requestsPerWindow)
+      } finally {
+        complete(
+          status === 200
+            ? Response.json({ status: 1, code, product: { product_name: 'First lookup' } })
+            : new Response(null, { status }),
+        )
+      }
+      const [first, follower, other] = await responses
+      expect(first.status).toBe(status)
+      expect(follower.status).toBe(status)
+      expect(follower.body).toEqual(first.body)
+      expect(other.status).toBe(404)
+
+      // The result has been released, so a new request requires a new quota slot.
+      await client.get(route).expect(429).expect('Retry-After', '60')
+      clock.mockReturnValue(openFoodFacts.windowMs)
+      fetchMock.mockResolvedValueOnce(
+        Response.json({ status: 1, code, product: { product_name: 'Fresh lookup' } }),
+      )
+      const next = await client.get(route).expect(200)
+      expect(next.body.name).toBe('Fresh lookup')
+      expect(fetchMock).toHaveBeenCalledTimes(openFoodFacts.requestsPerWindow + 1)
+    },
+  )
 })

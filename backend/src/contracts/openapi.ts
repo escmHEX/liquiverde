@@ -2,11 +2,16 @@ import {
   ApiProperty,
   ApiPropertyOptional,
   ApiSchema,
+  PickType,
   type ApiParamOptions,
   type ApiQueryOptions,
 } from '@nestjs/swagger'
 import type {
+  ApiError,
   BasketItem,
+  CatalogGroup,
+  CatalogItem,
+  CatalogPage,
   OptimizationRequest,
   OptimizationResult,
   Product,
@@ -14,10 +19,16 @@ import type {
 } from '@liquiverde/shared'
 import {
   BARCODE_PATTERN,
+  DEFAULT_CATALOG_PAGE_SIZE,
+  DEFAULT_PAGE,
+  DEFAULT_PRODUCT_PAGE_SIZE,
   MAX_BASKET_ITEMS,
   MAX_BUDGET,
+  MAX_CATALOG_PAGE_SIZE,
   MAX_CATEGORY_LENGTH,
+  MAX_PAGE,
   MAX_PRODUCT_ID_LENGTH,
+  MAX_PRODUCT_PAGE_SIZE,
   MAX_QUANTITY,
   MAX_SEARCH_LENGTH,
   PLAN_WEEKS,
@@ -36,6 +47,9 @@ const positiveMoney = { ...money, minimum: 1 } as const
 const percent = { type: 'integer', minimum: 0, maximum: 100 } as const
 const quantity = { type: 'integer', minimum: 1, maximum: MAX_QUANTITY } as const
 const weight = { type: 'integer', minimum: 0 } as const
+const positiveInteger = { type: 'integer', minimum: 1 } as const
+const pageNumber = { ...positiveInteger, maximum: MAX_PAGE }
+const catalogPageSize = { ...positiveInteger, maximum: MAX_CATALOG_PAGE_SIZE }
 
 export const productQueryOptions = {
   search: {
@@ -51,7 +65,29 @@ export const productQueryOptions = {
     description: 'Filter by category name without regard to case or accents.',
     schema: { type: 'string', maxLength: MAX_CATEGORY_LENGTH, example: 'Despensa' },
   },
-} satisfies Record<'search' | 'category', ApiQueryOptions>
+  page: {
+    name: 'page',
+    required: false,
+    description: 'Page number, starting at 1.',
+    schema: { ...pageNumber, default: DEFAULT_PAGE },
+  },
+  pageSize: {
+    name: 'pageSize',
+    required: false,
+    description: 'Maximum number of products to return per page.',
+    schema: {
+      ...positiveInteger,
+      maximum: MAX_PRODUCT_PAGE_SIZE,
+      default: DEFAULT_PRODUCT_PAGE_SIZE,
+    },
+  },
+  catalogPageSize: {
+    name: 'pageSize',
+    required: false,
+    description: 'Maximum number of product groups to return per page.',
+    schema: { ...catalogPageSize, default: DEFAULT_CATALOG_PAGE_SIZE },
+  },
+} satisfies Record<string, ApiQueryOptions>
 
 export const productIdParamOptions = {
   name: 'id',
@@ -115,6 +151,46 @@ export class ProductDto implements Product {
 
   @ApiProperty({ ...percent, description: 'Sustainability score on a scale from 0 to 100.' })
   score!: number
+}
+
+export class CatalogItemDto
+  extends PickType(ProductDto, [
+    'id',
+    'name',
+    'brand',
+    'category',
+    'groupId',
+    'size',
+    'price',
+    'co2Grams',
+    'barcode',
+    'score',
+  ] as const)
+  implements CatalogItem {}
+
+export class CatalogGroupDto implements CatalogGroup {
+  @ApiProperty({ ...productId, description: 'The product used to represent the group.' })
+  representativeId!: string
+
+  @ApiProperty({ type: [CatalogItemDto], minItems: 1 })
+  products!: CatalogItemDto[]
+}
+
+export class CatalogPageDto implements CatalogPage {
+  @ApiProperty({ type: [CatalogGroupDto], maxItems: MAX_CATALOG_PAGE_SIZE })
+  groups!: CatalogGroupDto[]
+
+  @ApiProperty({ type: [String] })
+  categories!: string[]
+
+  @ApiProperty({ type: 'integer', minimum: 0, description: 'Total groups matching the filters.' })
+  total!: number
+
+  @ApiProperty(pageNumber)
+  page!: number
+
+  @ApiProperty(catalogPageSize)
+  pageSize!: number
 }
 
 @ApiSchema({ description: 'A basket line. Additional fields are rejected.' })
@@ -217,16 +293,16 @@ export class OptimizationResultDto implements OptimizationResult {
   plan!: PlannedPurchaseDto[]
 }
 
-export class ApiErrorDto {
+export class ApiErrorDto implements ApiError {
   @ApiProperty({ type: 'integer', example: 400 })
   statusCode!: number
+
+  @ApiProperty({ type: 'string', example: 'BAD_REQUEST' })
+  code!: string
 
   @ApiProperty({
     type: Object,
     oneOf: [{ type: 'string' }, { type: 'array', items: { type: 'string' } }],
   })
   message!: string | string[]
-
-  @ApiPropertyOptional({ type: 'string', example: 'Bad Request' })
-  error?: string
 }

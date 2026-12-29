@@ -6,6 +6,12 @@ export const PRODUCT_ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 export const BARCODE_PATTERN = /^[0-9]{8,14}$/
 export const MAX_SEARCH_LENGTH = 120
 export const MAX_CATEGORY_LENGTH = 80
+export const MAX_PAGE = 10_000
+export const MAX_PRODUCT_PAGE_SIZE = 100
+export const MAX_CATALOG_PAGE_SIZE = 20
+export const DEFAULT_PAGE = 1
+export const DEFAULT_PRODUCT_PAGE_SIZE = MAX_PRODUCT_PAGE_SIZE
+export const DEFAULT_CATALOG_PAGE_SIZE = 10
 export const MAX_BASKET_ITEMS = 20
 export const MAX_QUANTITY = 20
 export const MAX_BUDGET = 10_000_000
@@ -62,9 +68,30 @@ function optionalQueryText(maxLength: number) {
     .optional()
 }
 
-export const productSearchSchema = z.strictObject({
+function optionalQueryInteger(maximum: number) {
+  return z
+    .string()
+    .max(String(maximum).length)
+    .regex(/^[1-9][0-9]*$/, 'Expected a positive decimal integer')
+    .transform(Number)
+    .pipe(z.int().max(maximum))
+    .optional()
+}
+
+const catalogFilters = {
   search: optionalQueryText(MAX_SEARCH_LENGTH),
   category: optionalQueryText(MAX_CATEGORY_LENGTH),
+  page: optionalQueryInteger(MAX_PAGE),
+}
+
+export const productSearchSchema = z.strictObject({
+  ...catalogFilters,
+  pageSize: optionalQueryInteger(MAX_PRODUCT_PAGE_SIZE),
+})
+
+export const catalogPageSchema = z.strictObject({
+  ...catalogFilters,
+  pageSize: optionalQueryInteger(MAX_CATALOG_PAGE_SIZE),
 })
 
 export const productIdParamsSchema = z.strictObject({ id: productIdSchema })

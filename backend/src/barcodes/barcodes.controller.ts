@@ -59,18 +59,27 @@ export class BarcodesController {
   @ApiOkResponse({ type: BarcodeIdentificationDto })
   @ApiBadRequestResponse({ type: ApiErrorDto, description: 'Invalid barcode.' })
   @ApiNotFoundResponse({ type: ApiErrorDto, description: 'Product identification unavailable.' })
-  @ApiTooManyRequestsResponse({ type: ApiErrorDto, description: 'Lookup limit reached.' })
+  @ApiTooManyRequestsResponse({
+    type: ApiErrorDto,
+    description: 'Lookup limit reached.',
+    headers: {
+      'Retry-After': {
+        description: 'Minimum number of seconds before retrying.',
+        schema: { type: 'integer', minimum: 1 },
+      },
+    },
+  })
   @ApiBadGatewayResponse({
     type: ApiErrorDto,
-    description: 'Open Food Facts returned an invalid response.',
+    description: 'The upstream lookup failed.',
   })
   @ApiServiceUnavailableResponse({
     type: ApiErrorDto,
-    description: 'Open Food Facts is temporarily unavailable.',
+    description: 'Barcode lookup is temporarily unavailable.',
   })
   @ApiGatewayTimeoutResponse({
     type: ApiErrorDto,
-    description: 'Open Food Facts did not respond in time.',
+    description: 'The upstream lookup did not respond in time.',
   })
   lookup(@Param('code') code: string): Promise<BarcodeIdentification> {
     return this.barcodes.lookup(code)

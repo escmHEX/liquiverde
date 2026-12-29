@@ -1,4 +1,12 @@
 export {
+  BARCODE_PATTERN,
+  DEFAULT_CATALOG_PAGE_SIZE,
+  DEFAULT_PAGE,
+  DEFAULT_PRODUCT_PAGE_SIZE,
+  MAX_CATALOG_PAGE_SIZE,
+  MAX_PAGE,
+  MAX_PRODUCT_PAGE_SIZE,
+  catalogPageSchema,
   optimizationRequestSchema,
   productIdParamsSchema,
   productSchema,
@@ -6,6 +14,9 @@ export {
 } from './schemas'
 export {
   ApiErrorDto,
+  CatalogGroupDto,
+  CatalogItemDto,
+  CatalogPageDto,
   OptimizationRequestDto,
   OptimizationResultDto,
   ProductDto,

@@ -17,57 +17,62 @@ import {
   ApiOperation,
   ApiParam,
   ApiQuery,
+  ApiResponse,
   ApiTags,
 } from '@nestjs/swagger'
-import type { OptimizationResult, Product } from '@liquiverde/shared'
-import type { ZodType } from 'zod'
-import { CatalogService } from '../catalog/catalog.service'
 import { ApiClientException } from '../common/api-exception.filter'
+import { validate } from '../common/validation'
 import {
   ApiErrorDto,
+  CatalogPageDto,
   OptimizationRequestDto,
   OptimizationResultDto,
   ProductDto,
+  catalogPageSchema,
   optimizationRequestSchema,
   productIdParamOptions,
   productIdParamsSchema,
   productQueryOptions,
   productSearchSchema,
 } from '../contracts'
-import { optimize, score, UnknownProductError } from '../optimization/engine'
-
-type ScoredProduct = Product & { score: number }
-
-function withScore(product: Product): ScoredProduct {
-  return { ...product, score: score(product) }
-}
-
-function validate<T>(schema: ZodType<T>, input: unknown): T {
-  const result = schema.safeParse(input)
-  if (result.success) return result.data
-
-  const messages = result.error.issues.map((issue) => {
-    const message = issue.code === 'unrecognized_keys' ? 'Unrecognized field.' : issue.message
-    return issue.path.length ? `${issue.path.join('.')}: ${message}` : message
-  })
-  throw new ApiClientException(HttpStatus.BAD_REQUEST, messages)
-}
+import { UnknownProductError } from '../optimization/engine'
+import { ShoppingService } from './shopping.service'
 
 @ApiTags('Shopping')
 @Controller()
 export class ShoppingController {
-  constructor(@Inject(CatalogService) private readonly catalog: CatalogService) {}
+  constructor(@Inject(ShoppingService) private readonly shopping: ShoppingService) {}
 
-  @Get('products')
-  @ApiOperation({ summary: 'Search products by text or exact barcode' })
+  @Get('catalog')
+  @ApiOperation({
+    summary: 'Browse equivalent brands grouped by format',
+    description:
+      'Pages count groups. Each includes all brands for comparison and the ID of a product matching the filters. Total counts matching groups across pages.',
+  })
   @ApiQuery(productQueryOptions.search)
   @ApiQuery(productQueryOptions.category)
+  @ApiQuery(productQueryOptions.page)
+  @ApiQuery(productQueryOptions.catalogPageSize)
+  @ApiOkResponse({ type: CatalogPageDto })
+  @ApiBadRequestResponse({ type: ApiErrorDto, description: 'Invalid filters or pagination.' })
+  catalog(@Query() query: unknown) {
+    return this.shopping.page(validate(catalogPageSchema, query))
+  }
+
+  @Get('products')
+  @ApiOperation({
+    summary: 'Search individual products by text or exact barcode',
+    description:
+      'Returns a bounded array ordered by name, brand and ID. Advance page until fewer than pageSize products are returned.',
+  })
+  @ApiQuery(productQueryOptions.search)
+  @ApiQuery(productQueryOptions.category)
+  @ApiQuery(productQueryOptions.page)
+  @ApiQuery(productQueryOptions.pageSize)
   @ApiOkResponse({ type: ProductDto, isArray: true })
-  @ApiBadRequestResponse({ type: ApiErrorDto, description: 'Invalid search filters.' })
-  async listProducts(@Query() query: unknown): Promise<ScoredProduct[]> {
-    const { search, category } = validate(productSearchSchema, query)
-    const products = await this.catalog.search(search, category)
-    return products.map(withScore)
+  @ApiBadRequestResponse({ type: ApiErrorDto, description: 'Invalid filters or pagination.' })
+  listProducts(@Query() query: unknown) {
+    return this.shopping.list(validate(productSearchSchema, query))
   }
 
   @Get('products/:id')
@@ -76,35 +81,38 @@ export class ShoppingController {
   @ApiOkResponse({ type: ProductDto })
   @ApiBadRequestResponse({ type: ApiErrorDto, description: 'Invalid product identifier.' })
   @ApiNotFoundResponse({ type: ApiErrorDto, description: 'Product not found.' })
-  async getProduct(@Param() params: unknown): Promise<ScoredProduct> {
+  async getProduct(@Param() params: unknown) {
     const { id } = validate(productIdParamsSchema, params)
-    const product = await this.catalog.find(id)
-    if (!product) throw new ApiClientException(HttpStatus.NOT_FOUND, 'Product not found.')
-    return withScore(product)
+    const product = await this.shopping.find(id)
+    if (!product)
+      throw new ApiClientException(HttpStatus.NOT_FOUND, 'Product not found.', 'PRODUCT_NOT_FOUND')
+    return product
   }
 
   @Post('optimize')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Optimize a shopping list under the requested budget and priority' })
+  @ApiOperation({
+    summary: 'Optimize a shopping list under the requested budget and priority',
+    description:
+      'Read-only calculation. Repeating the same request against the same catalog produces the same result without persisting a purchase.',
+  })
   @ApiBody({ type: OptimizationRequestDto })
   @ApiOkResponse({
     type: OptimizationResultDto,
-    description: 'Optimization result, including the minimum cost when the budget is insufficient.',
+    description: 'Complete basket and minimum cost, even if over budget.',
   })
   @ApiBadRequestResponse({
     type: ApiErrorDto,
     description: 'Invalid shopping list or unknown product.',
   })
-  async optimizeBasket(@Body() body: unknown): Promise<OptimizationResult> {
-    const request = validate(optimizationRequestSchema, body)
-    const products = await this.catalog.all()
-
+  @ApiResponse({ status: 413, type: ApiErrorDto, description: 'Payload exceeds 16 KiB.' })
+  @ApiResponse({ status: 415, type: ApiErrorDto, description: 'Expected application/json.' })
+  async optimizeBasket(@Body() body: unknown) {
     try {
-      return optimize(request, products)
+      return await this.shopping.optimize(validate(optimizationRequestSchema, body))
     } catch (error) {
-      if (error instanceof UnknownProductError) {
-        throw new ApiClientException(HttpStatus.BAD_REQUEST, `Unknown product: ${error.message}`)
-      }
+      if (error instanceof UnknownProductError)
+        throw new ApiClientException(HttpStatus.BAD_REQUEST, 'Unknown product.', 'UNKNOWN_PRODUCT')
       throw error
     }
   }

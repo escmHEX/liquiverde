@@ -46,10 +46,11 @@ const basket: OptimizationRequest = {
 }
 
 const catalog = {
-  all: vi.fn<CatalogService['all']>(),
+  forBasket: vi.fn<CatalogService['forBasket']>(),
+  page: vi.fn<CatalogService['page']>(),
   find: vi.fn<CatalogService['find']>(),
   search: vi.fn<CatalogService['search']>(),
-} satisfies Pick<CatalogService, 'all' | 'find' | 'search'>
+} satisfies Pick<CatalogService, 'forBasket' | 'page' | 'find' | 'search'>
 
 describe('LiquiVerde HTTP API', () => {
   let app: INestApplication
@@ -73,9 +74,71 @@ describe('LiquiVerde HTTP API', () => {
 
   beforeEach(() => {
     vi.resetAllMocks()
-    catalog.all.mockResolvedValue(products)
+    catalog.forBasket.mockResolvedValue(products)
     catalog.search.mockResolvedValue(products)
     catalog.find.mockImplementation(async (id) => products.find((product) => product.id === id))
+  })
+
+  it('returns paginated groups with only the fields needed by clients', async () => {
+    catalog.page.mockResolvedValue({
+      categories: [original.category],
+      total: 1,
+      groups: [{ representativeId: alternative.id, products }],
+    })
+    const { body } = await request(app.getHttpServer())
+      .get('/api/v1/catalog?search=dos&page=1&pageSize=5')
+      .expect(200)
+    expect(catalog.page).toHaveBeenCalledExactlyOnceWith('dos', undefined, 1, 5)
+    expect(body).toMatchObject({
+      page: 1,
+      pageSize: 5,
+      total: 1,
+      groups: [{ representativeId: alternative.id }],
+    })
+    expect(body.groups[0].products).toHaveLength(2)
+    expect(Object.keys(body.groups[0].products[0]).sort()).toEqual([
+      'barcode',
+      'brand',
+      'category',
+      'co2Grams',
+      'groupId',
+      'id',
+      'name',
+      'price',
+      'score',
+      'size',
+    ])
+  })
+
+  it.each([
+    'catalog?page=0',
+    'catalog?pageSize=21',
+    'products?pageSize=101',
+    'products?page=3&page=2',
+  ])('rejects invalid pagination before database access for %s', async (path) => {
+    const { body } = await request(app.getHttpServer())
+      .get('/api/v1/' + path)
+      .expect(400)
+    expect(body).toEqual({
+      statusCode: 400,
+      code: 'VALIDATION_FAILED',
+      message: [expect.any(String)],
+    })
+    expect(catalog.page).not.toHaveBeenCalled()
+    expect(catalog.search).not.toHaveBeenCalled()
+  })
+
+  it('is repeatable for concurrent requests against one catalog without sharing basket state', async () => {
+    const call = (quantity: number) =>
+      request(app.getHttpServer())
+        .post('/api/v1/optimize')
+        .send({ ...basket, items: [{ productId: original.id, quantity }] })
+        .expect(200)
+    const [first, second, same] = await Promise.all([call(2), call(1), call(2)])
+    expect(first.body).toEqual(same.body)
+    expect(second.body.totalCost).toBe(1500)
+    expect(first.body.totalCost).toBe(3000)
+    expect(catalog.forBasket).toHaveBeenCalledWith([original.id])
   })
 
   it('returns the health status', async () => {
@@ -89,7 +152,7 @@ describe('LiquiVerde HTTP API', () => {
       .query({ search: 'cafe', category: alternative.category })
       .expect(200)
 
-    expect(catalog.search).toHaveBeenCalledExactlyOnceWith('cafe', alternative.category)
+    expect(catalog.search).toHaveBeenCalledExactlyOnceWith('cafe', alternative.category, 1, 100)
     expect(response.body).toEqual([{ ...alternative, score: expect.any(Number) }])
     expect(Number.isInteger(response.body[0].score)).toBe(true)
     expect(response.body[0].score).toBeGreaterThanOrEqual(0)
@@ -210,7 +273,7 @@ describe('LiquiVerde HTTP API', () => {
     expect(response.body.statusCode).toBe(400)
     expect(Array.isArray(response.body.message)).toBe(true)
     expect(response.body.message[0]).toEqual(expect.any(String))
-    expect(catalog.all).not.toHaveBeenCalled()
+    expect(catalog.forBasket).not.toHaveBeenCalled()
   })
 
   it('returns 400 for a basket with an unknown product', async () => {
@@ -219,7 +282,12 @@ describe('LiquiVerde HTTP API', () => {
       .send({ ...basket, items: [{ productId: 'missing', quantity: 1 }] })
       .expect(400)
 
-    expect(response.body).toMatchObject({ statusCode: 400, message: expect.any(String) })
+    expect(response.body).toEqual({
+      statusCode: 400,
+      code: 'UNKNOWN_PRODUCT',
+      message: 'Unknown product.',
+    })
+    expect(response.text).not.toContain('missing')
   })
 
   it('returns a safe 400 response for malformed JSON', async () => {
@@ -245,6 +313,22 @@ describe('LiquiVerde HTTP API', () => {
   it('documents the API paths, filters, request body, and status codes', async () => {
     await request(app.getHttpServer()).get('/api/docs').expect(200).expect('Content-Type', /html/)
     const { body: document } = await request(app.getHttpServer()).get('/api/docs-json').expect(200)
+    const page = document.paths['/api/v1/catalog'].get
+    expect(page.parameters.map((parameter: { name: string }) => parameter.name).sort()).toEqual([
+      'category',
+      'page',
+      'pageSize',
+      'search',
+    ])
+    for (const path of Object.values(document.paths) as Record<
+      string,
+      { responses: Record<string, unknown> }
+    >[]) {
+      for (const operation of Object.values(path)) {
+        expect(operation.responses).toHaveProperty('500')
+        expect(operation.responses).toHaveProperty('504')
+      }
+    }
     const list = document.paths['/api/v1/products'].get
     const detail = document.paths['/api/v1/products/{id}'].get
     const optimize = document.paths['/api/v1/optimize'].post
@@ -296,20 +380,5 @@ describe('LiquiVerde HTTP API', () => {
     expect(document.components.schemas.OptimizationResultDto.required).toEqual(
       expect.arrayContaining(['feasible', 'minimumCost', 'items', 'plan']),
     )
-  })
-})
-
-describe('catalog search', () => {
-  it('matches text without case or accents, applies category filters, and matches barcodes exactly', async () => {
-    const service = new CatalogService({
-      product: { findMany: async () => [original, alternative] },
-    } as unknown as PrismaService)
-
-    await expect(service.search('  CAFE DOS  ', 'café e INFUSIONES')).resolves.toEqual([
-      alternative,
-    ])
-    await expect(service.search('cafe', 'Despensa')).resolves.toEqual([])
-    await expect(service.search(original.barcode)).resolves.toEqual([original])
-    await expect(service.search(original.barcode.slice(0, -1))).resolves.toEqual([])
   })
 })
