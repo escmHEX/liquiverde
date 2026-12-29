@@ -4,6 +4,7 @@ import haul from '../assets/haul.webp'
 import type { Item, Store } from '../store'
 import BarcodeLookup from './BarcodeLookup'
 import './market.css'
+import MarketFooter from './MarketFooter'
 
 const barcodePattern = /^[0-9]{8,14}$/
 
@@ -236,6 +237,14 @@ export default function Market(s: Store) {
           )}
         </section>
       </main>
+      <MarketFooter
+        onSearch={() => {
+          searchInput.current?.focus({ preventScroll: true })
+          searchInput.current?.scrollIntoView({ block: 'center' })
+          searchInput.current?.select()
+        }}
+        onList={s.openCart}
+      />
     </div>
   )
 }

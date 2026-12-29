@@ -82,7 +82,9 @@ test('a smaller budget retains all units and the final basket shows its total fo
   await expect(dialog).toContainText('Grano Puente')
   await expect(dialog).toContainText('2 × Arroz')
   await expect(dialog).toContainText('9.000 g')
-  await expect(dialog).not.toContainText(/diferencia|garantizado|ahorraste|algoritmo|simulación|fuente de datos/i)
+  await expect(dialog).not.toContainText(
+    /diferencia|garantizado|ahorraste|algoritmo|simulación|fuente de datos/i,
+  )
   await page.keyboard.press('Tab')
   await page.keyboard.press('Tab')
   await expect(dialog.getByRole('tooltip')).toBeVisible()
@@ -134,4 +136,28 @@ test('cart survives a failed calculation and retries using the same items', asyn
     budget: 1390,
   })
   await expect(dialog.getByRole('button', { name: 'Editar mi lista' })).toBeVisible()
+})
+
+test('footer actions preserve the list, return focus and keep search accessible', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 690 })
+  await page.goto('/#store-footer')
+  const footer = page.getByRole('contentinfo')
+  await expect(footer).toBeInViewport({ ratio: 0.95 })
+  const openHelp = footer.getByRole('button', { name: 'Ayuda' })
+  await openHelp.click()
+  const help = page.getByRole('dialog', { name: 'Ayuda con tu compra' })
+  await help.getByText('¿Cómo fijo un presupuesto?').click()
+  await expect(help.getByText(/escribe cuánto quieres gastar/)).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(openHelp).toBeFocused()
+  await footer.getByRole('button', { name: 'Buscar productos' }).click()
+  const search = page.getByRole('searchbox')
+  await expect(search).toBeFocused()
+  await expect(search).toBeInViewport()
+  await search.fill('arroz')
+  await page.getByRole('button', { name: /^Agregar Arroz/ }).click()
+  await footer.getByRole('button', { name: 'Mi lista', exact: true }).click()
+  await expect(page.getByRole('dialog')).toContainText('Arroz')
 })
