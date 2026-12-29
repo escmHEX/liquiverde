@@ -1,14 +1,9 @@
 .market-carousel {
   position: relative;
-  display: grid;
-  grid-template-areas:
-    'stage'
-    'controls';
 }
 
 .market-carousel-stage {
   --carousel-photo-height: 120px;
-  grid-area: stage;
   position: relative;
   display: grid;
   grid-template: 'slide' auto / minmax(0, 1fr);
@@ -131,33 +126,15 @@
   inset-inline-end: 8px;
 }
 
-.market-carousel-arrow:hover,
-.market-carousel-rotation:hover {
+.market-carousel-arrow:hover {
   background: var(--market-primary-soft);
 }
 
-.market-carousel-controls,
 .market-carousel-pages {
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.market-carousel-controls {
-  grid-area: controls;
-  gap: 5px;
   padding-top: 5px;
-}
-
-.market-carousel-rotation {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border: 1px solid #c7c9db;
-  border-radius: 50%;
-  background: white;
-  color: var(--market-primary-dark);
 }
 
 .market-carousel-page {
@@ -256,8 +233,7 @@
 }
 
 @media (pointer: coarse) {
-  .market-carousel-arrow,
-  .market-carousel-rotation {
+  .market-carousel-arrow {
     width: 44px;
     height: 44px;
   }
