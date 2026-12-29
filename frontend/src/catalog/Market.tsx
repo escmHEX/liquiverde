@@ -50,7 +50,7 @@ function ProductCard({ item, store, eager }: { item: Item; store: Store; eager: 
         <span className="market-product-brand">{item.brand}</span>
         <h3>{item.name}</h3>
         <span className="market-product-size">{item.size}</span>
-        <Indicators score={item.score} co2Grams={item.co2Grams} />
+        <Indicators item={item} catalog={store.catalog} />
         <div className="market-card-price">
           <strong>{store.money(item.price)}</strong>
           {quantity > 0 && <small>{quantity} en tu lista</small>}
