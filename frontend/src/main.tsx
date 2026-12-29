@@ -23,7 +23,7 @@ function Shop() {
   const [preferences, savePreferences] = useState<Preferences>({ budget: '', priority: 'balanced' })
   const [basket, setBasket] = useState<BasketEntry[]>([])
   const [panel, setPanel] = useState<Detail | 'cart' | null>(null)
-  const [notice, setNotice] = useState<{ text: string } | null>(null)
+  const [notice, setNotice] = useState<{ product: string } | null>(null)
 
   const catalog = useMemo(() => {
     const byId = new Map<string, Item>()
@@ -64,7 +64,7 @@ function Shop() {
     else setBasket(basket.map((line) => (line === existing ? { ...line, quantity } : line)))
 
     if (!panel) {
-      setNotice({ text: 'Agregaste ' + item.name.toLocaleLowerCase('es-CL') + ' a tu lista.' })
+      setNotice({ product: item.name.toLocaleLowerCase('es-CL') })
     }
   }
 
@@ -93,7 +93,7 @@ function Shop() {
       <div role="status" aria-live="polite" className="shop-notice">
         {notice && (
           <span>
-            {notice.text}{' '}
+            Agregaste <strong>{notice.product}</strong> a tu lista.{' '}
             <button type="button" onClick={store.openCart}>
               Ver mi lista
             </button>

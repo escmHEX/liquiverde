@@ -9,6 +9,21 @@
 *::before,
 *::after {
   box-sizing: border-box;
+  scrollbar-color: #2e348c #edf0fb;
+}
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 11px;
+    height: 11px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2e348c;
+    border-radius: 10px;
+    border: 2px solid #edf0fb;
+  }
+  ::-webkit-scrollbar-track {
+    background: #edf0fb;
+  }
 }
 body,
 h1,
@@ -81,6 +96,10 @@ body:has(dialog[open]) {
   transform: translateX(-50%);
   pointer-events: none;
   z-index: 10;
+}
+.shop-notice strong {
+  color: #ffdc55;
+  font-weight: 800;
 }
 .shop-notice button {
   pointer-events: auto;
