@@ -276,6 +276,7 @@ test('a smaller budget retains all units and the suggestion shows its total foot
     'Tu presupuesto no alcanza para todos los productos de la lista.',
   )
   await expect(warning).toBeVisible()
+  await expect(dialog.getByRole('button', { name: 'Ir a pagar' })).toBeDisabled()
   await expect(list).toContainText('$2.580')
   await expect(list).toContainText('2 × Arroz')
 
@@ -332,7 +333,9 @@ test('applying a priority with no extra budget groups two substitutions into one
     budget: 3380,
   })
 
-  const list = dialog.getByRole('list', { name: 'Lista de compras' })
+  await expect(dialog.getByRole('checkbox')).toHaveCount(2)
+  await dialog.getByRole('button', { name: 'Ir a pagar' }).click()
+  const list = page.getByRole('list', { name: 'Productos del pedido' })
   await expect(list.getByRole('listitem')).toHaveCount(1)
   await expect(list).toContainText('2 × Arroz')
   await expect(list).toContainText('$2.580')

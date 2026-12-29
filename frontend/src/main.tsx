@@ -11,6 +11,7 @@ interface BasketEntry {
   item: Item
   options: Item[]
   quantity: number
+  keepBrand?: boolean
 }
 
 interface Detail {
@@ -77,6 +78,12 @@ function Shop() {
     ...catalogState,
     catalog,
     cart,
+    keptBrands: new Set(basket.filter((line) => line.keepBrand).map((line) => line.item.id)),
+    toggleBrand: (id) =>
+      setBasket((lines) =>
+        lines.map((line) => (line.item.id === id ? { ...line, keepBrand: !line.keepBrand } : line)),
+      ),
+    completeOrder: () => setBasket([]),
     money,
     photo,
     show: open,
