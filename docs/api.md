@@ -13,6 +13,8 @@ La web y los demás clientes usan las mismas rutas bajo `/api/v1`. [Swagger](htt
 | `POST /optimize` | Cálculo para una lista de hasta 20 productos distintos, con 1 a 20 unidades por producto. Los importes son pesos chilenos enteros y las emisiones están en gramos de CO2 equivalente. |
 | `GET /health` | Estado del proceso de la API. |
 
+El cliente web descarga una copia de hasta 100 productos públicos desde `GET /api/v1/products?page=1&pageSize=100` al cargar el catálogo con conexión. Conserva una sola copia validada de hasta 256 KiB con la fecha de lectura. Se reemplaza al actualizarse correctamente y se mantiene hasta entonces o hasta borrar los datos del sitio para poder consultar los últimos precios sin conexión. Un fallo de red permite usar la copia, mientras que las respuestas HTTP de error se muestran al cliente. El service worker limita los archivos de la aplicación a 4,5 MB por versión y elimina versiones anteriores al activarse. Las respuestas de la API, la ubicación y la lista quedan fuera de esa caché.
+
 Las búsquedas admiten `search` y `category`. Los códigos de barras se envían como texto para conservar ceros iniciales. Se rechazan parámetros desconocidos, repetidos o fuera de rango. El servidor calcula los precios y puntajes desde PostgreSQL. Un presupuesto insuficiente devuelve HTTP 200 con `feasible: false` y conserva toda la lista.
 
 ## Paginación

@@ -1,0 +1,66 @@
+import { expect, test } from '@playwright/test'
+
+test('installed shop can reload offline, edit the list and calculate when reconnected', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/')
+  await expect(page.getByRole('article')).toHaveCount(10)
+  await expect(page.locator('link[rel=manifest]')).toHaveAttribute('href', '/manifest.webmanifest')
+  const manifest = await page.request.get('/manifest.webmanifest')
+  expect(await manifest.json()).toMatchObject({ display: 'standalone', start_url: '/', scope: '/' })
+  await page.waitForFunction(
+    () =>
+      navigator.serviceWorker.controller &&
+      JSON.parse(localStorage.getItem('liquiverde:offline-catalog') || 'null')?.items.length ===
+        100,
+  )
+  const paths = await page.evaluate(async () => {
+    const names = (await caches.keys()).filter((n) => n.startsWith('liquiverde:app:'))
+    if (names.length !== 1) throw new Error('Expected one installed version')
+    const cache = await caches.open(names[0])
+    return (await cache.keys()).map((req) => new URL(req.url).pathname)
+  })
+  expect(paths).toEqual(
+    expect.arrayContaining(['/index.html', '/icons/icon-192.png', '/icons/icon-512.png']),
+  )
+  expect(paths.some((path) => path.startsWith('/api/') || path.endsWith('.map'))).toBe(false)
+
+  await context.setOffline(true)
+  await page.reload()
+  await expect(page.locator('.offline-info time')).toHaveAttribute('datetime', /^\d{4}-/)
+  await page.getByRole('button', { name: 'Página 3' }).click()
+  await expect(page.getByRole('article')).toHaveCount(5)
+  await page.getByRole('searchbox').fill('cafe raiz')
+  await expect(page.getByRole('article')).toContainText('Raíz Cordillera')
+  await page
+    .getByRole('button', { name: /^Agregar / })
+    .first()
+    .click()
+  await page.getByRole('button', { name: /^Mi lista,/ }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByRole('button', { name: /Agregar una unidad/ }).click()
+  await expect(dialog.locator('output')).toHaveText('2')
+  await expect(dialog).toContainText('cuando recuperes la conexión')
+  const result = page.waitForRequest((req) => req.url().endsWith('/optimize'))
+  await context.setOffline(false)
+  expect((await result).postDataJSON().items[0].quantity).toBe(2)
+  await expect(dialog.getByText('Productos sugeridos')).toBeVisible()
+  await expect(page.locator('.offline-info')).toHaveCount(0)
+})
+
+test('invalid local data cannot turn into a catalog or an invented update date', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/')
+  await page.waitForFunction(
+    () => navigator.serviceWorker.controller && localStorage.getItem('liquiverde:offline-catalog'),
+  )
+  await page.evaluate(() => localStorage.setItem('liquiverde:offline-catalog', '{'))
+  await context.setOffline(true)
+  await page.reload()
+  await expect(page.getByRole('alert')).toContainText('descargar el catálogo')
+  await expect(page.locator('.offline-info time')).toHaveCount(0)
+  await expect(page.getByRole('article')).toHaveCount(0)
+})

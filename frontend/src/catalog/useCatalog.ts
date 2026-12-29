@@ -1,6 +1,12 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CatalogPage } from '@liquiverde/shared'
 import { fetchApi } from '../api'
+import {
+  isCatalogItem,
+  readOfflineCatalog,
+  rememberCatalog,
+  type OfflineCatalog,
+} from './offlineCatalog'
 
 interface Query {
   search: string
@@ -14,17 +20,56 @@ interface Outcome {
   categories: string[]
   data?: CatalogPage
   error: string
+  offline: boolean
+  offlineSince: number | null
 }
 
 const pageSize = 10
 const inputDelay = 250
 const emptyGroups: CatalogPage['groups'] = []
 const emptyCategories: string[] = []
+const loadError = 'No pudimos cargar los productos.'
+const serviceWorker = import.meta.env.PROD ? navigator.serviceWorker : undefined
+
+function isCatalogPage(value: unknown, page: number): value is CatalogPage {
+  if (typeof value !== 'object' || !value) return false
+  const data = value as Partial<CatalogPage>
+  return (
+    data.page === page &&
+    data.pageSize === pageSize &&
+    typeof data.total === 'number' &&
+    Number.isSafeInteger(data.total) &&
+    data.total >= 0 &&
+    Array.isArray(data.categories) &&
+    data.categories.every((category) => typeof category === 'string') &&
+    Array.isArray(data.groups) &&
+    data.groups.length <= pageSize &&
+    data.groups.every(
+      (group) =>
+        group &&
+        Array.isArray(group.products) &&
+        group.products.every(isCatalogItem) &&
+        group.products.some((product) => product.id === group.representativeId),
+    )
+  )
+}
+
+function networkError(error: unknown) {
+  return (
+    error instanceof TypeError ||
+    (error instanceof DOMException &&
+      (error.name === 'TimeoutError' || error.name === 'AbortError'))
+  )
+}
 
 export function useCatalog() {
   const [search, setInput] = useState('')
   const [query, setQuery] = useState<Query>({ search: '', category: '', page: 1, delay: 0 })
   const [outcome, setOutcome] = useState<Outcome>()
+  const disconnected = useRef(false)
+  const workerReady = useRef(false)
+  const offlineCatalog = useRef<OfflineCatalog | null | undefined>(undefined)
+  const warmup = useRef<AbortController | null>(null)
 
   // The current query is visible immediately. Old responses never supply the
   // items or totals for a newer query, even while the input is being debounced.
@@ -40,6 +85,35 @@ export function useCatalog() {
   )
 
   useEffect(() => {
+    if (!serviceWorker) return
+    const worker = serviceWorker
+    let active = true
+    void worker.ready.then(
+      () => {
+        if (active) workerReady.current = true
+      },
+      () => {},
+    )
+
+    function connectionChanged(event: Event) {
+      if (!workerReady.current && !worker.controller) return
+      disconnected.current = event.type === 'offline'
+      offlineCatalog.current = undefined
+      setQuery((last) => ({ ...last, delay: 0 }))
+    }
+
+    window.addEventListener('online', connectionChanged)
+    window.addEventListener('offline', connectionChanged)
+    return () => {
+      active = false
+      warmup.current?.abort()
+      warmup.current = null
+      window.removeEventListener('online', connectionChanged)
+      window.removeEventListener('offline', connectionChanged)
+    }
+  }, [])
+
+  useEffect(() => {
     const controller = new AbortController()
     const params = new URLSearchParams({
       page: String(query.page),
@@ -48,26 +122,111 @@ export function useCatalog() {
       category: query.category,
     })
 
+    function availableOffline() {
+      return Boolean(serviceWorker && (workerReady.current || serviceWorker.controller))
+    }
+
+    function fail(offline = false) {
+      setOutcome((last) => ({
+        query,
+        categories: last?.categories ?? emptyCategories,
+        error: loadError,
+        offline,
+        offlineSince: null,
+      }))
+    }
+
+    function useSnapshot() {
+      warmup.current?.abort()
+      warmup.current = null
+      disconnected.current = true
+      if (offlineCatalog.current === undefined)
+        offlineCatalog.current = readOfflineCatalog() ?? null
+      const snapshot = offlineCatalog.current
+      if (!snapshot) {
+        fail(true)
+        return
+      }
+      const data = snapshot.page(query.search, query.category, query.page, pageSize)
+      setOutcome({
+        query,
+        categories: data.categories,
+        data,
+        error: '',
+        offline: true,
+        offlineSince: snapshot.readAt,
+      })
+    }
+
+    function warmAfterSuccess() {
+      if (!serviceWorker || warmup.current) return
+      const download = new AbortController()
+      warmup.current = download
+      // The first successful page can arrive before the worker finishes installing.
+      void serviceWorker.ready.then(
+        () => {
+          if (download.signal.aborted) return
+          if (navigator.onLine) return rememberCatalog(download.signal)
+          warmup.current = null
+        },
+        () => {},
+      )
+    }
+
     async function load() {
+      if (availableOffline() && (disconnected.current || !navigator.onLine)) {
+        useSnapshot()
+        return
+      }
+
+      let response: Response
       try {
-        const response = await fetchApi('/api/v1/catalog?' + params, { signal: controller.signal })
-        if (!response.ok) throw new Error('Catalog request failed')
-        const data: CatalogPage = await response.json()
-        if (!controller.signal.aborted) {
-          setOutcome({ query, categories: data.categories, data, error: '' })
+        response = await fetchApi('/api/v1/catalog?' + params, {
+          cache: serviceWorker ? 'no-store' : undefined,
+          signal: controller.signal,
+        })
+      } catch (error) {
+        if (controller.signal.aborted) return
+        if (availableOffline() && networkError(error)) useSnapshot()
+        else fail()
+        return
+      }
+
+      if (controller.signal.aborted) return
+      disconnected.current = false
+      offlineCatalog.current = undefined
+      // HTTP errors are authoritative, including 429 and 503.
+      if (!response.ok) {
+        fail()
+        return
+      }
+      try {
+        const data: unknown = await response.json()
+        if (controller.signal.aborted) return
+        if (!isCatalogPage(data, query.page)) {
+          fail()
+          return
         }
-      } catch {
-        if (!controller.signal.aborted) {
-          setOutcome((last) => ({
-            query,
-            categories: last?.categories ?? emptyCategories,
-            error: 'No pudimos cargar los productos.',
-          }))
-        }
+        setOutcome({
+          query,
+          categories: data.categories,
+          data,
+          error: '',
+          offline: false,
+          offlineSince: null,
+        })
+        warmAfterSuccess()
+      } catch (error) {
+        if (controller.signal.aborted) return
+        if (availableOffline() && networkError(error)) useSnapshot()
+        else fail()
       }
     }
 
-    const timer = query.delay ? window.setTimeout(load, query.delay) : undefined
+    const timer =
+      query.delay && !disconnected.current && !(availableOffline() && !navigator.onLine)
+        ? window.setTimeout(load, query.delay)
+        : undefined
     if (timer === undefined) void load()
 
     return () => {
@@ -99,6 +258,8 @@ export function useCatalog() {
   }
 
   function retry() {
+    disconnected.current = false
+    offlineCatalog.current = undefined
     setQuery((last) => ({ ...last, delay: 0 }))
   }
 
@@ -116,6 +277,8 @@ export function useCatalog() {
     setPage,
     loading: current === undefined,
     loadError: current?.error ?? '',
+    offline: outcome?.offline ?? false,
+    offlineSince: outcome?.offlineSince ?? null,
     retry,
   }
 }

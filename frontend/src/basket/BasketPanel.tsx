@@ -405,9 +405,15 @@ function BasketEdit({
       <p className="basket-total">
         <strong>Total de mi lista</strong> <strong>{store.money(store.total)}</strong>
       </p>
-      <button type="button" className="basket-primary" onClick={suggest}>
-        Ver lista sugerida <ArrowRight size={19} />
-      </button>
+      {store.offline ? (
+        <p className="basket-warning" role="status">
+          Podrás ver tu sugerencia cuando recuperes la conexión.
+        </p>
+      ) : (
+        <button type="button" className="basket-primary" onClick={suggest}>
+          Ver lista sugerida <ArrowRight size={19} />
+        </button>
+      )}
     </>
   )
 }
@@ -437,7 +443,7 @@ export default function BasketPanel({
   const empty = store.cart.length === 0
   const title = product ? 'Compara alternativas' : 'Mi lista'
   const requestBody =
-    product || editing || empty
+    product || editing || empty || store.offline
       ? null
       : JSON.stringify({
           items: store.cart,
@@ -533,7 +539,7 @@ export default function BasketPanel({
             <X size={21} />
           </button>
         </header>
-        {!product && !empty && (
+        {!product && !empty && !store.offline && (
           <div className="purchase-tabs">
             <button
               type="button"
@@ -559,7 +565,7 @@ export default function BasketPanel({
               Explorar productos
             </button>
           </div>
-        ) : editing ? (
+        ) : editing || store.offline ? (
           <BasketEdit
             store={store}
             beforeRemoval={() => heading.current?.focus({ preventScroll: true })}
