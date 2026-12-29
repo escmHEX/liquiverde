@@ -98,6 +98,8 @@ jobs:
           test "$(curl --silent --show-error --write-out '%{http_code}' -o /dev/null "$base_url/smoke-test.js.map")" = 404
       - name: Run browser tests
         run: pnpm exec playwright test
+      - name: Check gateway limits and error responses
+        run: node infrastructure/gateway-smoke.mjs
       - name: Save diagnostics on failure
         if: failure()
         run: docker compose logs --no-color --tail=100
