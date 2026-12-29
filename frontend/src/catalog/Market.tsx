@@ -7,7 +7,7 @@ import BarcodeLookup from './BarcodeLookup'
 import './market.css'
 import CatalogLayout from './CatalogLayout'
 import MarketFooter from './MarketFooter'
-import { Indicators } from '../basket/Impact'
+import { Indicators, PhotoIndicators } from '../basket/Impact'
 
 // Keep the first, last and nearby pages accessible without rendering a long list.
 function pageLinks(page: number, last: number): (number | null)[] {
@@ -38,6 +38,7 @@ function ProductCard({ item, store, eager }: { item: Item; store: Store; eager: 
         aria-label={`Comparar marcas de ${productLabel}`}
       >
         <span className="market-compare-tag">Comparar marcas</span>
+        <PhotoIndicators item={item} catalog={store.catalog} />
         <img
           src={store.photo(item)}
           alt=""

@@ -40,8 +40,41 @@ export function Carbon({ size = 18 }: { size?: number }) {
   return <Cloud className="co2-icon" size={size} strokeWidth={2.1} />
 }
 
+function scoreTone(score: number) {
+  return score < 40 ? 'red' : score <= 60 ? 'orange' : 'green'
+}
+
+function carbonTone(grams: number, { min, max }: CarbonRange) {
+  const span = max - min
+  const offset = 3 * (grams - min)
+  return !span ? 'neutral' : offset <= span ? 'green' : offset <= 2 * span ? 'orange' : 'red'
+}
+
+type IndicatorProps = { item: Item; catalog: Item[] }
+
+export function PhotoIndicators({ item, catalog }: IndicatorProps) {
+  const highScore = scoreTone(item.score) === 'green'
+  const lowEmissions = carbonTone(item.co2Grams, carbonRange(item, catalog)) === 'green'
+  if (!highScore && !lowEmissions) return null
+
+  return (
+    <span className="photo-indicators" aria-hidden="true">
+      {highScore && (
+        <span title="Alta sostenibilidad">
+          <Leaf size={22} className="green-leaf" />
+        </span>
+      )}
+      {lowEmissions && (
+        <span title="Bajas emisiones">
+          <Carbon size={22} />
+        </span>
+      )}
+    </span>
+  )
+}
+
 export function ScoreValue({ score }: { score: number }) {
-  const tone = score < 40 ? 'red' : score <= 60 ? 'orange' : 'green'
+  const tone = scoreTone(score)
   const label = `${score} de 100, puntaje ${scoreLevels[tone]}`
   return (
     <b className={`impact-number impact-${tone}`} role="img" aria-label={label} title={label}>
@@ -51,9 +84,7 @@ export function ScoreValue({ score }: { score: number }) {
 }
 
 export function CarbonValue({ grams, min, max }: { grams: number } & CarbonRange) {
-  const span = max - min
-  const offset = 3 * (grams - min)
-  const tone = !span ? 'neutral' : offset <= span ? 'green' : offset <= 2 * span ? 'orange' : 'red'
+  const tone = carbonTone(grams, { min, max })
   const level = emissionLevels[tone]
   const kilograms = grams >= 1000
   const amount = number.format(kilograms ? grams / 1000 : grams)
@@ -66,7 +97,7 @@ export function CarbonValue({ grams, min, max }: { grams: number } & CarbonRange
   )
 }
 
-export function Indicators({ item, catalog }: { item: Item; catalog: Item[] }) {
+export function Indicators({ item, catalog }: IndicatorProps) {
   return (
     <span className="indicators">
       <span>
