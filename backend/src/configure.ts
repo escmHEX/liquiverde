@@ -16,7 +16,7 @@ export function configureApp(app: INestApplication): void {
   const express: Application = adapter.getInstance()
   express.disable('x-powered-by')
   express.disable('trust proxy')
-  express.post(`/${apiPrefix}/optimize`, (request, _response, next) => {
+  express.post([`/${apiPrefix}/optimize`, `/${apiPrefix}/orders`], (request, _response, next) => {
     const mediaType = request.get('content-type')?.split(';', 1)[0].trim().toLowerCase()
     next(mediaType === 'application/json' ? undefined : new UnsupportedMediaTypeException())
   })

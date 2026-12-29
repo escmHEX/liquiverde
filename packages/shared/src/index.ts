@@ -55,6 +55,19 @@ export interface BasketItem {
   productId: string
   quantity: number
 }
+
+export interface OrderRequest {
+  items: BasketItem[]
+  expectedTotal: number
+  paymentMethod: 'cash-on-delivery'
+}
+
+export interface OrderReceipt {
+  orderNumber: string
+  total: number
+  paymentMethod: OrderRequest['paymentMethod']
+}
+
 export interface OptimizationRequest {
   items: BasketItem[]
   budget: number
