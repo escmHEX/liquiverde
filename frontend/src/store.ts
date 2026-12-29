@@ -16,6 +16,8 @@ export interface Store {
   setPage: (page: number) => void
   loading: boolean
   loadError: string
+  offline: boolean
+  offlineSince: number | null
   retry: () => void
   show: (product: Item) => void
   cart: BasketItem[]

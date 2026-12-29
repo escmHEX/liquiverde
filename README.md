@@ -14,6 +14,12 @@ Abre [LiquiVerde](http://127.0.0.1:8180). Busca un producto, agrégalo a tu list
 
 El comando descarga las imágenes de Docker, crea una base PostgreSQL local, aplica las migraciones y carga 100 productos.
 
+### Instalar y comprar sin conexión
+
+Abre la tienda con conexión y espera a que cargue el catálogo. En Chrome o Edge, elige **Instalar LiquiVerde** en el menú del navegador si está disponible. En Safari para iPhone, abre **Compartir** y elige **Añadir a pantalla de inicio**. Usa la dirección local de Docker o HTTPS.
+
+Después de la primera descarga puedes abrir la tienda sin conexión, buscar productos y armar la lista. La franja superior indica cuándo se descargaron los precios. La lista y las preferencias duran mientras mantengas la página abierta. Al recuperar la conexión podrás volver a consultar las sugerencias.
+
 ### Probar la API
 
 Abre [Swagger](http://127.0.0.1:8180/api/docs) para probar la API desde el navegador.

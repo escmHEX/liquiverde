@@ -30,6 +30,20 @@
   outline-offset: 3px;
 }
 
+.offline-info {
+  background: #fff3c4;
+  color: var(--market-ink);
+  padding: 10px 16px;
+  text-align: center;
+  font-size: 14px;
+}
+.offline-info button {
+  font-weight: 800;
+  color: var(--market-primary);
+  padding: 4px;
+  text-decoration: underline;
+}
+
 .market-wrap {
   width: min(1312px, calc(100% - 96px));
   margin-inline: auto;

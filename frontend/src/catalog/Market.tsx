@@ -85,6 +85,7 @@ export default function Market(s: Store) {
   }, [s.loading, query, s.category, s.page])
   const filtered = Boolean(query || s.category)
   const barcode =
+    !s.offline &&
     s.products.length === 0 &&
     !s.category &&
     barcodePattern.test(query) &&
@@ -166,6 +167,26 @@ export default function Market(s: Store) {
           </button>
         </div>
       </header>
+      {s.offline && (
+        <div className="offline-info" role="status">
+          <strong>Sin conexión.</strong>{' '}
+          {s.offlineSince && (
+            <>
+              Última actualización del catálogo el{' '}
+              <time dateTime={new Date(s.offlineSince).toISOString()}>
+                {new Date(s.offlineSince).toLocaleString('es-CL', {
+                  dateStyle: 'medium',
+                  timeStyle: 'short',
+                })}
+              </time>
+              .{' '}
+            </>
+          )}
+          <button type="button" onClick={s.retry}>
+            Reconectar
+          </button>
+        </div>
+      )}
       <nav className="market-categories" aria-label="Categorías de productos">
         <div className="market-wrap market-categories-row">
           <button type="button" aria-pressed={!s.category} onClick={() => s.setCategory('')}>
@@ -238,7 +259,9 @@ export default function Market(s: Store) {
             </p>
           ) : s.loadError ? (
             <div className="market-empty">
-              <p role="alert">{s.loadError}</p>
+              <p role="alert">
+                {s.offline ? 'Conéctate a internet para descargar el catálogo.' : s.loadError}
+              </p>
               <button type="button" className="market-primary" onClick={s.retry}>
                 Volver a intentar
               </button>
