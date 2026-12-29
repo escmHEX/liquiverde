@@ -1,0 +1,90 @@
+# LiquiVerde
+
+LiquiVerde compara alternativas para una lista de compras en Chile. Permite elegir entre pagar menos, equilibrar precio y sostenibilidad o priorizar el puntaje de sostenibilidad dentro de un presupuesto. Cada sustitución mantiene el tipo de producto, el formato y la cantidad.
+
+## Ejecutar la API localmente
+
+Instala Docker Desktop o Docker Engine con Compose v2 y abre una terminal en la raíz del proyecto. Con Docker en ejecución, corre este comando en Windows, macOS o Linux.
+
+```sh
+docker compose --env-file .env.example -f compose.yaml -f compose.api.yaml up --build -d --wait api
+```
+
+Se crea una base PostgreSQL local, se aplican las migraciones y se cargan 64 productos. La primera ejecución descarga las imágenes. Abre [Swagger](http://127.0.0.1:3186/api/docs) para probar la API desde el navegador.
+
+1. Busca [arroz](http://127.0.0.1:3186/api/v1/products?search=arroz) o usa el [código de ejemplo 9520000000011](http://127.0.0.1:3186/api/v1/products?search=9520000000011).
+2. En Swagger abre `POST /api/v1/optimize`, selecciona **Try it out** y pega este ejemplo.
+3. Pulsa **Execute**. Compara el total original de $4.670 con los $3.270 de la combinación más económica. Cambia `priority` a `balanced` o `sustainability` para ver las diferencias.
+
+```json
+{
+  "items": [
+    { "productId": "rice-raiz-cordillera", "quantity": 2 },
+    { "productId": "pasta-raiz-cordillera", "quantity": 1 }
+  ],
+  "budget": 5500,
+  "priority": "savings"
+}
+```
+
+Para detener los servicios sin borrar el volumen usa este comando.
+
+```sh
+docker compose --env-file .env.example -f compose.yaml -f compose.api.yaml down
+```
+
+## Cómo se calcula el ahorro
+
+La comparación siempre se hace entre listas completas. El costo y el ahorro se expresan en pesos enteros. Un ahorro negativo significa que la alternativa cuesta más.
+
+$$
+A = \sum_i q_i (p_{i,\mathrm{original}} - p_{i,\mathrm{elegido}})
+$$
+
+El motor de mochila multiobjetivo elige una opción equivalente por línea. Si ninguna combinación cabe en el presupuesto, devuelve `feasible: false` y el costo mínimo para comprar todo. Un plan adicional indica la semana de menor precio para cada alternativa elegida, entre cuatro semanas de ejemplo.
+
+La [guía de algoritmos](docs/algorithms.md) explica la puntuación económica, ambiental y social, el desempate y el plan semanal. El [catálogo de ejemplo](docs/dataset.md) documenta los precios, los formatos y los supuestos. Las marcas y las métricas de impacto son ficticias.
+
+## Configuración
+
+El comando anterior usa `.env.example` directamente para pruebas locales. Para personalizarlo, copia ese archivo como `.env` y sustituye `--env-file .env.example` por `--env-file .env`. Mantén el archivo privado.
+
+| Variable | Uso |
+| --- | --- |
+| `POSTGRES_PASSWORD` | Contraseña de la base en su primera inicialización. El valor de ejemplo solo sirve en un entorno local aislado. Usa un secreto único en otros entornos. |
+| `WEB_PORT` | Puerto de la interfaz web, 8180 por defecto. El perfil de desarrollo de la API utiliza el puerto local 3186. |
+
+Compose configura `DATABASE_URL` y el puerto interno de la API. La base de datos solo recibe conexiones en la red privada de datos. El volumen guarda únicamente el catálogo de ejemplo. Cada carga reemplaza el catálogo completo en una transacción. Usa una base dedicada. Las búsquedas, las listas y las respuestas de terceros no se guardan. Los registros de cada servicio rotan en tres archivos de 10 MB.
+
+### Consulta opcional de códigos de barras
+
+[Open Food Facts](https://world.openfoodfacts.org/) identifica alimentos fuera del catálogo mediante `GET /api/v1/barcodes/{code}`. Prueba el [código 3017620422003](http://127.0.0.1:3186/api/v1/barcodes/3017620422003). La respuesta incluye el enlace de origen para atribuir el producto. Los precios y el cálculo de impacto se basan únicamente en el catálogo local.
+
+La consulta requiere salida HTTPS y funciona sin clave. El [cliente](backend/src/barcodes/open-food-facts.config.ts) espera hasta tres segundos y limita cada proceso a diez consultas por minuto. Si varias réplicas comparten una IP, coordina el límite entre ellas. La búsqueda local y la optimización funcionan sin este servicio. Consulta las [condiciones de atribución de Open Food Facts](https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/tutorials/license-be-on-the-legal-side/) para los datos sujetos a ODbL y DbCL.
+
+## Desarrollo y pruebas
+
+El monorepo separa la API NestJS sobre Express en `backend`, la aplicación React en `frontend` y los contratos de TypeScript en `packages/shared`. El catálogo de 64 registros se consulta en PostgreSQL. El motor usa una copia coherente de los productos de cada solicitud.
+
+Con Node.js 22.23.2 y pnpm 11.25.0, ejecuta los comandos desde la raíz.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm prisma:generate
+pnpm lint
+pnpm typecheck
+pnpm test:coverage
+pnpm build
+pnpm --dir backend benchmark
+```
+
+GitHub Actions comprueba compilación, tipos, lint, pruebas y arranque de contenedores. Para habilitar el análisis de SonarQube configura la variable de repositorio `SONAR_HOST_URL`, el secreto `SONAR_TOKEN` y la clave del proyecto en `sonar-project.properties`. Los informes de cobertura caducan a los siete días.
+
+## Uso de IA
+
+Eduardo definió el alcance, las prioridades de compra y los criterios de diseño y arquitectura. Se utilizó Codex para investigar referencias, preparar los datos de ejemplo, prototipar interfaces, implementar y revisar la API, la persistencia y los algoritmos, generar recursos visuales y automatizar pruebas y verificaciones de calidad.
+
+## Licencia
+
+El código se proporciona exclusivamente para [evaluación técnica](LICENSE). Se excluye el uso comercial.
+

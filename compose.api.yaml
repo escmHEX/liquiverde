@@ -1,0 +1,6 @@
+# Optional loopback access for local API development without the web container.
+services:
+  api:
+    ports:
+      - '127.0.0.1:3186:3000'
+

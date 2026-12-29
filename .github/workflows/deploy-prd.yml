@@ -1,0 +1,82 @@
+name: Deploy PRD
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Approved commit SHA at the PRD branch tip
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: liquiverde-prd
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify approved revision
+    if: github.ref == 'refs/heads/PRD' && vars.LIQUIVERDE_PRD_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      commit: ${{ steps.check.outputs.commit }}
+    steps:
+      - name: Require successful CI for exact commit
+        id: check
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED_COMMIT: ${{ inputs.commit }}
+        run: |
+          if [[ ! "$REQUESTED_COMMIT" =~ ^[a-f0-9]{40}$ || "$REQUESTED_COMMIT" != "$GITHUB_SHA" ]]; then
+            echo "::error::Use the exact 40-character SHA of the PRD branch revision."
+            exit 1
+          fi
+          ci_runs=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs" \
+            -f head_sha="$REQUESTED_COMMIT" -f branch=PRD -f event=push \
+            -f status=success --jq .total_count)
+          if [[ "$ci_runs" -eq 0 ]]; then
+            echo "::error::The requested commit has no successful CI run on the PRD branch."
+            exit 1
+          fi
+          reviewers_required=$(gh api "repos/$GITHUB_REPOSITORY/environments/PRD" \
+            --jq 'any(.protection_rules[]?; .type == "required_reviewers" and (.reviewers | length) > 0)')
+          if [[ "$reviewers_required" != true ]]; then
+            echo "::error::Configure required reviewers on the GitHub PRD environment."
+            exit 1
+          fi
+          echo "commit=$REQUESTED_COMMIT" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    name: Deploy approved commit
+    needs: verify
+    runs-on: [self-hosted, linux, liquiverde-prd]
+    timeout-minutes: 25
+    # Configure required reviewers and allow only the PRD branch in GitHub's PRD environment.
+    environment: PRD
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.verify.outputs.commit }}
+          persist-credentials: false
+      - name: Reconcile the private Compose stack
+        shell: bash
+        env:
+          PRD_ENV_FILE: ${{ vars.PRD_ENV_FILE }}
+        run: |
+          if [[ "$PRD_ENV_FILE" != /* || ! -r "$PRD_ENV_FILE" || ! -f frontend/index.html ]]; then
+            echo "::error::The reviewed release needs a frontend and an absolute, readable PRD_ENV_FILE."
+            exit 1
+          fi
+          compose() {
+            docker compose --project-name liquiverde-prd --env-file "$PRD_ENV_FILE" "$@"
+          }
+          compose up -d --build --wait --wait-timeout 180
+          address=$(compose port web 8080)
+          curl --fail --silent --show-error --max-time 10 "http://$address/api/v1/health"
