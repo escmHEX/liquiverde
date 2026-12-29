@@ -90,7 +90,7 @@ pnpm --dir backend benchmark
 
 Con los contenedores en ejecución y Chrome instalado, usa `pnpm exec playwright test` para probar las compras en el navegador. Para trabajar con recarga automática, ejecuta `docker compose --env-file .env.example -f compose.yaml -f compose.api.yaml up -d --build --wait api` y después `pnpm --dir frontend dev`. Vite envía las solicitudes a la API local del puerto 3186.
 
-GitHub Actions comprueba compilación, tipos, lint, pruebas de navegador y arranque de contenedores. Para habilitar el análisis de SonarQube configura la variable de repositorio `SONAR_HOST_URL`, el secreto `SONAR_TOKEN` y la clave del proyecto en `sonar-project.properties`. Los informes de cobertura caducan a los siete días.
+GitHub Actions ejecuta el linter, comprueba los tipos, compila el proyecto y corre las pruebas del backend y del navegador. También verifica el arranque de los contenedores y los límites de la API. Los informes de cobertura y los mapas de código fuente se conservan durante siete días.
 
 ## Uso de IA
 
