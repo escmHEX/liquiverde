@@ -29,6 +29,7 @@ import {
   OptimizationResultDto,
   ProductDto,
   catalogPageSchema,
+  catalogViewQueryOptions,
   optimizationRequestSchema,
   productIdParamOptions,
   productIdParamsSchema,
@@ -45,18 +46,30 @@ export class ShoppingController {
 
   @Get('catalog')
   @ApiOperation({
-    summary: 'Browse equivalent brands grouped by format',
+    summary: 'Browse the catalog by group or by product',
     description:
-      'Pages count groups. Each includes all brands for comparison and the ID of a product matching the filters. Total counts matching groups across pages.',
+      'By default, pages count groups of equivalent products. With view=products, pages count individual products and include facets. In both views, each entry includes its representative ID and equivalent products for comparison.',
   })
   @ApiQuery(productQueryOptions.search)
   @ApiQuery(productQueryOptions.category)
   @ApiQuery(productQueryOptions.page)
   @ApiQuery(productQueryOptions.catalogPageSize)
+  @ApiQuery(catalogViewQueryOptions.view)
+  @ApiQuery(catalogViewQueryOptions.brand)
+  @ApiQuery(catalogViewQueryOptions.format)
+  @ApiQuery(catalogViewQueryOptions.type)
+  @ApiQuery(catalogViewQueryOptions.size)
+  @ApiQuery(catalogViewQueryOptions.minPrice)
+  @ApiQuery(catalogViewQueryOptions.maxPrice)
+  @ApiQuery(catalogViewQueryOptions.sort)
   @ApiOkResponse({ type: CatalogPageDto })
   @ApiBadRequestResponse({ type: ApiErrorDto, description: 'Invalid filters or pagination.' })
   catalog(@Query() query: unknown) {
-    return this.shopping.page(validate(catalogPageSchema, query))
+    const { search, category, page, pageSize, ...options } = validate(catalogPageSchema, query)
+    return this.shopping.page(
+      { search, category, page, pageSize },
+      options.view ? options : undefined,
+    )
   }
 
   @Get('products')

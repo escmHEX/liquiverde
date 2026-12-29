@@ -176,6 +176,66 @@ describe('catalog pagination contracts', () => {
   })
 })
 
+describe('catalog product view contract', () => {
+  it('parses pipe-separated labels, keeps their accents and converts integer prices', () => {
+    expect(
+      catalogPageSchema.parse({
+        view: 'products',
+        brand: ' Sen\u0303a | Señal | Seña ',
+        format: '500 g|1 kg',
+        type: 'Ropa',
+        size: 'M|L',
+        minPrice: '0',
+        maxPrice: '2147483647',
+        sort: 'price-asc',
+        pageSize: '20',
+      }),
+    ).toEqual({
+      view: 'products',
+      brand: ['Seña', 'Señal'],
+      format: ['500 g', '1 kg'],
+      type: ['Ropa'],
+      size: ['M', 'L'],
+      minPrice: 0,
+      maxPrice: 2_147_483_647,
+      sort: 'price-asc',
+      pageSize: 20,
+    })
+  })
+
+  it.each([
+    { view: 'groups' },
+    { brand: 'Marca' },
+    { format: '500 g' },
+    { type: 'Ropa' },
+    { size: 'M' },
+    { minPrice: '0' },
+    { maxPrice: '9000' },
+    { sort: 'relevance' },
+  ])('requires the product view to enable refinements: %o', (query) => {
+    expect(catalogPageSchema.safeParse(query).success).toBe(false)
+  })
+
+  it.each([
+    { brand: ['Marca', 'Otra'] },
+    { format: '500 g||1 kg' },
+    { type: 'Contiene\u0000control' },
+    { size: 'a'.repeat(81) },
+    { brand: Array.from({ length: 21 }, () => 'Marca').join('|') },
+    { brand: Array.from({ length: 16 }, () => 'a'.repeat(80)).join('|') },
+    { sort: 'unknown' },
+    { minPrice: '+1' },
+    { minPrice: '-1' },
+    { minPrice: '1.0' },
+    { minPrice: '1e3' },
+    { maxPrice: '2147483648' },
+    { minPrice: '1000', maxPrice: '999' },
+    { pageSize: '21' },
+  ])('rejects malformed or out of bounds product view refinements: %o', (query) => {
+    expect(catalogPageSchema.safeParse({ view: 'products', ...query }).success).toBe(false)
+  })
+})
+
 it('generates Swagger models for catalog pages and coded errors', async () => {
   const module = await Test.createTestingModule({}).compile()
   const app = module.createNestApplication({ logger: false })
@@ -194,6 +254,18 @@ it('generates Swagger models for catalog pages and coded errors', async () => {
         total: { type: 'integer', minimum: 0 },
         page: { type: 'integer', minimum: 1, maximum: 10_000 },
         pageSize: { type: 'integer', minimum: 1, maximum: 20 },
+        facets: { allOf: [{ $ref: '#/components/schemas/CatalogFacetsDto' }] },
+      },
+    })
+    expect(components?.schemas?.CatalogFacetsDto).toMatchObject({
+      required: ['brands', 'formats', 'types', 'sizes', 'minPrice', 'maxPrice'],
+      properties: {
+        brands: { type: 'array', items: { type: 'string' } },
+        formats: { type: 'array', items: { type: 'string' } },
+        types: { type: 'array', items: { type: 'string' } },
+        sizes: { type: 'array', items: { type: 'string' } },
+        minPrice: { type: 'integer', minimum: 0 },
+        maxPrice: { type: 'integer', minimum: 0 },
       },
     })
     expect(components?.schemas?.CatalogGroupDto).toMatchObject({

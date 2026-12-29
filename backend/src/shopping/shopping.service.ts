@@ -1,7 +1,12 @@
 import { Inject, Injectable } from '@nestjs/common'
 import type { CatalogItem, CatalogPage, OptimizationRequest, Product } from '@liquiverde/shared'
 import { CatalogService } from '../catalog/catalog.service'
-import { DEFAULT_PAGE, DEFAULT_CATALOG_PAGE_SIZE, DEFAULT_PRODUCT_PAGE_SIZE } from '../contracts'
+import {
+  DEFAULT_PAGE,
+  DEFAULT_CATALOG_PAGE_SIZE,
+  DEFAULT_PRODUCT_PAGE_SIZE,
+  type CatalogPageOptions,
+} from '../contracts'
 import { optimize, score } from '../optimization/engine'
 
 interface Search {
@@ -56,13 +61,11 @@ export class ShoppingService {
     return products.map(detail)
   }
 
-  async page({
-    search,
-    category,
-    page = DEFAULT_PAGE,
-    pageSize = DEFAULT_CATALOG_PAGE_SIZE,
-  }: Search): Promise<CatalogPage> {
-    const result = await this.catalog.page(search, category, page, pageSize)
+  async page(
+    { search, category, page = DEFAULT_PAGE, pageSize = DEFAULT_CATALOG_PAGE_SIZE }: Search,
+    options?: CatalogPageOptions,
+  ): Promise<CatalogPage> {
+    const result = await this.catalog.page(search, category, page, pageSize, options)
     return {
       page,
       pageSize,
@@ -72,6 +75,7 @@ export class ShoppingService {
         representativeId,
         products: products.map(card),
       })),
+      ...(result.facets && { facets: result.facets }),
     }
   }
 

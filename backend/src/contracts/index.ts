@@ -1,5 +1,6 @@
 export {
   BARCODE_PATTERN,
+  type CatalogPageOptions,
   DEFAULT_CATALOG_PAGE_SIZE,
   DEFAULT_PAGE,
   DEFAULT_PRODUCT_PAGE_SIZE,
@@ -14,12 +15,14 @@ export {
 } from './schemas'
 export {
   ApiErrorDto,
+  CatalogFacetsDto,
   CatalogGroupDto,
   CatalogItemDto,
   CatalogPageDto,
   OptimizationRequestDto,
   OptimizationResultDto,
   ProductDto,
+  catalogViewQueryOptions,
   productIdParamOptions,
   productQueryOptions,
 } from './openapi'
