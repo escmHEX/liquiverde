@@ -4,9 +4,9 @@
   padding: 0;
   border: 0;
   background: white;
-  color: #161d57;
+  color: var(--market-primary-dark);
   border-radius: 22px;
-  box-shadow: 0 18px 80px #0d155b42;
+  box-shadow: 0 18px 80px #073e3242;
   width: min(1100px, 94vw);
   height: min(740px, 90dvh);
   max-height: none;
@@ -14,7 +14,7 @@
   overflow: hidden;
 }
 .locator::backdrop {
-  background: #10144597;
+  background: #092e2597;
 }
 .locator header,
 .finder,
@@ -44,30 +44,30 @@
   border-radius: 12px;
   display: grid;
   place-items: center;
-  background: #fdc500;
-  color: #262a7b;
+  background: var(--market-accent);
+  color: var(--market-primary-dark);
 }
 .close-map,
 .steer button {
-  background: #f0f1f9;
+  background: var(--market-primary-soft);
 }
 .close-map:hover {
-  background: #dfe3ff;
+  background: var(--market-primary-hover);
 }
 .finder {
   padding: 0 24px 16px;
   gap: 14px;
 }
 .branch-search {
-  background: #f6f7fc;
+  background: var(--market-canvas);
   padding: 0 14px;
-  border: 1px solid #c7cbe1;
+  border: 1px solid var(--market-border);
   border-radius: 12px;
   min-width: 0;
   flex: 1;
 }
 .branch-search:focus-within {
-  outline: 2px solid #2e348c;
+  outline: 2px solid var(--market-primary);
 }
 .branch-search input {
   min-width: 0;
@@ -85,7 +85,7 @@
 .near,
 .directions {
   font-weight: 800;
-  color: #2e348c;
+  color: var(--market-primary);
   min-height: 46px;
   border-radius: 12px;
   padding: 0 18px;
@@ -93,23 +93,23 @@
   white-space: nowrap;
 }
 .near {
-  border: 1px solid #2e348c;
+  border: 1px solid var(--market-primary);
 }
 .near:hover,
 .near[aria-pressed='true'] {
-  background: #eff1ff;
+  background: var(--market-primary-soft);
 }
 .geo-note {
   padding: 0 24px 12px;
   color: #983616;
 }
 .directions {
-  background: #2e348c;
+  background: var(--market-primary);
   color: white;
   text-decoration: none;
 }
 .directions:hover {
-  background: #202563;
+  background: var(--market-primary-dark);
 }
 .results {
   flex: 1;
@@ -117,14 +117,14 @@
   display: grid;
   grid-template-columns: 340px 1fr;
   grid-template-rows: 100%;
-  border-top: 1px solid #e3e5ef;
+  border-top: 1px solid var(--market-border);
 }
 .map-box,
 .map-status {
   min-height: 0;
   min-width: 0;
   grid-column: 2;
-  background: #e9edf5;
+  background: #e2eee8;
 }
 .map-box {
   isolation: isolate;
@@ -134,7 +134,7 @@
 }
 .locator button:focus-visible,
 .locator a:focus-visible {
-  outline: 3px solid #1762b0;
+  outline: 3px solid var(--market-primary);
   outline-offset: 1px;
 }
 .map-status {
@@ -147,18 +147,18 @@
   flex: 1;
 }
 .map-status button {
-  color: #2e348c;
+  color: var(--market-primary);
   text-decoration: underline;
   font-weight: 800;
   padding: 10px;
 }
 .shop-pin {
-  color: #2e348c;
-  filter: drop-shadow(0 2px 3px #161d5755);
+  color: var(--market-primary);
+  filter: drop-shadow(0 2px 3px #073e3255);
 }
 .shop-pin:is(.active, :hover) {
-  color: #fdc500;
-  --ink: #171d57;
+  color: var(--market-accent);
+  --ink: var(--market-primary-dark);
 }
 .shop-pin.active svg {
   transform: scale(1.22);
@@ -168,13 +168,13 @@
   border: none;
   border-radius: 10px;
   overflow: hidden;
-  box-shadow: 0 2px 9px #161d5730;
+  box-shadow: 0 2px 9px #073e3230;
 }
 .locator .leaflet-bar a {
   width: 38px;
   height: 38px;
   line-height: 38px;
-  color: #161d57;
+  color: var(--market-primary-dark);
 }
 .locator .leaflet-control-attribution {
   background: white;
@@ -187,7 +187,7 @@
 }
 .branch-list > p {
   padding: 15px 24px 6px;
-  color: #535b83;
+  color: var(--market-muted);
   font-size: 14px;
   font-weight: 700;
 }
@@ -203,11 +203,11 @@
   border: 1px solid transparent;
 }
 .branch-row:hover {
-  background: #f7f8fc;
+  background: var(--market-canvas);
 }
 .branch-row:has([aria-pressed='true']) {
-  border-color: #a6ade4;
-  background: #f1f3ff;
+  border-color: var(--market-control-border);
+  background: var(--market-primary-soft);
 }
 .place {
   width: 100%;
@@ -217,11 +217,11 @@
   border-radius: 12px;
 }
 .place svg {
-  color: #69719b;
+  color: var(--market-muted);
   width: 20px;
 }
 .place[aria-pressed='true'] svg {
-  color: #2e348c;
+  color: var(--market-primary);
 }
 .place strong {
   font-size: 17px;
@@ -229,7 +229,7 @@
 }
 .place small {
   display: block;
-  color: #525979;
+  color: var(--market-muted);
   font-size: 14px;
 }
 .branch-row .directions {

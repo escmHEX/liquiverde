@@ -91,7 +91,7 @@
   overscroll-behavior: contain;
 }
 .market-help::backdrop {
-  background: #171e5577;
+  background: #092e2577;
 }
 .market-help section {
   padding: clamp(16px, 4vw, 24px);
@@ -115,7 +115,7 @@
   flex: none;
 }
 .market-help button:hover {
-  background: #e6e9ff;
+  background: var(--market-primary-hover);
 }
 .market-help details {
   border-top: 1px solid var(--market-border);

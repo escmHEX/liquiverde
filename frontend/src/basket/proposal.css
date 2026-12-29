@@ -7,8 +7,8 @@
   font-size: 13px;
   font-weight: 700;
   line-height: 1.35;
-  color: #535975;
-  background: #e2e5f3;
+  color: var(--market-muted);
+  background: var(--market-primary-hover);
   padding: 3px 9px;
   border-radius: 6px;
   letter-spacing: normal;
@@ -25,7 +25,7 @@
 .proposal-unchanged {
   margin: 6px 0 18px;
   font-size: 14px;
-  color: var(--basket-muted);
+  color: var(--market-muted);
 }
 .proposal-line {
   gap: 6px 10px;
@@ -36,17 +36,17 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 4px 7px;
-  color: var(--basket-muted);
+  color: var(--market-muted);
 }
 .proposal-brands strong {
-  color: var(--basket-brand);
+  color: var(--market-primary);
 }
 .proposal-keep,
 .proposal-restore,
 .proposal-original {
   background: transparent;
   border: 0;
-  color: var(--basket-brand);
+  color: var(--market-primary);
   font-size: 13px;
   font-weight: 700;
   padding: 5px 0;
@@ -84,11 +84,11 @@
   padding-bottom: max(7px, env(safe-area-inset-bottom));
 }
 .order-actions .optimize-action {
-  background: var(--market-accent, #fdc500);
-  color: #182064;
+  background: var(--market-accent);
+  color: var(--market-primary-dark);
 }
 .order-actions .optimize-action:hover:not(:disabled) {
-  background: #ffda45;
+  background: var(--market-accent-hover);
 }
 @media (max-width: 400px) {
   .proposal-delta {

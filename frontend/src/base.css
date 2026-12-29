@@ -5,11 +5,25 @@
   font-display: swap;
   src: url('./assets/manrope.woff2') format('woff2');
 }
+:root {
+  --market-primary: #006047;
+  --market-primary-dark: #073e32;
+  --market-primary-soft: #e5f5ec;
+  --market-primary-hover: #d1ecdf;
+  --market-accent: #ffc83d;
+  --market-accent-hover: #ffda70;
+  --market-action: #007255;
+  --market-ink: #15372e;
+  --market-muted: #50665f;
+  --market-border: #d5e4dc;
+  --market-canvas: #f5f8f5;
+  --market-control-border: #829f92;
+}
 *,
 *::before,
 *::after {
   box-sizing: border-box;
-  scrollbar-color: #2e348c #edf0fb;
+  scrollbar-color: var(--market-primary) var(--market-primary-soft);
 }
 @supports not (scrollbar-color: auto) {
   ::-webkit-scrollbar {
@@ -17,12 +31,12 @@
     height: 11px;
   }
   ::-webkit-scrollbar-thumb {
-    background: #2e348c;
+    background: var(--market-primary);
     border-radius: 10px;
-    border: 2px solid #edf0fb;
+    border: 2px solid var(--market-primary-soft);
   }
   ::-webkit-scrollbar-track {
-    background: #edf0fb;
+    background: var(--market-primary-soft);
   }
 }
 body,
@@ -37,8 +51,8 @@ body {
     15px/1.45 Manrope,
     Arial,
     sans-serif;
-  color: #161d57;
-  background: #f7f8fc;
+  color: var(--market-primary-dark);
+  background: var(--market-canvas);
 }
 button,
 select,
@@ -57,7 +71,7 @@ button:disabled {
   cursor: default;
 }
 :where(button, a, summary, input, select):focus-visible {
-  outline: 3px solid #1762b0;
+  outline: 3px solid var(--market-primary);
   outline-offset: 3px;
 }
 img {
@@ -80,7 +94,7 @@ body:has(dialog[open]) {
   margin: 16px auto;
 }
 .shop-message button {
-  background: #2e348c;
+  background: var(--market-primary);
   padding: 12px 20px;
   border-radius: 9px;
   color: white;
@@ -98,7 +112,7 @@ body:has(dialog[open]) {
   z-index: 10;
 }
 .shop-notice strong {
-  color: #ffdc55;
+  color: var(--market-accent);
   font-weight: 800;
 }
 .shop-notice button {
@@ -107,18 +121,18 @@ body:has(dialog[open]) {
   text-underline-offset: 3px;
   min-height: 38px;
   padding-inline: 6px;
-  color: #ffdc55;
+  color: var(--market-accent);
   white-space: nowrap;
 }
 .shop-notice button:focus-visible {
-  outline-color: #ffdc55;
+  outline-color: var(--market-accent);
 }
 .shop-notice span {
   display: block;
   font-weight: 700;
   color: white;
-  background: #202669;
+  background: var(--market-primary-dark);
   padding: 8px 16px;
   border-radius: 12px;
-  box-shadow: 0 6px 24px #161d5733;
+  box-shadow: 0 6px 24px #073e3233;
 }

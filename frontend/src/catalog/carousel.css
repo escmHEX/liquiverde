@@ -148,7 +148,7 @@
 .market-carousel-page::before {
   width: 10px;
   height: 10px;
-  border: 1px solid #73799c;
+  border: 1px solid var(--market-muted);
   border-radius: 50%;
   background: white;
   content: '';

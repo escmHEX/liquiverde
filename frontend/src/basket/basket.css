@@ -1,10 +1,4 @@
 .basket-panel {
-  --basket-ink: var(--market-ink, #1a2044);
-  --basket-muted: var(--market-muted, #555873);
-  --basket-brand: var(--market-primary, #2e348c);
-  --basket-brand-dark: var(--market-primary-dark, #131d63);
-  --basket-border: var(--market-border, #e5e6ed);
-  --basket-wash: #f0f1fb;
   position: fixed;
   inset: 0 0 0 auto;
   width: min(100%, 470px);
@@ -15,13 +9,13 @@
   padding: 0;
   border: 0;
   background: white;
-  color: var(--basket-ink);
+  color: var(--market-ink);
   font-family: inherit;
   overscroll-behavior: contain;
 }
 
 .basket-panel::backdrop {
-  background: rgb(15 21 55 / 0.54);
+  background: #092e258a;
 }
 body:has(.basket-panel[open]) {
   overflow: hidden;
@@ -31,7 +25,7 @@ body:has(.basket-panel[open]) {
   font: inherit;
 }
 .basket-panel :where(button, input, summary):focus-visible {
-  outline: 2px solid var(--basket-brand);
+  outline: 2px solid var(--market-primary);
   outline-offset: 3px;
 }
 
@@ -47,7 +41,7 @@ body:has(.basket-panel[open]) {
   justify-content: space-between;
   gap: 12px;
   padding-block: 14px;
-  border-bottom: 1px solid var(--basket-border);
+  border-bottom: 1px solid var(--market-border);
   background: white;
 }
 .basket-panel-header h2 {
@@ -66,11 +60,11 @@ body:has(.basket-panel[open]) {
   padding: 0;
   border: 1px solid transparent;
   border-radius: 8px;
-  color: var(--basket-brand);
-  background: var(--basket-wash);
+  color: var(--market-primary);
+  background: var(--market-primary-soft);
 }
 .basket-icon-button:hover:not(:disabled) {
-  border-color: var(--basket-brand);
+  border-color: var(--market-primary);
 }
 .basket-panel button:disabled {
   opacity: 0.52;
@@ -97,13 +91,13 @@ body:has(.basket-panel[open]) {
   line-height: 1.32;
 }
 .basket-muted {
-  color: var(--basket-muted);
+  color: var(--market-muted);
   font-size: 13px;
 }
 .basket-product-price {
   display: block;
   margin: 4px 0;
-  color: var(--basket-brand);
+  color: var(--market-primary);
   font-size: 23px;
 }
 
@@ -128,25 +122,25 @@ body:has(.basket-panel[open]) {
   min-height: 58px;
   padding: 8px 9px;
   margin-bottom: 6px;
-  border: 1px solid var(--basket-border);
+  border: 1px solid var(--market-border);
   border-radius: 8px;
   cursor: pointer;
   font-size: 13px;
 }
 @media (hover: hover) {
   .basket-option:hover {
-    border-color: #9095bf;
+    border-color: var(--market-control-border);
   }
 }
 .basket-option:has(input:checked) {
-  border-color: var(--basket-brand);
-  background: var(--basket-wash);
+  border-color: var(--market-primary);
+  background: var(--market-primary-soft);
 }
 .basket-option input {
   width: 17px;
   height: 17px;
   margin: 0;
-  accent-color: var(--basket-brand);
+  accent-color: var(--market-primary);
 }
 .product-actions {
   position: sticky;
@@ -211,7 +205,7 @@ body:has(.basket-panel[open]) {
 }
 .basket-line small {
   display: block;
-  color: var(--basket-muted);
+  color: var(--market-muted);
   font-size: 12px;
   line-height: 1.32;
 }
@@ -227,13 +221,13 @@ body:has(.basket-panel[open]) {
   margin: 14px 0 0;
   border: 0;
   border-radius: 9px;
-  background: var(--basket-brand);
+  background: var(--market-primary);
   color: white;
   font-size: 14px;
   font-weight: 850;
 }
 .basket-primary:hover:not(:disabled) {
-  background: var(--basket-brand-dark);
+  background: var(--market-primary-dark);
 }
 
 .basket-empty {
@@ -244,7 +238,7 @@ body:has(.basket-panel[open]) {
   text-align: center;
 }
 .basket-empty > svg {
-  color: var(--basket-brand);
+  color: var(--market-primary);
 }
 .basket-empty h3 {
   margin: 0;
@@ -263,7 +257,7 @@ body:has(.basket-panel[open]) {
   align-items: center;
   min-width: 0;
   padding: 11px 0;
-  border-bottom: 1px solid var(--basket-border);
+  border-bottom: 1px solid var(--market-border);
   font-size: 13px;
   line-height: 1.35;
 }
@@ -302,7 +296,7 @@ body:has(.basket-panel[open]) {
   min-height: 43px;
   padding: 6px 9px;
   margin: 4px 0;
-  border: 1px solid #a4a8be;
+  border: 1px solid var(--market-control-border);
   border-radius: 7px;
   background: white;
   color: inherit;
@@ -314,7 +308,7 @@ body:has(.basket-panel[open]) {
 .basket-hint {
   display: block;
   margin: 5px 0 0;
-  color: var(--basket-muted);
+  color: var(--market-muted);
   font-size: 12px;
 }
 .basket-hint[role='alert'] {
@@ -362,14 +356,14 @@ body:has(.basket-panel[open]) {
 .hint button {
   height: 30px;
   width: 30px;
-  color: #2e348c;
+  color: var(--market-primary);
   display: grid;
   place-items: center;
   border-radius: 50%;
 }
 .hint button:hover,
 .hint button:focus-visible {
-  background: #e6e9ff;
+  background: var(--market-primary-hover);
 }
 .hint [role='tooltip'] {
   position: absolute;
@@ -379,12 +373,12 @@ body:has(.basket-panel[open]) {
   top: calc(100% - 15px);
   padding: 12px 15px;
   border-radius: 10px;
-  background: #151c5d;
+  background: var(--market-primary-dark);
   color: white;
   font-size: 14px;
   font-weight: 500;
   line-height: 1.5;
-  box-shadow: 0 4px 12px #1a20442e;
+  box-shadow: 0 4px 12px #073e322e;
 }
 .basket-panel :is(button, input, summary) {
   scroll-margin-block: 86px 14px;
@@ -405,7 +399,7 @@ body:has(.basket-panel[open]) {
 }
 
 .basket-result-line .basket-amount {
-  color: #222c79;
+  color: var(--market-primary);
 }
 
 .purchase-cost {
@@ -417,7 +411,7 @@ body:has(.basket-panel[open]) {
   margin: 14px 0 0;
   padding: 15px 17px;
   border-radius: 16px 16px 0 0;
-  background: var(--basket-brand);
+  background: var(--market-primary);
   color: white;
 }
 
@@ -441,7 +435,7 @@ body:has(.basket-panel[open]) {
 }
 
 .purchase-saving {
-  color: #ffda45;
+  color: var(--market-accent);
 }
 
 .purchase-saving dt {
@@ -476,8 +470,8 @@ body:has(.basket-panel[open]) {
   margin: 0 0 14px;
   padding: 14px 11px;
   border-radius: 0 0 16px 16px;
-  background: #eff2fc;
-  color: #1f285d;
+  background: var(--market-primary-soft);
+  color: var(--market-primary-dark);
 }
 
 .purchase-impact > div {
@@ -488,7 +482,7 @@ body:has(.basket-panel[open]) {
 }
 
 .purchase-impact > div:first-child {
-  border-right: 1px solid #c6cce8;
+  border-right: 1px solid var(--market-border);
 }
 
 .purchase-impact dt {
@@ -526,7 +520,7 @@ body:has(.basket-panel[open]) {
 }
 
 .purchase-prefs {
-  border-block: 1px solid #e3e6f4;
+  border-block: 1px solid var(--market-border);
 }
 
 .purchase-prefs summary {
@@ -536,7 +530,7 @@ body:has(.basket-panel[open]) {
   min-height: 46px;
   cursor: pointer;
   list-style: none;
-  color: var(--basket-brand);
+  color: var(--market-primary);
   font-size: 14px;
   font-weight: 800;
 }
@@ -568,7 +562,7 @@ body:has(.basket-panel[open]) {
 
 .purchase-pending {
   padding-block: 24px;
-  color: #444b6c;
+  color: var(--market-muted);
 }
 
 @media (max-width: 410px) {

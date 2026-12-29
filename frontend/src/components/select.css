@@ -13,10 +13,10 @@
   justify-content: space-between;
   gap: 8px;
   padding: 6px 10px 6px 12px;
-  border: 1px solid #bfc5e4;
+  border: 1px solid var(--market-border);
   border-radius: 9px;
   background: white;
-  color: #19205e;
+  color: var(--market-primary-dark);
   font: inherit;
   font-weight: 750;
   line-height: 1.35;
@@ -31,17 +31,17 @@
 }
 
 .shop-select-trigger > svg {
-  color: #2e348c;
+  color: var(--market-primary);
 }
 
 .shop-select .shop-select-trigger:hover:not(:disabled),
 .shop-select .shop-select-trigger[aria-expanded='true'] {
-  border-color: #2e348c;
-  background: #f4f5ff;
+  border-color: var(--market-primary);
+  background: var(--market-primary-soft);
 }
 
 .shop-select .shop-select-trigger:focus-visible {
-  outline: 2px solid #2e348c;
+  outline: 2px solid var(--market-primary);
   outline-offset: 2px;
 }
 
@@ -58,11 +58,11 @@
   visibility: hidden;
   margin: 0;
   padding: 4px;
-  border: 1px solid #bfc5e4;
+  border: 1px solid var(--market-border);
   border-radius: 9px;
-  box-shadow: 0 8px 24px #161d572c;
+  box-shadow: 0 8px 24px #073e322c;
   background: white;
-  color: #19205e;
+  color: var(--market-primary-dark);
   font: inherit;
   font-size: 14px;
   line-height: 1.35;
@@ -90,8 +90,8 @@
 }
 
 .shop-select-menu [aria-selected='true'] {
-  background: #edf0ff;
-  color: #2e348c;
+  background: var(--market-primary-soft);
+  color: var(--market-primary);
   font-weight: 800;
 }
 
@@ -108,8 +108,8 @@
 
 .shop-select-menu [data-active],
 .shop-select-menu [role='option']:hover {
-  background: #e3e7ff;
-  outline: 1px solid #8d95ce;
+  background: var(--market-primary-hover);
+  outline: 1px solid var(--market-control-border);
   outline-offset: -1px;
 }
 

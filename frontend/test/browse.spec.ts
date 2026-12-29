@@ -87,7 +87,7 @@ test('home slides wrap, the search keeps one focus border, and adding highlights
   const search = page.getByRole('searchbox')
   await search.click()
   await expect(search).toHaveCSS('outline-style', 'none')
-  await expect(page.locator('.market-search')).toHaveCSS('box-shadow', /rgb\(253, 197, 0\)/)
+  await expect(page.locator('.market-search')).toHaveCSS('box-shadow', /rgb\(255, 200, 61\)/)
   await search.fill('9520000000011')
   await page.getByRole('button', { name: /^Elegir Arroz/ }).click()
   await page.getByRole('button', { name: 'Agregar a mi lista' }).click()

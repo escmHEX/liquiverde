@@ -1,16 +1,8 @@
 .market {
-  --market-primary: #2e348c;
-  --market-primary-dark: #131d63;
-  --market-primary-soft: #f3f4fc;
-  --market-accent: #fdc500;
-  --market-action: #d40120;
-  --market-ink: #1a2044;
-  --market-muted: #555873;
-  --market-border: #e5e6ed;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background: #f7f8fc;
+  background: var(--market-canvas);
   color: var(--market-ink);
 }
 
@@ -96,7 +88,7 @@
   flex-shrink: 0;
   border-radius: 11px;
   background: var(--market-accent);
-  color: #00673d;
+  color: var(--market-primary-dark);
 }
 
 .market-search {
@@ -135,13 +127,10 @@
   height: 100%;
   border-radius: 0 9px 9px 0;
   background: var(--market-accent);
-  color: white;
+  color: var(--market-primary-dark);
 }
 .market-search .market-search-submit:hover {
-  background: #eeb800;
-}
-.market-search-submit svg {
-  filter: drop-shadow(0 1px 1px #73470099);
+  background: var(--market-accent-hover);
 }
 .market-header .market-search button:focus-visible {
   outline: none;
@@ -206,7 +195,7 @@
   border-radius: 9px;
 }
 .stores-button:hover {
-  color: #ffdd68;
+  color: var(--market-accent-hover);
 }
 @media (max-width: 850px) {
   .stores-button span {
@@ -231,7 +220,7 @@
 }
 
 .market-list-button:hover {
-  background: #ffdb50;
+  background: var(--market-accent-hover);
 }
 
 .market-list-button strong {
@@ -275,7 +264,7 @@
 }
 
 .market-categories button:hover {
-  background: #e8ebfa;
+  background: var(--market-primary-hover);
 }
 .market-categories button[aria-pressed='true'] {
   border-bottom-color: var(--market-primary);
@@ -355,14 +344,14 @@
   padding: 8px 13px;
   border-radius: 9px;
   color: var(--market-primary);
-  background: #edf0ff;
-  border: 1px solid #c9cdf3;
+  background: var(--market-primary-soft);
+  border: 1px solid var(--market-border);
   font-size: 14px;
   white-space: nowrap;
   font-weight: 800;
 }
 .market-optimize:hover {
-  background: #dfe4ff;
+  background: var(--market-primary-hover);
   border-color: var(--market-primary);
 }
 @media (max-width: 640px) {
@@ -421,12 +410,12 @@
   height: 44px;
   padding-inline: 7px;
   background: white;
-  border: 1px solid #b7bbd8;
+  border: 1px solid var(--market-border);
   border-radius: 9px;
   font-weight: 800;
 }
 .market-pages button:hover {
-  background: #eef0ff;
+  background: var(--market-primary-soft);
   border-color: var(--market-primary);
 }
 .market-pages button[aria-current] {
@@ -541,7 +530,7 @@
 }
 
 .market-choose:hover {
-  background: #ac0a24;
+  background: var(--market-primary-dark);
 }
 
 .market-empty {
@@ -710,6 +699,6 @@
 
 .market-card-body .indicators {
   padding-top: 8px;
-  border-top: 1px solid #eeeef4;
+  border-top: 1px solid var(--market-border);
   margin: auto 0 3px;
 }

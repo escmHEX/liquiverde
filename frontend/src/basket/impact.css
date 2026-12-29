@@ -20,7 +20,7 @@
   align-items: flex-start;
   gap: 4px;
   margin-top: 6px;
-  color: #37415f;
+  color: var(--market-muted);
   font-size: 12px;
   line-height: 1.35;
 }

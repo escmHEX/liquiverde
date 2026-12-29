@@ -8,7 +8,20 @@ test('installed shop can reload offline, edit the list and calculate when reconn
   await expect(page.getByRole('article')).toHaveCount(12)
   await expect(page.locator('link[rel=manifest]')).toHaveAttribute('href', '/manifest.webmanifest')
   const manifest = await page.request.get('/manifest.webmanifest')
-  expect(await manifest.json()).toMatchObject({ display: 'standalone', start_url: '/', scope: '/' })
+  const theme = await page.locator('.market-header').evaluate((header) => {
+    const styles = getComputedStyle(header)
+    return {
+      theme_color: styles.getPropertyValue('--market-primary').trim(),
+      background_color: styles.getPropertyValue('--market-canvas').trim(),
+    }
+  })
+  await expect(page.locator('meta[name=theme-color]')).toHaveAttribute('content', theme.theme_color)
+  expect(await manifest.json()).toMatchObject({
+    display: 'standalone',
+    start_url: '/',
+    scope: '/',
+    ...theme,
+  })
   await page.waitForFunction(() => {
     const snapshot = JSON.parse(localStorage.getItem('liquiverde:offline-catalog') || 'null')
     return (
