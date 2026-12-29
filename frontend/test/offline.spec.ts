@@ -55,7 +55,7 @@ test('installed shop can reload offline, edit the list and calculate when reconn
   expect((await result).postDataJSON().items).toEqual([
     { productId: 'coffee-raiz-cordillera', quantity: 2 },
   ])
-  await expect(dialog.getByText('Productos sugeridos')).toBeVisible()
+  await expect(dialog.getByText('Tu compra')).toBeVisible()
   await expect(page.locator('.offline-info')).toHaveCount(0)
 })
 

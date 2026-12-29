@@ -150,7 +150,7 @@ export default function MarketFooter({ onSearch, onList }: FooterProps) {
             <summary>¿Cómo armo mi lista?</summary>
             <p>
               Busca por nombre, marca o código de barras, o elige una categoría. Pulsa{' '}
-              <b>Agregar</b> en el producto y abre <b>Mi lista</b> para ver la sugerencia. Pulsa{' '}
+              <b>Agregar</b> en el producto y abre <b>Mi lista</b> para ver el resumen. Pulsa{' '}
               <b>Editar mi lista</b> para cambiar la cantidad o quitar un producto.
             </p>
           </details>

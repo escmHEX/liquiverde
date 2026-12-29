@@ -10,6 +10,16 @@
 .basket-panel:has(.order-actions) {
   scroll-padding-bottom: 96px;
 }
+.order-suggestion {
+  display: inline-block;
+  margin-top: 2px;
+  padding: 3px 7px;
+  border-radius: 5px;
+  color: var(--basket-brand);
+  background: var(--basket-wash);
+  font-size: 12px;
+  font-weight: 700;
+}
 .order-brand {
   grid-column: 2/-1;
   display: flex;

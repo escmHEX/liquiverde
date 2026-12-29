@@ -63,7 +63,7 @@ test('numbered pages preserve basket quantities and reset when switching categor
 
   await page.getByRole('button', { name: /^Mi lista,/ }).click()
   const dialog = page.getByRole('dialog', { name: 'Mi lista' })
-  await expect(dialog.getByRole('button', { name: 'Sugerencia' })).toHaveAttribute(
+  await expect(dialog.getByRole('button', { name: 'Resumen' })).toHaveAttribute(
     'aria-pressed',
     'true',
   )
@@ -128,7 +128,7 @@ test('an empty list never requests a suggestion', async ({ page }) => {
   await expect(
     dialog.getByRole('heading', { name: 'Aún no tienes productos en tu lista' }),
   ).toBeVisible()
-  await expect(dialog.getByRole('button', { name: 'Sugerencia' })).toHaveCount(0)
+  await expect(dialog.getByRole('button', { name: 'Resumen' })).toHaveCount(0)
   await dialog.getByRole('button', { name: 'Explorar productos' }).click()
   await expect(openList).toBeFocused()
   expect(requests).toBe(0)
@@ -226,6 +226,7 @@ test('an already cheapest milk keeps its quantity and shows zero savings', async
     .filter({ has: page.getByText('Ahorro', { exact: true }) })
   await expect(saving.locator('dd')).toHaveText('$0')
   await expect(dialog.getByText('Ahorras', { exact: true })).toHaveCount(0)
+  await expect(dialog.getByText('Marca sugerida')).toHaveCount(0)
   const list = dialog.getByRole('list', { name: 'Lista de compras' })
   await expect(list.getByRole('listitem')).toHaveCount(1)
   await expect(list).toContainText('1 × Leche entera UHT')
@@ -253,8 +254,8 @@ test('a smaller budget retains all units and the suggestion shows its total foot
   await expect(editList).toHaveAttribute('aria-pressed', 'true')
   await dialog.getByRole('button', { name: /Agregar una unidad/ }).click()
   await expect(dialog.getByRole('list', { name: 'Productos de mi lista' })).toContainText('$3.180')
-  await dialog.getByRole('button', { name: 'Ver lista sugerida' }).click()
-  await expect(dialog.getByRole('button', { name: 'Sugerencia' })).toHaveAttribute(
+  await dialog.getByRole('button', { name: 'Ver resumen' }).click()
+  await expect(dialog.getByRole('button', { name: 'Resumen' })).toHaveAttribute(
     'aria-pressed',
     'true',
   )
