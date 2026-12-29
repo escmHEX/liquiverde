@@ -1,4 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react'
+import Select from '../components/Select'
 import { ChevronDown, Sliders, X } from '../icons'
 import { money, type CatalogFilters, type CatalogSort, type Store } from '../store'
 import './catalog-layout.css'
@@ -250,21 +251,17 @@ export default function CatalogLayout({
                 </dialog>
               </>
             )}
-            <label className="catalog-sort">
-              <span>Ordenar por</span>
-              <select
-                aria-label="Ordenar por"
+            <div className="catalog-sort">
+              <span className="catalog-sort-label" aria-hidden="true">
+                Ordenar por
+              </span>
+              <Select
+                label="Ordenar por"
+                options={options}
                 value={s.sort}
-                onChange={(event) => s.setSort(event.target.value as CatalogSort)}
-              >
-                {options.map(([id, title]) => (
-                  <option key={id} value={id}>
-                    {title}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown size={16} />
-            </label>
+                onChange={(value) => s.setSort(value as CatalogSort)}
+              />
+            </div>
             <div className="catalog-views" role="group" aria-label="Presentación de productos">
               {views.map(([id, title, path]) => (
                 <button

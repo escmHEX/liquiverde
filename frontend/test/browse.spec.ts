@@ -25,7 +25,8 @@ test('category filters combine alternatives, validate prices, change presentatio
   await expect(page.getByText('No encontramos productos')).toBeVisible()
   await aside.getByRole('button', { name: 'Borrar', exact: true }).click()
   await expect(count).toHaveText('1 a 12 de 36 productos')
-  await page.getByRole('combobox', { name: 'Ordenar por' }).selectOption('price-desc')
+  await page.getByRole('combobox', { name: 'Ordenar por' }).click()
+  await page.getByRole('option', { name: 'Mayor a menor precio' }).click()
   await expect(page.locator('.market-card-price strong').first()).toHaveText('$11.990')
   const amounts = (await page.locator('.market-card-price strong').allTextContents()).map((text) =>
     Number(text.replace(/\D/g, '')),
@@ -62,7 +63,9 @@ test('mobile filters and price ordering work offline beyond the first hundred pr
   await filters.getByLabel('16 unidades').check()
   await filters.getByRole('button', { name: 'Ver 8 productos' }).click()
   await expect(page.getByRole('article')).toHaveCount(8)
-  await page.getByRole('combobox').selectOption('price-asc')
+  await page.getByRole('combobox', { name: 'Ordenar por' }).press('ArrowDown')
+  await page.getByRole('combobox', { name: 'Ordenar por' }).press('ArrowDown')
+  await page.getByRole('combobox', { name: 'Ordenar por' }).press('Enter')
   await expect(page.locator('.market-card h3')).toHaveCount(8)
   await expect(page.locator('.market-card h3').first()).toContainText('Pañales')
   await page.getByRole('button', { name: 'Quitar 16 unidades' }).click()

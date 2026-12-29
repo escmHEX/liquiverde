@@ -27,10 +27,10 @@ body:has(.basket-panel[open]) {
   overflow: hidden;
 }
 
-.basket-panel :where(button, input, select) {
+.basket-panel :where(button, input) {
   font: inherit;
 }
-.basket-panel :where(button, input, select, summary):focus-visible {
+.basket-panel :where(button, input, summary):focus-visible {
   outline: 2px solid var(--basket-brand);
   outline-offset: 3px;
 }
@@ -257,7 +257,7 @@ body:has(.basket-panel[open]) {
   font-size: 13px;
   font-weight: 800;
 }
-.basket-form :is(input, select) {
+.basket-form input {
   display: block;
   width: 100%;
   min-height: 43px;
@@ -347,7 +347,7 @@ body:has(.basket-panel[open]) {
   line-height: 1.5;
   box-shadow: 0 4px 12px #1a20442e;
 }
-.basket-panel :is(button, input, summary, select) {
+.basket-panel :is(button, input, summary) {
   scroll-margin-block: 86px 14px;
 }
 @media (pointer: coarse) {
@@ -525,11 +525,6 @@ body:has(.basket-panel[open]) {
 
 .purchase-prefs form {
   padding-bottom: 16px;
-}
-
-.purchase-prefs select {
-  max-width: 100%;
-  text-overflow: ellipsis;
 }
 
 .purchase-prefs .basket-form label:first-child {
