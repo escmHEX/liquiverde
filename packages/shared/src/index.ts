@@ -25,7 +25,8 @@ export interface CatalogGroup {
   products: CatalogItem[]
 }
 
-export type CatalogSort = 'relevance' | 'name-asc' | 'name-desc' | 'price-asc' | 'price-desc'
+export type CatalogSort =
+  'relevance' | 'name-asc' | 'name-desc' | 'price-asc' | 'price-desc' | 'environmental-care'
 
 export interface CatalogFacets {
   brands: string[]

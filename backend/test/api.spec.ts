@@ -395,7 +395,14 @@ describe('LiquiVerde HTTP API', () => {
           schema: {
             type: 'string',
             default: 'relevance',
-            enum: ['relevance', 'name-asc', 'name-desc', 'price-asc', 'price-desc'],
+            enum: [
+              'relevance',
+              'name-asc',
+              'name-desc',
+              'price-asc',
+              'price-desc',
+              'environmental-care',
+            ],
           },
         }),
       ]),

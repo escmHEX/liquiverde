@@ -1,4 +1,5 @@
 import type { CatalogItem, CatalogPage } from '@liquiverde/shared'
+import { environmentalRanks } from '@liquiverde/shared/src/environment'
 import { fetchApi } from '../api'
 import type { CatalogFacets, CatalogFilters, CatalogSort } from '../store'
 
@@ -214,8 +215,7 @@ function index(readAt: number, items: CatalogItem[]): OfflineCatalog {
   const names = new Map<string, number>()
   const groups = new Map<string, CatalogItem[]>()
   let lastBase:
-    | { search: string; category: string; entries: Entry[]; facets: CatalogFacets }
-    | undefined
+    { search: string; category: string; entries: Entry[]; facets: CatalogFacets } | undefined
 
   // The public product list already uses the server ordering of names, brands and IDs.
   for (const item of items) {
@@ -225,6 +225,7 @@ function index(readAt: number, items: CatalogItem[]): OfflineCatalog {
     groups.set(item.groupId, products)
   }
   const entries = items.map(catalogEntry)
+  let ranks: Map<string, number> | undefined
 
   return {
     readAt,
@@ -246,6 +247,11 @@ function index(readAt: number, items: CatalogItem[]): OfflineCatalog {
       let matches = lastBase.entries.filter((entry) => matchesFilters(entry, query.filters))
       if (query.sort === 'relevance') {
         matches = relevanceOrder(matches, search, names)
+      } else if (query.sort === 'environmental-care') {
+        const order = (ranks ??= environmentalRanks(items))
+        matches.sort(
+          (a, b) => order.get(a.item.id)! - order.get(b.item.id)! || a.position - b.position,
+        )
       } else {
         const direction = query.sort.endsWith('-desc') ? -1 : 1
         const sortByPrice = query.sort.startsWith('price-')

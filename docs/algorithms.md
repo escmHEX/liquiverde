@@ -88,3 +88,13 @@ $$
 Hasta $1/3$ corresponde al verde y hasta $2/3$ al naranja. Por encima de $2/3$ corresponde al rojo. Si todas las alternativas emiten lo mismo, se usa un tono neutro.
 
 En una lista completa, los extremos se obtienen sumando la huella mínima y máxima de cada producto, multiplicadas por su cantidad. El color se calcula en gramos antes de mostrar el valor en gramos o kilogramos.
+
+## Orden por cuidado ambiental
+
+El orden da el mismo peso al puntaje de sostenibilidad $S$ y a las emisiones. La marca con menor huella entre alternativas equivalentes obtiene 100 puntos por emisiones y la de mayor huella obtiene 0. Si todas empatan, reciben 50.
+
+$$
+E = 100(1-r), \qquad C = 0{,}5 S + 0{,}5 E
+$$
+
+Por ejemplo, un producto con 64 puntos de sostenibilidad y la menor huella de su grupo obtiene 82 puntos. Los productos se ordenan de mayor a menor $C$. Filtrar por marca o precio conserva los puntajes.

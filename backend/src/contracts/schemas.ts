@@ -28,6 +28,7 @@ export const catalogSorts = [
   'name-desc',
   'price-asc',
   'price-desc',
+  'environmental-care',
 ] as const satisfies readonly CatalogSort[]
 
 export const priorities = [
