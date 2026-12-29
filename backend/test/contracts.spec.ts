@@ -1,4 +1,7 @@
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger'
+import { Test } from '@nestjs/testing'
 import { describe, expect, it } from 'vitest'
+import { ApiErrorDto, CatalogPageDto, productQueryOptions } from '../src/contracts'
 import {
   MAX_BASKET_ITEMS,
   MAX_BUDGET,
@@ -6,6 +9,7 @@ import {
   MAX_PRODUCT_ID_LENGTH,
   MAX_QUANTITY,
   MAX_SEARCH_LENGTH,
+  catalogPageSchema,
   optimizationRequestSchema,
   productIdParamsSchema,
   productSearchSchema,
@@ -87,7 +91,7 @@ describe('product request contracts', () => {
     { search: { term: 'arroz' } },
     { search: 'a'.repeat(MAX_SEARCH_LENGTH + 1) },
     { category: 'a'.repeat(MAX_CATEGORY_LENGTH + 1) },
-    { page: '1' },
+    { unknown: '1' },
   ])('rejects malformed filters', (query) => {
     expect(productSearchSchema.safeParse(query).success).toBe(false)
   })
@@ -104,4 +108,124 @@ describe('product request contracts', () => {
       expect(productIdParamsSchema.safeParse({ id }).success).toBe(false)
     },
   )
+})
+
+describe('catalog pagination contracts', () => {
+  it('converts canonical decimal parameters and leaves omitted parameters unset', () => {
+    const query = { search: '  arroz ', category: ' Despensa ', page: '1', pageSize: '10' }
+    const parsed = { search: 'arroz', category: 'Despensa', page: 1, pageSize: 10 }
+
+    expect(productSearchSchema.parse(query)).toEqual(parsed)
+    expect(catalogPageSchema.parse(query)).toEqual(parsed)
+    expect(productSearchSchema.parse({})).toStrictEqual({})
+    expect(catalogPageSchema.parse({})).toStrictEqual({})
+  })
+
+  it('supports distinct page size limits for products and catalog groups', () => {
+    expect(productSearchSchema.parse({ page: '10000', pageSize: '100' })).toEqual({
+      page: 10_000,
+      pageSize: 100,
+    })
+    expect(catalogPageSchema.parse({ page: '10000', pageSize: '20' })).toEqual({
+      page: 10_000,
+      pageSize: 20,
+    })
+    expect(productSearchSchema.safeParse({ pageSize: '101' }).success).toBe(false)
+    expect(catalogPageSchema.safeParse({ pageSize: '21' }).success).toBe(false)
+  })
+
+  it.each([
+    '',
+    '0',
+    '01',
+    '-1',
+    '+1',
+    ' 1',
+    '1\n',
+    '1.0',
+    '1e1',
+    '0x10',
+    '10001',
+    ['1', '2'],
+    { value: '1' },
+    1,
+    null,
+  ])('rejects noncanonical or out-of-bounds pagination input %o', (value) => {
+    expect(productSearchSchema.safeParse({ page: value }).success).toBe(false)
+    expect(catalogPageSchema.safeParse({ page: value }).success).toBe(false)
+    expect(productSearchSchema.safeParse({ pageSize: value }).success).toBe(false)
+    expect(catalogPageSchema.safeParse({ pageSize: value }).success).toBe(false)
+  })
+
+  it('documents optional query defaults separately for each endpoint', () => {
+    expect(productQueryOptions.page).toMatchObject({
+      name: 'page',
+      required: false,
+      schema: { type: 'integer', minimum: 1, maximum: 10_000, default: 1 },
+    })
+    expect(productQueryOptions.pageSize).toMatchObject({
+      name: 'pageSize',
+      required: false,
+      schema: { type: 'integer', minimum: 1, maximum: 100, default: 100 },
+    })
+    expect(productQueryOptions.catalogPageSize).toMatchObject({
+      name: 'pageSize',
+      required: false,
+      schema: { type: 'integer', minimum: 1, maximum: 20, default: 10 },
+    })
+  })
+})
+
+it('generates Swagger models for catalog pages and coded errors', async () => {
+  const module = await Test.createTestingModule({}).compile()
+  const app = module.createNestApplication({ logger: false })
+  try {
+    await app.init()
+    const { components } = SwaggerModule.createDocument(
+      app,
+      new DocumentBuilder().setTitle('Contracts').setVersion('1').build(),
+      { extraModels: [CatalogPageDto, ApiErrorDto] },
+    )
+    expect(components?.schemas?.CatalogPageDto).toMatchObject({
+      required: ['groups', 'categories', 'total', 'page', 'pageSize'],
+      properties: {
+        groups: { type: 'array', items: { $ref: '#/components/schemas/CatalogGroupDto' } },
+        categories: { type: 'array', items: { type: 'string' } },
+        total: { type: 'integer', minimum: 0 },
+        page: { type: 'integer', minimum: 1, maximum: 10_000 },
+        pageSize: { type: 'integer', minimum: 1, maximum: 20 },
+      },
+    })
+    expect(components?.schemas?.CatalogGroupDto).toMatchObject({
+      required: ['representativeId', 'products'],
+      properties: {
+        products: { type: 'array', items: { $ref: '#/components/schemas/CatalogItemDto' } },
+      },
+    })
+    expect(components?.schemas?.CatalogItemDto).toMatchObject({
+      required: [
+        'id',
+        'barcode',
+        'name',
+        'brand',
+        'category',
+        'groupId',
+        'size',
+        'price',
+        'co2Grams',
+        'score',
+      ],
+    })
+    expect(components?.schemas?.ApiErrorDto).toEqual({
+      type: 'object',
+      required: ['statusCode', 'code', 'message'],
+      properties: {
+        statusCode: { type: 'integer', example: 400 },
+        code: { type: 'string', example: 'BAD_REQUEST' },
+        message: { oneOf: [{ type: 'string' }, { type: 'array', items: { type: 'string' } }] },
+      },
+    })
+  } finally {
+    await app.close()
+  }
 })

@@ -24,5 +24,7 @@ model Product {
   localPercent    Int
   fairTrade       Boolean
 
+  @@index([name, brand, id], map: "products_display_order_idx")
+  @@index([groupId, price, id, name], map: "products_group_ranking_idx")
   @@map("products")
 }

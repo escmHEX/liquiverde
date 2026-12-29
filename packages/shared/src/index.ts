@@ -15,6 +15,31 @@ export interface Product {
   localPercent: number
   fairTrade: boolean
 }
+
+export type CatalogItem = Pick<
+  Product,
+  'id' | 'name' | 'brand' | 'category' | 'groupId' | 'size' | 'price' | 'co2Grams' | 'barcode'
+> & { score: number }
+
+export interface CatalogGroup {
+  representativeId: string
+  products: CatalogItem[]
+}
+
+export interface CatalogPage {
+  groups: CatalogGroup[]
+  categories: string[]
+  total: number
+  page: number
+  pageSize: number
+}
+
+export interface ApiError {
+  statusCode: number
+  code: string
+  message: string | string[]
+}
+
 export interface BasketItem {
   productId: string
   quantity: number
