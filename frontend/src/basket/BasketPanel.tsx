@@ -17,7 +17,7 @@ import type { Item, Store } from '../store'
 import { fetchApi } from '../api'
 import Hint from './Hint'
 import { groupSelections } from './groupSelections'
-import { Carbon, Indicators, footprint } from './Impact'
+import { Carbon, Indicators, ScoreValue, CarbonValue, carbonRange } from './Impact'
 import './basket.css'
 
 interface BasketPanelProps {
@@ -71,7 +71,7 @@ function ProductDetails({ store, product }: { store: Store; product: Item }) {
           <h3>{selected.name}</h3>
           <span className="basket-muted">{selected.size}</span>
           <strong className="basket-product-price">{store.money(selected.price)}</strong>
-          <Indicators score={selected.score} co2Grams={selected.co2Grams} />
+          <Indicators item={selected} catalog={choices} />
         </div>
       </div>
 
@@ -88,7 +88,7 @@ function ProductDetails({ store, product }: { store: Store; product: Item }) {
               />
               <span>
                 <strong>{item.brand}</strong>
-                <Indicators score={item.score} co2Grams={item.co2Grams} />
+                <Indicators item={item} catalog={choices} />
               </span>
               <span className="basket-amount">
                 <strong>{store.money(item.price)}</strong>
@@ -178,6 +178,14 @@ function Summary({ result, store }: { result: OptimizationResult; store: Store }
   const points = result.items.reduce((sum, line) => sum + line.score * line.quantity, 0)
   const units = result.items.reduce((sum, line) => sum + line.quantity, 0)
   const score = Math.round(points / units)
+  let min = 0,
+    max = 0
+  for (const line of result.items) {
+    const product = store.catalog.find((item) => item.id === line.productId)!
+    const range = carbonRange(product, store.catalog)
+    min += range.min * line.quantity
+    max += range.max * line.quantity
+  }
 
   return (
     <>
@@ -199,18 +207,20 @@ function Summary({ result, store }: { result: OptimizationResult; store: Store }
             <Leaf className="green-leaf" size={21} /> Sostenibilidad
           </dt>
           <dd>
-            {score}
-            <span>/100</span>
+            <ScoreValue score={score} />
           </dd>
         </div>
         <div>
           <dt>
             <Carbon size={21} /> Huella estimada
             <Hint label="Qué significa CO2e">
-              La huella de carbono se expresa en dióxido de carbono equivalente.
+              La huella se mide en dióxido de carbono equivalente. El verde indica emisiones bajas
+              frente a compras equivalentes, el naranja intermedias y el rojo altas.
             </Hint>
           </dt>
-          <dd>{footprint(result.totalCo2Grams)}</dd>
+          <dd>
+            <CarbonValue grams={result.totalCo2Grams} min={min} max={max} />
+          </dd>
         </div>
       </dl>
     </>

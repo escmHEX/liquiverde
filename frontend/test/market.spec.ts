@@ -286,7 +286,9 @@ test('a smaller budget retains all units and the suggestion shows its total foot
   await expect(list).toContainText('Grano Puente')
   await expect(list).toContainText('2 × Arroz')
   await expect(warning).toHaveCount(0)
-  await expect(dialog.getByText('9 kg CO₂e', { exact: true })).toBeVisible()
+  await expect(
+    dialog.locator('.purchase-impact .impact-carbon').filter({ hasText: '9 kg CO₂e' }),
+  ).toBeVisible()
 
   await dialog.getByRole('button', { name: 'Qué significa CO2e' }).press('Enter')
   await expect(dialog.getByRole('tooltip')).toBeVisible()

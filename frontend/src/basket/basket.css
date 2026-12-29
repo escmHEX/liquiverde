@@ -464,12 +464,6 @@ body:has(.basket-panel[open]) {
   letter-spacing: -0.02em;
 }
 
-.purchase-impact dd span {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--basket-muted);
-}
-
 .purchase-impact .hint {
   margin-left: -5px;
 }

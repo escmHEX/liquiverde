@@ -25,9 +25,29 @@
   line-height: 1.35;
 }
 
-.indicators > span:first-child {
+.indicators > span > svg {
+  flex-shrink: 0;
+}
+
+.indicators,
+.impact-carbon {
+  font-weight: 400;
+}
+
+.impact-number {
+  font-weight: 800;
+}
+
+.impact-green {
   color: #00673d;
-  font-weight: 700;
+}
+
+.impact-orange {
+  color: #a04300;
+}
+
+.impact-red {
+  color: #b51b2e;
 }
 
 @media (max-width: 355px) {

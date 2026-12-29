@@ -68,3 +68,23 @@ $$
 Se elige la lista con mayor valor de $U$ dentro del límite. Si un criterio es constante, decide el otro. Si el costo y el puntaje empatan, se prefiere la menor huella y luego la menor cantidad de cambios.
 
 Si el presupuesto fuera de 3.000 CLP, faltarían 270 CLP para comprar todo. La API devuelve la lista completa más económica e indica que supera el presupuesto.
+
+## Cómo leer los colores
+
+El color del puntaje corresponde al valor que se muestra sobre 100. La huella se compara con las alternativas del mismo producto y formato. Así, una botella de 500 ml se evalúa junto a otras de 500 ml.
+
+| Color | Puntaje de sostenibilidad | Huella de carbono |
+| --- | --- | --- |
+| Verde | Más de 60 | Tercio inferior |
+| Naranja | De 40 a 60, incluidos | Tercio intermedio |
+| Rojo | Menos de 40 | Tercio superior |
+
+Para saber en qué tercio cae una huella $H$, se calcula su posición entre la menor y la mayor huella posibles.
+
+$$
+r = \frac{H-H_{\min}}{H_{\max}-H_{\min}}
+$$
+
+Hasta $1/3$ corresponde al verde y hasta $2/3$ al naranja. Por encima de $2/3$ corresponde al rojo. Si todas las alternativas emiten lo mismo, se usa un tono neutro.
+
+En una lista completa, los extremos se obtienen sumando la huella mínima y máxima de cada producto, multiplicadas por su cantidad. El color se calcula en gramos antes de mostrar el valor en gramos o kilogramos.
