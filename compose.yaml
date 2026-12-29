@@ -76,6 +76,7 @@ services:
     networks:
       - app
       - data
+      # Open Food Facts lookups need an external route from the API.
       - outbound
     restart: unless-stopped
     healthcheck:
@@ -132,4 +133,3 @@ networks:
 
 volumes:
   catalog:
-
