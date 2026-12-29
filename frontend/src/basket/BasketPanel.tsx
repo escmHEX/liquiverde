@@ -3,6 +3,7 @@ import type { FormEvent, MouseEvent } from 'react'
 import type { OptimizationRequest, OptimizationResult } from '@liquiverde/shared'
 import { ArrowRight, CalendarDays, Leaf, Minus, Plus, ShoppingBag, X } from '../icons'
 import type { Item, Store } from '../store'
+import { fetchApi } from '../api'
 import Hint from './Hint'
 import { groupSelections } from './groupSelections'
 import './basket.css'
@@ -290,12 +291,16 @@ export default function BasketPanel({ store, panel, close }: BasketPanelProps) {
     request.current = controller
     const body: OptimizationRequest = { items: store.cart, budget: limit, priority }
     try {
-      const response = await fetch('/api/v1/optimize', {
+      const response = await fetchApi('/api/v1/optimize', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
         signal: controller.signal,
       })
+      if (response.status === 429) {
+        setIssue('Espera un momento antes de volver a intentarlo.')
+        return
+      }
       if (!response.ok) throw new Error('Optimization failed')
       const next: OptimizationResult = await response.json()
       if (!controller.signal.aborted) setResult(next)

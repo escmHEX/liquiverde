@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
 import { Leaf, Search, ShoppingBag, X } from '../icons'
 import './footer.css'
 
@@ -9,13 +9,8 @@ interface FooterProps {
 
 export default function MarketFooter({ onSearch, onList }: FooterProps) {
   const help = useRef<HTMLDialogElement>(null)
-  const footer = useRef<HTMLElement>(null)
-  useEffect(() => {
-    // The catalog request can finish after the browser resolves the fragment.
-    if (location.hash === '#store-footer') footer.current?.scrollIntoView({ block: 'end' })
-  }, [])
   return (
-    <footer ref={footer} className="market-footer" id="store-footer">
+    <footer className="market-footer" id="store-footer">
       <div className="market-wrap market-footer-row">
         <div className="market-brand">
           <span>

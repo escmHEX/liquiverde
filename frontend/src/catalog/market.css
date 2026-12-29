@@ -332,6 +332,39 @@
   text-decoration-line: underline;
 }
 
+.market-loading {
+  color: var(--market-muted);
+  min-height: 240px;
+  padding-block: 46px;
+  text-align: center;
+}
+.market-pages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(4px, 1.6vw, 10px);
+  margin-top: 32px;
+  color: var(--market-primary);
+}
+.market-pages button {
+  min-width: 42px;
+  height: 44px;
+  padding-inline: 7px;
+  background: white;
+  border: 1px solid #b7bbd8;
+  border-radius: 9px;
+  font-weight: 800;
+}
+.market-pages button:hover {
+  background: #eef0ff;
+  border-color: var(--market-primary);
+}
+.market-pages button[aria-current] {
+  color: white;
+  background: var(--market-primary);
+  border-color: var(--market-primary);
+  cursor: default;
+}
 .market-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
