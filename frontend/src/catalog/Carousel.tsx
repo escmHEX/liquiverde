@@ -8,14 +8,15 @@ import './carousel.css'
 
 const slides = [
   {
-    id: 'savings',
-    label: 'Ahorro',
-    title: '¿Cuánto puedes ahorrar?',
-    description: 'Elige tus productos y pulsa Optimizar compra para ver cuánto puedes ahorrar.',
-    action: 'Explorar productos',
-    image: haul,
-    width: 1983,
-    height: 793,
+    id: 'footprint',
+    label: 'Huella de carbono',
+    title: 'La huella de tu compra',
+    description:
+      'Cada producto deja una huella de carbono. Revisa la huella estimada de tu compra.',
+    action: 'Ver emisiones',
+    image: footprint,
+    width: 1920,
+    height: 768,
   },
   {
     id: 'sustainability',
@@ -28,15 +29,14 @@ const slides = [
     height: 704,
   },
   {
-    id: 'footprint',
-    label: 'Huella de carbono',
-    title: 'La huella de tu compra',
-    description:
-      'Cada producto deja una huella de carbono. Revisa la huella estimada de tu compra.',
-    action: 'Ver emisiones',
-    image: footprint,
-    width: 1920,
-    height: 768,
+    id: 'savings',
+    label: 'Ahorro',
+    title: '¿Cuánto puedes ahorrar?',
+    description: 'Elige tus productos y pulsa Optimizar compra para ver cuánto puedes ahorrar.',
+    action: 'Explorar productos',
+    image: haul,
+    width: 1983,
+    height: 793,
   },
 ] as const
 
