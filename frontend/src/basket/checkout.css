@@ -10,38 +10,6 @@
 .basket-panel:has(.order-actions) {
   scroll-padding-bottom: 96px;
 }
-.order-suggestion {
-  display: inline-block;
-  margin-top: 2px;
-  padding: 3px 7px;
-  border-radius: 5px;
-  color: var(--basket-brand);
-  background: var(--basket-wash);
-  font-size: 12px;
-  font-weight: 700;
-}
-.order-brand {
-  grid-column: 2/-1;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 34px;
-  margin-top: -7px;
-  color: var(--basket-brand);
-  font-weight: 650;
-  cursor: pointer;
-}
-.order-brand input {
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  accent-color: var(--basket-brand);
-  cursor: pointer;
-}
-.order-brand:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
 .order-actions {
   position: sticky;
   bottom: 0;

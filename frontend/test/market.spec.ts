@@ -75,6 +75,7 @@ test('numbered pages preserve basket quantities and reset when switching categor
   const dialog = page.getByRole('dialog', { name: 'Mi lista' })
   const original = dialog.getByRole('list', { name: 'Productos de mi lista' })
   await expect(original.getByLabel('Cantidad de Leche entera UHT de Grano Puente')).toHaveText('1')
+  await expect(dialog.getByRole('button', { name: 'Optimizar compra', exact: true })).toBeEnabled()
   await page.keyboard.press('Escape')
 
   await page.getByRole('button', { name: 'Bebidas', exact: true }).click()
@@ -133,7 +134,7 @@ test('an empty list never requests a suggestion', async ({ page }) => {
   await expect(
     dialog.getByRole('heading', { name: 'Aún no tienes productos en tu lista' }),
   ).toBeVisible()
-  await expect(dialog.getByRole('button', { name: 'Ir a pagar' })).toHaveCount(0)
+  await expect(dialog.getByRole('button', { name: 'Optimizar compra', exact: true })).toHaveCount(0)
   await dialog.getByRole('button', { name: 'Explorar productos' }).click()
   await expect(openList).toBeFocused()
   expect(requests).toBe(0)
@@ -159,24 +160,22 @@ test('the list keeps the original total until optimization is applied', async ({
   await expect(original).toContainText('Grano Puente')
   await expect(original.getByLabel(/^Cantidad de Leche entera UHT/)).toHaveText('2')
   await expect(original).toContainText('$2.320')
-  await expect(basket.getByRole('button', { name: 'Ir a pagar', exact: true })).toBeEnabled()
   await expect(basket.getByText('Preferencias', { exact: true })).toHaveCount(0)
   expect(requests).toHaveLength(0)
-  await page.keyboard.press('Escape')
+  await basket.getByRole('button', { name: 'Optimizar compra', exact: true }).click()
 
-  const dialog = await openOptimization(page)
+  const dialog = page.getByRole('dialog', { name: 'Optimizar compra' })
   await expect(dialog.getByRole('heading', { name: 'Propuesta de compra' })).toBeVisible()
-  const list = dialog.getByRole('list', { name: 'Lista de compras' })
+  const list = dialog.getByRole('list', { name: 'Cambios de marca' })
   await expect(list.getByRole('listitem')).toHaveCount(1)
   await expect(list).toContainText('2 × Leche entera UHT')
   await expect(list).toContainText('Valle Lumbre')
-  const saving = dialog
-    .locator('dl > div')
-    .filter({ has: page.getByText('Ahorras', { exact: true }) })
+  await expect(list).toContainText('Grano Puente')
+  await expect(list).toContainText('$1.980')
+  const saving = dialog.locator('.purchase-saving')
+  await expect(saving.locator('dt')).toContainText('Ahorras')
   await expect(saving.locator('dd')).toHaveText('$340')
-  await expect(
-    dialog.locator('dl > div').filter({ hasText: 'Total de la compra' }).locator('dd'),
-  ).toHaveText('$1.980')
+  await expect(dialog.locator('.purchase-total dd')).toHaveText('$1.980')
   expect(requests).toEqual([
     {
       items: [{ productId: 'milk-grano-puente', quantity: 2 }],
@@ -206,18 +205,20 @@ test('the list keeps the original total until optimization is applied', async ({
   await expect(saving.locator('dd')).toHaveText('$340')
   expect(requests).toHaveLength(2)
 
-  const keep = dialog.getByRole('checkbox', { name: 'Mantener Grano Puente para Leche entera UHT' })
-  await keep.check()
-  await expect(list).toContainText('Grano Puente')
-  await expect(list).toContainText('$2.320')
-  await expect(dialog.getByRole('button', { name: 'Ver mi lista', exact: true })).toBeEnabled()
-  await keep.uncheck()
+  await list.getByRole('button', { name: 'Mantener Grano Puente para Leche entera UHT' }).click()
+  await expect(list).toHaveCount(0)
+  await expect(dialog.locator('.purchase-total dd')).toHaveText('$2.320')
+  await expect(dialog.getByRole('button', { name: 'Usar propuesta', exact: true })).toHaveCount(0)
+  await dialog.getByRole('button', { name: 'Restaurar propuesta', exact: true }).click()
+  await expect(list).toContainText('Valle Lumbre')
+  await expect(dialog.locator('.purchase-saving dd')).toHaveText('$340')
 
-  await dialog.getByRole('button', { name: 'Aplicar a mi lista', exact: true }).click()
-  await expect(basket).toBeVisible()
-  await expect(original).toContainText('Valle Lumbre')
-  await expect(original.getByLabel(/^Cantidad de Leche entera UHT/)).toHaveText('2')
-  await expect(original).toContainText('$1.980')
+  await dialog.getByRole('button', { name: 'Usar propuesta', exact: true }).click()
+  const review = page.getByRole('dialog', { name: 'Revisa tu pedido' })
+  const order = review.getByRole('list', { name: 'Productos del pedido' })
+  await expect(order).toContainText('2 × Leche entera UHT')
+  await expect(order).toContainText('Valle Lumbre')
+  await expect(order).toContainText('$1.980')
   expect(requests).toHaveLength(2)
 })
 
@@ -228,20 +229,22 @@ test('an already cheapest milk keeps its quantity and shows zero savings', async
     .fill('leche entera valle lumbre')
   await addProduct(page, 'Leche entera UHT', 'Valle Lumbre')
   const dialog = await openOptimization(page)
-  const saving = dialog
-    .locator('dl > div')
-    .filter({ has: page.getByText('Ahorro', { exact: true }) })
-  await expect(saving.locator('dd')).toHaveText('$0')
+  await expect(dialog.locator('.purchase-saving dt')).toContainText('Ahorro')
+  await expect(dialog.locator('.purchase-saving dd')).toHaveText('$0')
   await expect(dialog.getByText('Ahorras', { exact: true })).toHaveCount(0)
-  await expect(dialog.getByText('Marca sugerida')).toHaveCount(0)
-  const list = dialog.getByRole('list', { name: 'Lista de compras' })
-  await expect(list.getByRole('listitem')).toHaveCount(1)
-  await expect(list).toContainText('1 × Leche entera UHT')
-  await expect(list).toContainText('Valle Lumbre')
-  await expect(list).toContainText('$990')
-  await dialog.getByRole('button', { name: 'Ver mi lista', exact: true }).click()
-  const basket = page.getByRole('dialog', { name: 'Mi lista' })
-  await expect(basket.getByRole('list', { name: 'Productos de mi lista' })).toContainText('$990')
+  await expect(
+    dialog.getByText('Tu lista ya coincide con la propuesta.', { exact: true }),
+  ).toBeVisible()
+  await expect(dialog.getByRole('list', { name: 'Cambios de marca' })).toHaveCount(0)
+  await expect(dialog.getByRole('button', { name: 'Usar propuesta', exact: true })).toHaveCount(0)
+  await dialog.getByRole('button', { name: 'Seguir con mi lista', exact: true }).click()
+
+  const review = page.getByRole('dialog', { name: 'Revisa tu pedido' })
+  const order = review.getByRole('list', { name: 'Productos del pedido' })
+  await expect(order.getByRole('listitem')).toHaveCount(1)
+  await expect(order).toContainText('1 × Leche entera UHT')
+  await expect(order).toContainText('Valle Lumbre')
+  await expect(order).toContainText('$990')
 })
 
 test('a smaller budget retains all units and the suggestion shows its total footprint', async ({
@@ -258,8 +261,7 @@ test('a smaller budget retains all units and the suggestion shows its total foot
   await page.keyboard.press('Escape')
 
   const dialog = await openOptimization(page)
-  const list = dialog.getByRole('list', { name: 'Lista de compras' })
-  await expect(list).toContainText('2 × Arroz')
+  const list = dialog.getByRole('list', { name: 'Cambios de marca' })
 
   const preferences = dialog.getByText('Preferencias', { exact: true })
   await preferences.click()
@@ -276,7 +278,10 @@ test('a smaller budget retains all units and the suggestion shows its total foot
     'Tu presupuesto no alcanza para todos los productos de la lista.',
   )
   await expect(warning).toBeVisible()
-  await expect(dialog.getByRole('button', { name: 'Aplicar a mi lista' })).toBeDisabled()
+  await expect(dialog.getByRole('button', { name: 'Usar propuesta', exact: true })).toBeDisabled()
+  await expect(
+    dialog.getByRole('button', { name: 'Seguir con mi lista', exact: true }),
+  ).toBeEnabled()
   await expect(list).toContainText('$2.580')
   await expect(list).toContainText('2 × Arroz')
 
@@ -326,20 +331,14 @@ test('applying a priority with no extra budget groups two substitutions into one
     budget: 3380,
   })
 
-  await expect(dialog.getByRole('checkbox')).toHaveCount(2)
-  await dialog.getByRole('button', { name: 'Aplicar a mi lista', exact: true }).click()
-  const basket = page.getByRole('dialog', { name: 'Mi lista' })
-  const updated = basket.getByRole('list', { name: 'Productos de mi lista' })
-  await expect(updated.getByRole('listitem')).toHaveCount(1)
-  await expect(
-    updated.getByLabel('Cantidad de Arroz grado 1 grano largo de Grano Puente'),
-  ).toHaveText('2')
-  await expect(updated).toContainText('$2.580')
-  await basket.getByRole('button', { name: 'Ir a pagar', exact: true }).click()
+  const changes = dialog.getByRole('list', { name: 'Cambios de marca' })
+  await expect(changes.getByRole('button', { name: /^Mantener / })).toHaveCount(2)
+  await dialog.getByRole('button', { name: 'Usar propuesta', exact: true }).click()
   const review = page.getByRole('dialog', { name: 'Revisa tu pedido' })
   const list = review.getByRole('list', { name: 'Productos del pedido' })
   await expect(list.getByRole('listitem')).toHaveCount(1)
   await expect(list).toContainText('2 × Arroz')
+  await expect(list).toContainText('Grano Puente')
   await expect(list).toContainText('$2.580')
 })
 
@@ -348,7 +347,7 @@ test('optimization can be retried with the same items after failure', async ({ p
   page.on('request', (request) => {
     if (request.url().endsWith('/api/v1/optimize')) requests.push(request.postDataJSON())
   })
-  await page.route('**/api/v1/optimize', (route) => route.fulfill({ status: 503 }), { times: 1 })
+  await page.route('**/api/v1/optimize', (route) => route.fulfill({ status: 503 }), { times: 2 })
 
   await page.goto('/')
   await page.getByRole('searchbox', { name: searchLabel, exact: true }).fill('avena valle')
@@ -362,10 +361,22 @@ test('optimization can be retried with the same items after failure', async ({ p
   }
   expect(requests).toEqual([request])
 
+  await dialog.getByRole('button', { name: 'Seguir con mi lista', exact: true }).click()
+  const review = page.getByRole('dialog', { name: 'Revisa tu pedido' })
+  const order = review.getByRole('list', { name: 'Productos del pedido' })
+  await expect(order).toContainText('1 × Avena')
+  await expect(order).toContainText('Valle Lumbre')
+  await expect(order).toContainText('$1.390')
+  expect(requests).toEqual([request])
+
+  await review.getByRole('button', { name: 'Volver a mi lista', exact: true }).click()
+  const basket = page.getByRole('dialog', { name: 'Mi lista' })
+  await basket.getByRole('button', { name: 'Optimizar compra', exact: true }).click()
+  await expect(dialog.getByRole('alert')).toContainText('Tus productos siguen en la lista.')
   await dialog.getByRole('button', { name: 'Volver a intentar' }).click()
-  await expect(dialog.getByRole('list', { name: 'Lista de compras' })).toContainText('1 × Avena')
+  await expect(dialog.getByRole('heading', { name: 'Propuesta de compra' })).toBeVisible()
   await expect(dialog.getByRole('alert')).toHaveCount(0)
-  expect(requests).toEqual([request, request])
+  expect(requests).toEqual([request, request, request])
 })
 
 test('footer actions preserve the list, return focus and keep search accessible', async ({

@@ -156,15 +156,16 @@ export default function MarketFooter({ onSearch, onList }: FooterProps) {
           <details name="shopping-help">
             <summary>¿Cómo puedo ahorrar en mi compra?</summary>
             <p>
-              En el catálogo, pulsa <b>Optimizar compra</b> para revisar otras marcas. La lista solo
-              cambia si eliges <b>Aplicar a mi lista</b>.
+              Pulsa <b>Optimizar compra</b> en el catálogo o en <b>Mi lista</b>. Revisa el ahorro,
+              la sostenibilidad y la huella de las marcas propuestas.
             </p>
           </details>
           <details name="shopping-help">
             <summary>¿Cómo termino mi compra?</summary>
             <p>
-              Abre <b>Mi lista</b> y ajusta las cantidades. Pulsa <b>Ir a pagar</b>, revisa el total
-              y elige <b>Confirmar pedido</b>. Pagas al recibir tu compra.
+              En <b>Mi lista</b>, ajusta las cantidades y pulsa <b>Optimizar compra</b>. Elige{' '}
+              <b>Usar propuesta</b> o <b>Seguir con mi lista</b>. Revisa el total y pulsa{' '}
+              <b>Confirmar pedido</b>. Pagas al recibir tu compra.
             </p>
           </details>
           <details name="shopping-help">

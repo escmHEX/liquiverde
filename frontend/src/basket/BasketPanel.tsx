@@ -8,23 +8,13 @@ import type {
   OptimizationRequest,
   OptimizationResult,
 } from '@liquiverde/shared'
-import {
-  ArrowRight,
-  ChevronDown,
-  Leaf,
-  Minus,
-  PiggyBank,
-  Plus,
-  ShoppingBag,
-  Sliders,
-  X,
-} from '../icons'
+import { ArrowRight, ChevronDown, Minus, PiggyBank, Plus, ShoppingBag, Sliders, X } from '../icons'
 import type { Item, Store } from '../store'
 import { fetchApi } from '../api'
 import Select from '../components/Select'
-import Hint from './Hint'
 import { groupSelections } from './groupSelections'
-import { Carbon, Indicators, ScoreValue, CarbonValue, carbonRange } from './Impact'
+import Summary, { type PurchaseTotals } from './ProposalSummary'
+import { Indicators, carbonRange } from './Impact'
 import './basket.css'
 
 interface BasketPanelProps {
@@ -157,26 +147,19 @@ function ProductDetails({ store, product }: { store: Store; product: Item }) {
   )
 }
 
-interface PurchaseTotals {
-  totalCost: number
-  savings: number
-  totalCo2Grams: number
-  score: number
-  min: number
-  max: number
-}
-
 function BasketResult({
   result,
   store,
-  edit,
+  review,
+  originalOrder,
   settings,
   budget,
 }: {
   settings: ReactNode
   result: OptimizationResult
   store: Store
-  edit: () => void
+  review: (order: OrderRequest) => void
+  originalOrder: () => void
   budget: number
 }) {
   const [kept, setKept] = useState<string[]>([])
@@ -194,8 +177,8 @@ function BasketResult({
         <p className="basket-warning" role="alert">
           El catálogo cambió. Revisa los productos de tu lista.
         </p>
-        <button className="basket-primary" type="button" onClick={edit}>
-          Ver mi lista
+        <button className="basket-primary" type="button" onClick={originalOrder}>
+          Seguir con mi lista
         </button>
       </>
     )
@@ -220,9 +203,8 @@ function BasketResult({
     totals.score += product.score * quantity
     totals.min += range.min * quantity
     totals.max += range.max * quantity
-    return { original, product, quantity, keep, canChoose: originalId !== productId }
+    return { original, product, quantity }
   })
-  totals.score = Math.round(totals.score / store.count)
   totals.savings = store.total - totals.totalCost
   const warning = !result.feasible
     ? 'Tu presupuesto no alcanza para todos los productos de la lista.'
@@ -240,102 +222,96 @@ function BasketResult({
     (selected.some((line) => line.quantity > maxQuantity)
       ? 'Puedes llevar hasta 20 unidades por marca. Conserva alguna de las marcas que elegiste.'
       : '')
-  const changed = lines.some((line) => line.original.id !== line.product.id)
+  const changes = lines.filter((line) => line.original.id !== line.product.id)
+  const originalPoints = result.items.reduce(
+    (sum, line) => sum + catalog.get(line.originalId)!.score * line.quantity,
+    0,
+  )
+  const originalGrams = result.items.reduce(
+    (sum, line) => sum + catalog.get(line.originalId)!.co2Grams * line.quantity,
+    0,
+  )
+  const pointDelta = (totals.score - originalPoints) / store.count
+  totals.score = Math.round(totals.score / store.count)
+  function accept() {
+    store.applyProposal(selected)
+    review({ items: selected, expectedTotal: totals.totalCost, paymentMethod: 'cash-on-delivery' })
+  }
   return (
     <>
-      <Summary result={totals} store={store} />
+      <Summary
+        result={totals}
+        store={store}
+        pointDelta={pointDelta}
+        gramsSaved={originalGrams - totals.totalCo2Grams}
+      />
       {settings}
       <h3 className="purchase-list-title">Propuesta de compra</h3>
-      <ul aria-label="Lista de compras" className="basket-lines">
-        {lines.map(({ original, product, quantity, keep, canChoose }) => (
-          <li className="basket-line basket-result-line" key={original.id}>
-            <img src={store.photo(product)} alt="" width="52" height="52" />
-            <div>
-              <strong>
-                {quantity} × {product.name}
-              </strong>
-              <small>
-                {product.brand}, {product.size}
-              </small>
-              {canChoose && !keep && <span className="order-suggestion">Marca sugerida</span>}
-            </div>
-            <strong className="basket-amount">{store.money(product.price * quantity)}</strong>
-            {canChoose && (
-              <label className="order-brand">
-                <input
-                  type="checkbox"
-                  checked={keep}
-                  onChange={() =>
-                    setKept((ids) =>
-                      keep ? ids.filter((id) => id !== original.id) : [...ids, original.id],
-                    )
-                  }
-                  aria-label={'Mantener ' + original.brand + ' para ' + original.name}
-                />
+      {changes.length ? (
+        <ul className="basket-lines" aria-label="Cambios de marca">
+          {changes.map(({ original, product, quantity }) => (
+            <li key={original.id} className="basket-line proposal-line">
+              <img src={store.photo(product)} width="52" height="52" alt="" />
+              <div>
+                <strong>
+                  {quantity} × {product.name}
+                </strong>
+                <small>{product.size}</small>
+              </div>
+              <strong className="basket-amount">{store.money(product.price * quantity)}</strong>
+              <div className="proposal-brands">
+                <span>{original.brand}</span>
+                <ArrowRight size={16} />
+                <strong>{product.brand}</strong>
+              </div>
+              <button
+                type="button"
+                className="proposal-keep"
+                onClick={() => setKept((ids) => [...ids, original.id])}
+                aria-label={'Mantener ' + original.brand + ' para ' + original.name}
+              >
                 Mantener {original.brand}
-              </label>
-            )}
-          </li>
-        ))}
-      </ul>
-      <div className="order-actions">
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="proposal-unchanged">
+          {kept.length
+            ? 'Conservaste las marcas de tu lista.'
+            : 'Tu lista ya coincide con la propuesta.'}
+        </p>
+      )}
+      {kept.length > 0 && (
+        <button type="button" className="proposal-restore" onClick={() => setKept([])}>
+          Restaurar propuesta
+        </button>
+      )}
+      <div className="order-actions proposal-actions">
         {issue && (
-          <p className="basket-warning" role="alert">
+          <p role="alert" className="basket-warning">
             {issue}
           </p>
         )}
+        {changes.length > 0 && (
+          <button
+            type="button"
+            className="basket-primary"
+            disabled={Boolean(issue)}
+            onClick={accept}
+          >
+            Usar propuesta <ArrowRight size={19} />
+          </button>
+        )}
         <button
           type="button"
-          disabled={Boolean(issue)}
-          className="basket-primary"
-          onClick={() => (changed ? store.applyProposal(selected) : store.openCart())}
+          className={changes.length ? 'proposal-original' : 'basket-primary'}
+          aria-label="Seguir con mi lista"
+          onClick={originalOrder}
         >
-          {changed ? 'Aplicar a mi lista' : 'Ver mi lista'} <ArrowRight size={19} />
+          Seguir con mi lista <span>{store.money(store.total)}</span>
         </button>
       </div>
-    </>
-  )
-}
-
-function Summary({ result, store }: { result: PurchaseTotals; store: Store }) {
-  const { score, min, max } = result
-  return (
-    <>
-      <dl className="purchase-cost" aria-live="polite">
-        <div className="purchase-saving">
-          <dt>
-            <PiggyBank size={25} />{' '}
-            {result.savings < 0 ? 'Costo extra' : result.savings > 0 ? 'Ahorras' : 'Ahorro'}
-          </dt>
-          <dd>{store.money(Math.abs(result.savings))}</dd>
-        </div>
-        <div className="purchase-total">
-          <dt>Total de la compra</dt>
-          <dd>{store.money(result.totalCost)}</dd>
-        </div>
-      </dl>
-      <dl className="purchase-impact">
-        <div>
-          <dt>
-            <Leaf className="green-leaf" size={21} /> Sostenibilidad
-          </dt>
-          <dd>
-            <ScoreValue score={score} />
-          </dd>
-        </div>
-        <div>
-          <dt>
-            <Carbon size={21} /> Huella estimada
-            <Hint label="Qué significa CO2e">
-              La huella se mide en dióxido de carbono equivalente. El verde indica emisiones bajas
-              frente a compras equivalentes, el naranja intermedias y el rojo altas.
-            </Hint>
-          </dt>
-          <dd>
-            <CarbonValue grams={result.totalCo2Grams} min={min} max={max} />
-          </dd>
-        </div>
-      </dl>
     </>
   )
 }
@@ -422,15 +398,7 @@ function Settings({ value, apply }: { value: Preferences; apply: (value: Prefere
   )
 }
 
-function BasketEdit({
-  store,
-  beforeRemoval,
-  review,
-}: {
-  store: Store
-  beforeRemoval: () => void
-  review: (order: OrderRequest) => void
-}) {
+function BasketEdit({ store, beforeRemoval }: { store: Store; beforeRemoval: () => void }) {
   return (
     <>
       <ul className="basket-lines" aria-label="Productos de mi lista">
@@ -486,16 +454,10 @@ function BasketEdit({
         ) : (
           <button
             type="button"
-            className="basket-primary"
-            onClick={() =>
-              review({
-                items: store.cart,
-                expectedTotal: store.total,
-                paymentMethod: 'cash-on-delivery',
-              })
-            }
+            className="basket-primary optimize-action"
+            onClick={store.optimizeCart}
           >
-            Ir a pagar <ArrowRight size={19} />
+            <PiggyBank size={21} /> Optimizar compra <ArrowRight size={19} />
           </button>
         )}
       </div>
@@ -602,6 +564,12 @@ export default function BasketPanel({
     heading.current?.focus({ preventScroll: true })
   }, [title, product?.id, attempt])
 
+  function originalOrder() {
+    setSuggestion(undefined)
+    store.openCart()
+    review({ items: store.cart, expectedTotal: store.total, paymentMethod: 'cash-on-delivery' })
+  }
+
   function showSuggestion() {
     setAttempt((last) => last + 1)
   }
@@ -666,7 +634,6 @@ export default function BasketPanel({
           <BasketEdit
             store={store}
             beforeRemoval={() => heading.current?.focus({ preventScroll: true })}
-            review={review}
           />
         ) : store.offline ? (
           <p className="basket-warning" role="status">
@@ -680,13 +647,25 @@ export default function BasketPanel({
             <button type="button" className="basket-primary" onClick={showSuggestion}>
               Volver a intentar
             </button>
+            <button
+              type="button"
+              className="proposal-original"
+              aria-label="Seguir con mi lista"
+              onClick={originalOrder}
+            >
+              Seguir con mi lista <span>{store.money(store.total)}</span>
+            </button>
           </>
         ) : current?.result ? (
           <BasketResult
             result={current.result}
             budget={budget}
             store={store}
-            edit={store.openCart}
+            review={(next) => {
+              setSuggestion(undefined)
+              review(next)
+            }}
+            originalOrder={originalOrder}
             settings={
               <Settings
                 value={preferences}

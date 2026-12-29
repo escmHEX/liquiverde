@@ -14,9 +14,9 @@ El comando inicia la tienda y la API, prepara PostgreSQL y carga los 180 product
 
 1. Busca un producto, código o categoría. Dentro de una categoría puedes filtrar por marca, precio y formato.
 2. Pulsa **Elegir** o abre la foto. En **Elegir producto**, las marcas aparecen de menor a mayor precio. Elige una y pulsa **Agregar a mi lista**.
-3. Si quieres comparar el total de otras combinaciones, abre **Optimizar compra** desde el catálogo. Puedes cambiar la prioridad y el presupuesto en **Preferencias**. La propuesta solo se guarda si pulsas **Aplicar a mi lista**.
-4. Abre **Mi lista** para revisar las marcas elegidas y ajustar las cantidades.
-5. Pulsa **Ir a pagar**, revisa las marcas y el total y elige **Confirmar pedido**. La API simula la confirmación contra entrega. Devuelve un número de pedido sin guardar datos personales, generar cobros ni enviar productos.
+3. Abre **Mi lista**, ajusta las cantidades y pulsa **Optimizar compra**. También puedes abrir el optimizador desde el catálogo.
+4. Revisa los cambios de marca, el ahorro y la variación del impacto ambiental. En **Preferencias** puedes cambiar la prioridad o el presupuesto.
+5. Elige **Usar propuesta** o **Seguir con mi lista** y revisa el total antes de pulsar **Confirmar pedido**. La API simula la confirmación contra entrega. Devuelve un número de pedido sin guardar datos personales, generar cobros ni enviar productos.
 
 Para detener la aplicación y conservar la base de datos, ejecuta
 
