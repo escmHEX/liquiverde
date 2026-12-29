@@ -186,8 +186,8 @@ test('opening the list requests one balanced suggestion and shows the milk savin
   await dialog.getByText('Preferencias', { exact: true }).click()
   const budget = dialog.getByRole('spinbutton', { name: 'Presupuesto en pesos (opcional)' })
   await expect(budget).toHaveValue('')
-  await expect(dialog.getByRole('combobox', { name: '¿Qué quieres priorizar?' })).toHaveValue(
-    'balanced',
+  await expect(dialog.getByRole('combobox', { name: '¿Qué quieres priorizar?' })).toContainText(
+    'Equilibrar precio y sostenibilidad',
   )
   await budget.fill('5000')
   expect(requests).toHaveLength(1)
@@ -318,7 +318,8 @@ test('applying a priority with no extra budget groups two substitutions into one
   await expect(
     dialog.getByRole('spinbutton', { name: 'Presupuesto en pesos (opcional)' }),
   ).toHaveValue('')
-  await dialog.getByRole('combobox', { name: '¿Qué quieres priorizar?' }).selectOption('savings')
+  await dialog.getByRole('combobox', { name: '¿Qué quieres priorizar?' }).click()
+  await dialog.getByRole('option', { name: 'Menor precio' }).click()
 
   const request = page.waitForRequest('**/api/v1/optimize')
   await dialog.getByRole('button', { name: 'Aplicar preferencias' }).click()

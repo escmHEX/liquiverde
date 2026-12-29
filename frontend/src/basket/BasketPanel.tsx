@@ -15,6 +15,7 @@ import {
 } from '../icons'
 import type { Item, Store } from '../store'
 import { fetchApi } from '../api'
+import Select from '../components/Select'
 import Hint from './Hint'
 import { groupSelections } from './groupSelections'
 import { Carbon, Indicators, ScoreValue, CarbonValue, carbonRange } from './Impact'
@@ -271,17 +272,13 @@ function Settings({ value, apply }: { value: Preferences; apply: (value: Prefere
       </summary>
       <form className="basket-form" onSubmit={submit} noValidate>
         <label htmlFor={id + '-priority'}>¿Qué quieres priorizar?</label>
-        <select
+        <Select
           id={id + '-priority'}
+          label="¿Qué quieres priorizar?"
+          options={Object.entries(options)}
           value={priority}
-          onChange={(event) => setPriority(event.target.value as Priority)}
-        >
-          {Object.entries(options).map(([key, label]) => (
-            <option key={key} value={key}>
-              {label}
-            </option>
-          ))}
-        </select>
+          onChange={(value) => setPriority(value as Priority)}
+        />
         <label htmlFor={id}>Presupuesto en pesos (opcional)</label>
         <input
           type="number"
