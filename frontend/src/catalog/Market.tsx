@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { ArrowDown, ArrowRight, Leaf, Plus, Search, ShoppingBag, X } from '../icons'
 import haul from '../assets/haul.webp'
 import type { Item, Store } from '../store'
+import StoresButton from '../stores/StoresButton'
 import BarcodeLookup from './BarcodeLookup'
 import './market.css'
 import MarketFooter from './MarketFooter'
@@ -137,7 +138,7 @@ export default function Market(s: Store) {
               type="search"
               maxLength={120}
               aria-label="Buscar por producto o código de barras"
-              placeholder="Busca un producto o código de barras"
+              placeholder="Busca un producto o código"
               value={s.search}
               onChange={(event) => s.setSearch(event.target.value)}
             />
@@ -155,6 +156,7 @@ export default function Market(s: Store) {
               </button>
             )}
           </form>
+          <StoresButton offline={s.offline} />
           <button
             className="market-list-button"
             type="button"
@@ -172,14 +174,13 @@ export default function Market(s: Store) {
           <strong>Sin conexión.</strong>{' '}
           {s.offlineSince && (
             <>
-              Última actualización del catálogo el{' '}
+              Catálogo actualizado el{' '}
               <time dateTime={new Date(s.offlineSince).toISOString()}>
                 {new Date(s.offlineSince).toLocaleString('es-CL', {
                   dateStyle: 'medium',
                   timeStyle: 'short',
                 })}
-              </time>
-              .{' '}
+              </time>{' '}
             </>
           )}
           <button type="button" onClick={s.retry}>
