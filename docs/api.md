@@ -9,6 +9,7 @@ Todas las rutas usan el prefijo `/api/v1`. Puedes probarlas en [Swagger](http://
 | `GET /products/{id}` | Consultar el detalle y la puntuación. |
 | `GET /barcodes/{code}` | Identificar un alimento externo. Muestra el enlace de atribución que devuelve `sourceUrl`. |
 | `POST /optimize` | Calcular el ahorro y el impacto de una lista. |
+| `POST /orders` | Confirmar el total de un pedido contra entrega. |
 | `GET /health` | Comprobar que la API responde. |
 
 ## Buscar y filtrar
@@ -39,6 +40,20 @@ Envía entre 1 y 20 productos distintos y de 1 a 20 unidades por producto. El pr
 
 Si el presupuesto es insuficiente, la respuesta incluye `feasible: false`, el costo mínimo en `minimumCost` y la lista completa más económica. Repetir la solicitud con el mismo catálogo produce el mismo resultado.
 
+## Confirmar un pedido
+
+Envía un UUID nuevo en `Idempotency-Key` y las marcas elegidas con sus cantidades agrupadas. El pedido admite 20 productos distintos y 400 unidades en total.
+
+```json
+{
+  "items": [{ "productId": "rice-grano-puente", "quantity": 2 }],
+  "expectedTotal": 2580,
+  "paymentMethod": "cash-on-delivery"
+}
+```
+
+La API comprueba los precios y devuelve `201` con `orderNumber`, `total` y `paymentMethod`. Si se pierde la respuesta, reintenta con el mismo UUID y pedido. Obtendrás el mismo número mientras coincida el total. Esta confirmación simula el pago contra entrega sin registrar pedidos, cobrar ni coordinar despachos.
+
 ## Errores
 
 Usa `code` para reconocer el error. Por ejemplo, una solicitud con un presupuesto inválido devuelve
@@ -51,6 +66,7 @@ Usa `code` para reconocer el error. Por ejemplo, una solicitud con un presupuest
 | --- | --- | --- |
 | 400 | `VALIDATION_FAILED`, `BAD_REQUEST`, `UNKNOWN_PRODUCT` | Corregir la entrada o el identificador. |
 | 404 | `NOT_FOUND`, `PRODUCT_NOT_FOUND` | Comprobar la ruta o el producto. |
+| 409 | `PRICE_CHANGED` | Consultar los precios y revisar el nuevo total antes de confirmar. |
 | 413 o 415 | `PAYLOAD_TOO_LARGE`, `UNSUPPORTED_MEDIA_TYPE` | Enviar JSON de hasta 16 KiB con `Content-Type: application/json`. |
 | 429 | `RATE_LIMITED` | Esperar los segundos de `Retry-After`. |
 | 500 | `INTERNAL_SERVER_ERROR` | Conservar la lista y ofrecer un reintento. |

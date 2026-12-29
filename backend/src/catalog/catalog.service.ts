@@ -131,6 +131,13 @@ export class CatalogService {
     return (await this.prisma.product.findUnique({ where: { id } })) ?? undefined
   }
 
+  pricesForOrder(ids: string[]): Promise<Pick<Product, 'id' | 'price'>[]> {
+    return this.prisma.product.findMany({
+      where: { id: { in: ids } },
+      select: { id: true, price: true },
+    })
+  }
+
   search(
     search?: string,
     category?: string,
