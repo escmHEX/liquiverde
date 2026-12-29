@@ -14,6 +14,12 @@ Abre [LiquiVerde](http://127.0.0.1:8180). Busca un producto, agrégalo a tu list
 
 El comando descarga las imágenes de Docker, crea una base PostgreSQL local, aplica las migraciones y carga 100 productos.
 
+### Buscar una tienda
+
+Abre **Tiendas**, busca una comuna o ciudad y elige un local en la lista o en el mapa. **Cerca de mí** solicita permiso para ordenar las tiendas por distancia en línea recta. La ubicación se mantiene en memoria mientras el panel está abierto. **Cómo llegar** abre Google Maps con el destino elegido para consultar el trayecto.
+
+El directorio contiene 27 puntos ficticios en Chile. Las coordenadas solo indican sectores aproximados. La lista se puede consultar sin conexión. El mapa usa Leaflet y descarga los mosaicos de [OpenStreetMap](https://www.openstreetmap.org/copyright) solo al abrirlo con conexión. Las rutas requieren internet.
+
 ### Instalar y comprar sin conexión
 
 Abre la tienda con conexión y espera a que cargue el catálogo. En Chrome o Edge, elige **Instalar LiquiVerde** en el menú del navegador si está disponible. En Safari para iPhone, abre **Compartir** y elige **Añadir a pantalla de inicio**. Usa la dirección local de Docker o HTTPS.
