@@ -2,17 +2,23 @@
 
 LiquiVerde compara alternativas para una lista de compras en Chile. Permite elegir entre pagar menos, equilibrar precio y sostenibilidad o priorizar el puntaje de sostenibilidad dentro de un presupuesto. Cada sustitución mantiene el tipo de producto, el formato y la cantidad.
 
-## Ejecutar la API localmente
+## Ejecutar LiquiVerde localmente
 
 Instala Docker Desktop o Docker Engine con Compose v2 y abre una terminal en la raíz del proyecto. Con Docker en ejecución, corre este comando en Windows, macOS o Linux.
 
 ```sh
-docker compose --env-file .env.example -f compose.yaml -f compose.api.yaml up --build -d --wait api
+docker compose --env-file .env.example up --build -d --wait
 ```
 
-Se crea una base PostgreSQL local, se aplican las migraciones y se cargan 64 productos. La primera ejecución descarga las imágenes. Abre [Swagger](http://127.0.0.1:3186/api/docs) para probar la API desde el navegador.
+Abre [LiquiVerde](http://127.0.0.1:8180). Busca un producto, agrégalo a tu lista y abre **Mi lista**. Ingresa tu presupuesto y pulsa **Optimizar mi lista**. Puedes ver la compra completa o consultar el plan por semana.
 
-1. Busca [arroz](http://127.0.0.1:3186/api/v1/products?search=arroz) o usa el [código de ejemplo 9520000000011](http://127.0.0.1:3186/api/v1/products?search=9520000000011).
+El comando descarga las imágenes de Docker, crea una base PostgreSQL local, aplica las migraciones y carga 64 productos.
+
+### Probar la API
+
+Abre [Swagger](http://127.0.0.1:8180/api/docs) para probar la API desde el navegador.
+
+1. Busca [arroz](http://127.0.0.1:8180/api/v1/products?search=arroz) o usa el [código de ejemplo 9520000000011](http://127.0.0.1:8180/api/v1/products?search=9520000000011).
 2. En Swagger abre `POST /api/v1/optimize`, selecciona **Try it out** y pega este ejemplo.
 3. Pulsa **Execute**. Compara el total original de $4.670 con los $3.270 de la combinación más económica. Cambia `priority` a `balanced` o `sustainability` para ver las diferencias.
 
@@ -30,7 +36,7 @@ Se crea una base PostgreSQL local, se aplican las migraciones y se cargan 64 pro
 Para detener los servicios sin borrar el volumen usa este comando.
 
 ```sh
-docker compose --env-file .env.example -f compose.yaml -f compose.api.yaml down
+docker compose --env-file .env.example down
 ```
 
 ## Cómo se calcula el ahorro
@@ -58,7 +64,7 @@ Compose configura `DATABASE_URL` y el puerto interno de la API. La base de datos
 
 ### Consulta opcional de códigos de barras
 
-[Open Food Facts](https://world.openfoodfacts.org/) identifica alimentos fuera del catálogo mediante `GET /api/v1/barcodes/{code}`. Prueba el [código 3017620422003](http://127.0.0.1:3186/api/v1/barcodes/3017620422003). La respuesta incluye el enlace de origen para atribuir el producto. Los precios y el cálculo de impacto se basan únicamente en el catálogo local.
+[Open Food Facts](https://world.openfoodfacts.org/) identifica alimentos fuera del catálogo mediante `GET /api/v1/barcodes/{code}`. Prueba el [código 3017620422003](http://127.0.0.1:8180/api/v1/barcodes/3017620422003). La respuesta incluye el enlace de origen para atribuir el producto. Los precios y el cálculo de impacto se basan únicamente en el catálogo local.
 
 La consulta requiere salida HTTPS y funciona sin clave. El [cliente](backend/src/barcodes/open-food-facts.config.ts) espera hasta tres segundos y limita cada proceso a diez consultas por minuto. Si varias réplicas comparten una IP, coordina el límite entre ellas. La búsqueda local y la optimización funcionan sin este servicio. Consulta las [condiciones de atribución de Open Food Facts](https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/tutorials/license-be-on-the-legal-side/) para los datos sujetos a ODbL y DbCL.
 
@@ -78,7 +84,9 @@ pnpm build
 pnpm --dir backend benchmark
 ```
 
-GitHub Actions comprueba compilación, tipos, lint, pruebas y arranque de contenedores. Para habilitar el análisis de SonarQube configura la variable de repositorio `SONAR_HOST_URL`, el secreto `SONAR_TOKEN` y la clave del proyecto en `sonar-project.properties`. Los informes de cobertura caducan a los siete días.
+Con los contenedores en ejecución y Chrome instalado, usa `pnpm exec playwright test` para probar las compras en el navegador. Para trabajar con recarga automática, ejecuta `docker compose --env-file .env.example -f compose.yaml -f compose.api.yaml up -d --build --wait api` y después `pnpm --dir frontend dev`. Vite envía las solicitudes a la API local del puerto 3186.
+
+GitHub Actions comprueba compilación, tipos, lint, pruebas de navegador y arranque de contenedores. Para habilitar el análisis de SonarQube configura la variable de repositorio `SONAR_HOST_URL`, el secreto `SONAR_TOKEN` y la clave del proyecto en `sonar-project.properties`. Los informes de cobertura caducan a los siete días.
 
 ## Uso de IA
 
