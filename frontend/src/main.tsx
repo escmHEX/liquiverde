@@ -64,7 +64,7 @@ function Shop() {
     else setBasket(basket.map((line) => (line === existing ? { ...line, quantity } : line)))
 
     if (!panel) {
-      setNotice({ product: item.name.toLocaleLowerCase('es-CL') })
+      setNotice({ product: item.name.charAt(0).toLocaleLowerCase('es-CL') + item.name.slice(1) })
     }
   }
 
