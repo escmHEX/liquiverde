@@ -207,7 +207,7 @@ function BasketResult({
     <>
       <Summary result={totals} store={store} />
       {settings}
-      <h3 className="purchase-list-title">Productos sugeridos</h3>
+      <h3 className="purchase-list-title">Tu compra</h3>
       <ul aria-label="Lista de compras" className="basket-lines">
         {lines.map(({ original, product, quantity, keep, canChoose }) => (
           <li className="basket-line basket-result-line" key={original.id}>
@@ -219,6 +219,7 @@ function BasketResult({
               <small>
                 {product.brand}, {product.size}
               </small>
+              {canChoose && !keep && <span className="order-suggestion">Marca sugerida</span>}
             </div>
             <strong className="basket-amount">{store.money(product.price * quantity)}</strong>
             {canChoose && (
@@ -437,11 +438,11 @@ function BasketEdit({
       </p>
       {store.offline ? (
         <p className="basket-warning" role="status">
-          Podrás ver tu sugerencia cuando recuperes la conexión.
+          Podrás ver el resumen cuando recuperes la conexión.
         </p>
       ) : (
         <button type="button" className="basket-primary" onClick={suggest}>
-          Ver lista sugerida <ArrowRight size={19} />
+          Ver resumen <ArrowRight size={19} />
         </button>
       )}
     </>
@@ -520,7 +521,7 @@ export default function BasketPanel({
           setSuggestion({
             body,
             attempt,
-            issue: 'No pudimos preparar tu sugerencia. Tus productos siguen en la lista.',
+            issue: 'No pudimos preparar el resumen. Tus productos siguen en la lista.',
           })
         }
       }
@@ -592,7 +593,7 @@ export default function BasketPanel({
                 if (editing) showSuggestion()
               }}
             >
-              Sugerencia
+              Resumen
             </button>
             <button type="button" aria-pressed={editing} onClick={() => setEditing(true)}>
               <Pencil size={15} /> Editar mi lista
