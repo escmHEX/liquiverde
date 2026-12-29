@@ -1,6 +1,6 @@
 import 'reflect-metadata'
 
-import type { OptimizationRequest, Product } from '@liquiverde/shared'
+import type { CatalogFacets, OptimizationRequest, Product } from '@liquiverde/shared'
 import type { INestApplication } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
 import request from 'supertest'
@@ -88,7 +88,7 @@ describe('LiquiVerde HTTP API', () => {
     const { body } = await request(app.getHttpServer())
       .get('/api/v1/catalog?search=dos&page=1&pageSize=5')
       .expect(200)
-    expect(catalog.page).toHaveBeenCalledExactlyOnceWith('dos', undefined, 1, 5)
+    expect(catalog.page).toHaveBeenCalledExactlyOnceWith('dos', undefined, 1, 5, undefined)
     expect(body).toMatchObject({
       page: 1,
       pageSize: 5,
@@ -96,6 +96,7 @@ describe('LiquiVerde HTTP API', () => {
       groups: [{ representativeId: alternative.id }],
     })
     expect(body.groups[0].products).toHaveLength(2)
+    expect(body).not.toHaveProperty('facets')
     expect(Object.keys(body.groups[0].products[0]).sort()).toEqual([
       'barcode',
       'brand',
@@ -110,12 +111,68 @@ describe('LiquiVerde HTTP API', () => {
     ])
   })
 
+  it('returns a product view with facets and equivalents using validated refinements', async () => {
+    const facets: CatalogFacets = {
+      brands: [original.brand, alternative.brand],
+      formats: ['250 g'],
+      types: ['Café molido'],
+      sizes: [],
+      minPrice: 1500,
+      maxPrice: 2000,
+    }
+    catalog.page.mockResolvedValue({
+      categories: [original.category],
+      total: 2,
+      groups: [
+        { representativeId: alternative.id, products },
+        { representativeId: original.id, products },
+      ],
+      facets,
+    })
+    const { body } = await request(app.getHttpServer())
+      .get('/api/v1/catalog')
+      .query({
+        view: 'products',
+        search: 'cafe',
+        brand: 'Marca Dos | Marca Uno',
+        minPrice: '1000',
+        maxPrice: '2500',
+        sort: 'price-asc',
+      })
+      .expect(200)
+    expect(catalog.page).toHaveBeenCalledExactlyOnceWith('cafe', undefined, 1, 10, {
+      view: 'products',
+      brand: ['Marca Dos', 'Marca Uno'],
+      minPrice: 1000,
+      maxPrice: 2500,
+      sort: 'price-asc',
+    })
+    expect(body).toMatchObject({
+      total: 2,
+      page: 1,
+      pageSize: 10,
+      facets,
+      groups: [
+        {
+          representativeId: alternative.id,
+          products: [{ id: original.id }, { id: alternative.id }],
+        },
+        { representativeId: original.id, products: [{ id: original.id }, { id: alternative.id }] },
+      ],
+    })
+  })
+
   it.each([
     'catalog?page=0',
     'catalog?pageSize=21',
+    'catalog?brand=Marca',
+    'catalog?view=products&brand=Marca&brand=Otra',
+    'catalog?view=products&minPrice=2&maxPrice=1',
+    'catalog?view=products&pageSize=21',
+    'products?view=products',
     'products?pageSize=101',
     'products?page=3&page=2',
-  ])('rejects invalid pagination before database access for %s', async (path) => {
+  ])('rejects invalid query parameters before database access for %s', async (path) => {
     const { body } = await request(app.getHttpServer())
       .get('/api/v1/' + path)
       .expect(400)
@@ -315,11 +372,37 @@ describe('LiquiVerde HTTP API', () => {
     const { body: document } = await request(app.getHttpServer()).get('/api/docs-json').expect(200)
     const page = document.paths['/api/v1/catalog'].get
     expect(page.parameters.map((parameter: { name: string }) => parameter.name).sort()).toEqual([
+      'brand',
       'category',
+      'format',
+      'maxPrice',
+      'minPrice',
       'page',
       'pageSize',
       'search',
+      'size',
+      'sort',
+      'type',
+      'view',
     ])
+    expect(page.parameters).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          name: 'view',
+          required: false,
+          schema: { type: 'string', enum: ['products'] },
+        }),
+        expect.objectContaining({
+          name: 'sort',
+          required: false,
+          schema: {
+            type: 'string',
+            default: 'relevance',
+            enum: ['relevance', 'name-asc', 'name-desc', 'price-asc', 'price-desc'],
+          },
+        }),
+      ]),
+    )
     for (const path of Object.values(document.paths) as Record<
       string,
       { responses: Record<string, unknown> }

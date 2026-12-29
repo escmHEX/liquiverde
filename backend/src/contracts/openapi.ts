@@ -9,6 +9,7 @@ import {
 import type {
   ApiError,
   BasketItem,
+  CatalogFacets,
   CatalogGroup,
   CatalogItem,
   CatalogPage,
@@ -20,11 +21,16 @@ import type {
 import {
   BARCODE_PATTERN,
   DEFAULT_CATALOG_PAGE_SIZE,
+  DEFAULT_CATALOG_SORT,
   DEFAULT_PAGE,
   DEFAULT_PRODUCT_PAGE_SIZE,
   MAX_BASKET_ITEMS,
   MAX_BUDGET,
+  MAX_CATALOG_FACET_LENGTH,
+  MAX_CATALOG_FACET_VALUES,
+  MAX_CATALOG_FACET_VALUE_LENGTH,
   MAX_CATALOG_PAGE_SIZE,
+  MAX_CATALOG_PRICE,
   MAX_CATEGORY_LENGTH,
   MAX_PAGE,
   MAX_PRODUCT_ID_LENGTH,
@@ -33,6 +39,7 @@ import {
   MAX_SEARCH_LENGTH,
   PLAN_WEEKS,
   PRODUCT_ID_PATTERN,
+  catalogSorts,
   priorities,
 } from './schemas'
 
@@ -50,6 +57,7 @@ const weight = { type: 'integer', minimum: 0 } as const
 const positiveInteger = { type: 'integer', minimum: 1 } as const
 const pageNumber = { ...positiveInteger, maximum: MAX_PAGE }
 const catalogPageSize = { ...positiveInteger, maximum: MAX_CATALOG_PAGE_SIZE }
+const catalogPrice = { ...money, maximum: MAX_CATALOG_PRICE }
 
 export const productQueryOptions = {
   search: {
@@ -86,6 +94,47 @@ export const productQueryOptions = {
     required: false,
     description: 'Maximum number of product groups to return per page.',
     schema: { ...catalogPageSize, default: DEFAULT_CATALOG_PAGE_SIZE },
+  },
+} satisfies Record<string, ApiQueryOptions>
+
+function catalogFacetQuery(name: string, label: string): ApiQueryOptions {
+  return {
+    name,
+    required: false,
+    description: `Only with view=products. Select ${label} using exact labels separated by |. Up to ${MAX_CATALOG_FACET_VALUES} labels, each up to ${MAX_CATALOG_FACET_VALUE_LENGTH} characters.`,
+    schema: { type: 'string', maxLength: MAX_CATALOG_FACET_LENGTH },
+  }
+}
+
+export const catalogViewQueryOptions = {
+  view: {
+    name: 'view',
+    required: false,
+    description:
+      'Omit to browse equivalents by group. Use products for individual product entries.',
+    schema: { type: 'string', enum: ['products'] },
+  },
+  brand: catalogFacetQuery('brand', 'brands'),
+  format: catalogFacetQuery('format', 'formats'),
+  type: catalogFacetQuery('type', 'types'),
+  size: catalogFacetQuery('size', 'sizes'),
+  minPrice: {
+    name: 'minPrice',
+    required: false,
+    description: 'Only with view=products. Inclusive minimum unit price in whole CLP.',
+    schema: catalogPrice,
+  },
+  maxPrice: {
+    name: 'maxPrice',
+    required: false,
+    description: 'Only with view=products. Inclusive maximum unit price in whole CLP.',
+    schema: catalogPrice,
+  },
+  sort: {
+    name: 'sort',
+    required: false,
+    description: 'Only with view=products. Sort matching individual entries before pagination.',
+    schema: { type: 'string', enum: [...catalogSorts], default: DEFAULT_CATALOG_SORT },
   },
 } satisfies Record<string, ApiQueryOptions>
 
@@ -176,6 +225,32 @@ export class CatalogGroupDto implements CatalogGroup {
   products!: CatalogItemDto[]
 }
 
+export class CatalogFacetsDto implements CatalogFacets {
+  @ApiProperty({ type: [String] })
+  brands!: string[]
+
+  @ApiProperty({ type: [String] })
+  formats!: string[]
+
+  @ApiProperty({ type: [String] })
+  types!: string[]
+
+  @ApiProperty({ type: [String] })
+  sizes!: string[]
+
+  @ApiProperty({
+    ...catalogPrice,
+    description: 'Lowest unit price in CLP, or zero without matches.',
+  })
+  minPrice!: number
+
+  @ApiProperty({
+    ...catalogPrice,
+    description: 'Highest unit price in CLP, or zero without matches.',
+  })
+  maxPrice!: number
+}
+
 export class CatalogPageDto implements CatalogPage {
   @ApiProperty({ type: [CatalogGroupDto], maxItems: MAX_CATALOG_PAGE_SIZE })
   groups!: CatalogGroupDto[]
@@ -183,7 +258,12 @@ export class CatalogPageDto implements CatalogPage {
   @ApiProperty({ type: [String] })
   categories!: string[]
 
-  @ApiProperty({ type: 'integer', minimum: 0, description: 'Total groups matching the filters.' })
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    description:
+      'Total groups matching the filters, or total matching products with view=products.',
+  })
   total!: number
 
   @ApiProperty(pageNumber)
@@ -191,6 +271,13 @@ export class CatalogPageDto implements CatalogPage {
 
   @ApiProperty(catalogPageSize)
   pageSize!: number
+
+  @ApiPropertyOptional({
+    type: CatalogFacetsDto,
+    description:
+      'Only with view=products. Calculated using search and category before other filters.',
+  })
+  facets?: CatalogFacetsDto
 }
 
 @ApiSchema({ description: 'A basket line. Additional fields are rejected.' })

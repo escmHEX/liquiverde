@@ -26,12 +26,24 @@ export interface CatalogGroup {
   products: CatalogItem[]
 }
 
+export type CatalogSort = 'relevance' | 'name-asc' | 'name-desc' | 'price-asc' | 'price-desc'
+
+export interface CatalogFacets {
+  brands: string[]
+  formats: string[]
+  types: string[]
+  sizes: string[]
+  minPrice: number
+  maxPrice: number
+}
+
 export interface CatalogPage {
   groups: CatalogGroup[]
   categories: string[]
   total: number
   page: number
   pageSize: number
+  facets?: CatalogFacets
 }
 
 export interface ApiError {
