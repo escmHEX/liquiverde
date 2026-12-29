@@ -130,15 +130,12 @@ export default function Market(s: Store) {
               goToProducts()
             }}
           >
-            <button className="market-search-submit" type="submit" aria-label="Buscar">
-              <Search size={21} aria-hidden="true" />
-            </button>
             <input
               ref={searchInput}
               type="search"
               maxLength={120}
-              aria-label="Buscar por producto o código de barras"
-              placeholder="Busca un producto o código"
+              aria-label="Escribe el nombre de un producto, código o categoría"
+              placeholder="Escribe el nombre de un producto, código o categoría"
               value={s.search}
               onChange={(event) => s.setSearch(event.target.value)}
             />
@@ -155,18 +152,23 @@ export default function Market(s: Store) {
                 <X size={19} aria-hidden="true" />
               </button>
             )}
+            <button className="market-search-submit" type="submit" aria-label="Buscar">
+              <Search size={21} strokeWidth={2.7} />
+            </button>
           </form>
-          <StoresButton offline={s.offline} />
-          <button
-            className="market-list-button"
-            type="button"
-            onClick={s.openCart}
-            aria-label={listLabel}
-          >
-            <ShoppingBag size={21} aria-hidden="true" />
-            <span>Mi lista</span>
-            <strong>{s.count}</strong>
-          </button>
+          <div className="market-actions">
+            <StoresButton offline={s.offline} />
+            <button
+              className="market-list-button"
+              type="button"
+              onClick={s.openCart}
+              aria-label={listLabel}
+            >
+              <ShoppingBag size={21} aria-hidden="true" />
+              <span>Mi lista</span>
+              <strong>{s.count}</strong>
+            </button>
+          </div>
         </div>
       </header>
       {s.offline && (
