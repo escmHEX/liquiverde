@@ -21,8 +21,7 @@ const slides = [
     id: 'sustainability',
     label: 'Sostenibilidad',
     title: 'Puntaje de sostenibilidad',
-    description:
-      'La hoja verde indica el puntaje de cada producto según su precio, impacto ambiental y origen.',
+    description: 'Elige productos con menor impacto ambiental al armar tu lista.',
     action: 'Ver puntajes',
     image: sustainable,
     width: 1760,
@@ -32,7 +31,8 @@ const slides = [
     id: 'footprint',
     label: 'Huella de carbono',
     title: 'La huella de tu compra',
-    description: 'La nube azul indica las emisiones estimadas de cada producto en CO₂e.',
+    description:
+      'Cada producto deja una huella de carbono. Revisa la huella estimada de tu compra.',
     action: 'Ver emisiones',
     image: footprint,
     width: 1920,
@@ -50,7 +50,6 @@ export default function Carousel({ onExplore }: { onExplore: () => void }) {
   const stageId = useId()
   const [active, setActive] = useState(0)
   const [announcement, setAnnouncement] = useState('')
-  const [pauseOverride, setPauseOverride] = useState<boolean | null>(null)
   const [reducedMotion, setReducedMotion] = useState(
     () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   )
@@ -62,9 +61,7 @@ export default function Carousel({ onExplore }: { onExplore: () => void }) {
   const previousButton = useRef<HTMLButtonElement>(null)
   const nextButton = useRef<HTMLButtonElement>(null)
 
-  const paused = pauseOverride ?? reducedMotion
-  const rotating = !paused && !pageHidden && !hovering && !focused && !touching
-  const rotationAction = paused ? 'Reanudar diapositivas' : 'Pausar diapositivas'
+  const rotating = !reducedMotion && !pageHidden && !hovering && !focused && !touching
 
   useEffect(() => {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -98,7 +95,8 @@ export default function Carousel({ onExplore }: { onExplore: () => void }) {
     event.preventDefault()
     // The slide becomes inert. Keep keyboard focus on a control that stays visible.
     if ((event.target as HTMLElement).closest('.market-carousel-slide')) {
-      ;(forward ? nextButton : previousButton).current?.focus({ preventScroll: true })
+      const control = forward ? nextButton : previousButton
+      control.current?.focus({ preventScroll: true })
     }
     select(active + (forward ? 1 : -1))
   }
@@ -134,52 +132,12 @@ export default function Carousel({ onExplore }: { onExplore: () => void }) {
       onPointerLeave={(event) => {
         if (event.pointerType === 'mouse') setHovering(false)
       }}
-      onFocusCapture={(event) => {
-        setFocused(true)
-        if (
-          !event.currentTarget.contains(event.relatedTarget) &&
-          event.target.matches(':focus-visible')
-        ) {
-          setPauseOverride(true)
-        }
-      }}
+      onFocusCapture={() => setFocused(true)}
       onBlurCapture={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false)
       }}
       onKeyDown={navigateWithKeyboard}
     >
-      <div className="market-carousel-controls">
-        <button
-          type="button"
-          className="market-carousel-rotation"
-          aria-label={rotationAction}
-          title={rotationAction}
-          aria-controls={stageId}
-          onClick={() => setPauseOverride(!paused)}
-        >
-          <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" fill="currentColor">
-            {paused ? (
-              <path d="M6 3.5v13l10-6.5Z" />
-            ) : (
-              <path d="M5 4h3.5v12H5zm6.5 0H15v12h-3.5z" />
-            )}
-          </svg>
-        </button>
-        <div className="market-carousel-pages" role="group" aria-label="Elegir diapositiva">
-          {slides.map((slide, index) => (
-            <button
-              className="market-carousel-page"
-              key={slide.id}
-              type="button"
-              aria-current={active === index ? 'true' : undefined}
-              aria-label={`Ver diapositiva ${index + 1}: ${slide.label}`}
-              aria-controls={stageId + '-' + slide.id}
-              onClick={() => select(index)}
-            />
-          ))}
-        </div>
-      </div>
-
       <div
         className="market-carousel-stage"
         id={stageId}
@@ -239,6 +197,19 @@ export default function Carousel({ onExplore }: { onExplore: () => void }) {
             </div>
           )
         })}
+      </div>
+      <div className="market-carousel-pages" role="group" aria-label="Elegir diapositiva">
+        {slides.map((slide, index) => (
+          <button
+            className="market-carousel-page"
+            key={slide.id}
+            type="button"
+            aria-current={active === index ? 'true' : undefined}
+            aria-label={`Ver diapositiva ${index + 1}: ${slide.label}`}
+            aria-controls={stageId + '-' + slide.id}
+            onClick={() => select(index)}
+          />
+        ))}
       </div>
       <span className="market-carousel-status" role="status">
         {announcement}
