@@ -22,6 +22,7 @@ model Product {
   recycledPercent Int
   localPercent    Int
   fairTrade       Boolean
+  environmentRank Int     @default(0)
 
   @@index([name, brand, id], map: "products_display_order_idx")
   @@index([groupId, price, id, name], map: "products_group_ranking_idx")

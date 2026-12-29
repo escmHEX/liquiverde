@@ -6,6 +6,7 @@ import './catalog-layout.css'
 
 const options = [
   ['relevance', 'Relevancia'],
+  ['environmental-care', 'Cuidado ambiental'],
   ['price-asc', 'Menor a mayor precio'],
   ['price-desc', 'Mayor a menor precio'],
   ['name-asc', 'Nombre de A a Z'],

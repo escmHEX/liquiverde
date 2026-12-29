@@ -28,9 +28,11 @@ Con `view=products`, la respuesta incluye en `facets` las opciones disponibles p
 | --- | --- |
 | `brand`, `type`, `format`, `size` | Marca, tipo, presentación y talla. Usa las etiquetas exactas de `facets`. Separa varias opciones con `%7C`. |
 | `minPrice`, `maxPrice` | Límites de precio incluidos, en pesos chilenos enteros. |
-| `sort` | `relevance`, `name-asc`, `name-desc`, `price-asc` o `price-desc`. |
+| `sort` | `relevance`, `environmental-care`, `name-asc`, `name-desc`, `price-asc` o `price-desc`. |
 
 Si eliges dos marcas y una talla, se muestran los productos de cualquiera de esas marcas que tengan esa talla. El orden por relevancia prioriza las coincidencias exactas y alterna grupos para mostrar variedad.
+
+El orden `environmental-care` muestra primero los productos con mejor combinación de sostenibilidad y bajas emisiones. Los empates se resuelven por nombre, marca e identificador.
 
 La paginación empieza en `page=1`. El máximo es 10.000 páginas. En `/catalog`, `pageSize` vale 10 por defecto y admite hasta 20. En `/products`, el valor inicial y el máximo son 100. Vuelve a la primera página al cambiar los filtros.
 

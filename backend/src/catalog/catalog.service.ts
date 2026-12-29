@@ -107,6 +107,7 @@ const SKU_ORDERS = {
   'name-asc': Prisma.sql`item.name, item.brand, item.id`,
   'name-desc': Prisma.sql`item.name DESC, item.brand, item.id`,
   'price-asc': Prisma.sql`item.price, item.name, item.brand, item.id`,
+  'environmental-care': Prisma.sql`item."environmentRank", item.name, item.brand, item.id`,
   'price-desc': Prisma.sql`item.price DESC, item.name, item.brand, item.id`,
 } satisfies Record<NonNullable<CatalogPageOptions['sort']>, Prisma.Sql>
 
@@ -240,7 +241,7 @@ export class CatalogService {
 
     const [result] = await this.prisma.$queryRaw<CatalogPage[]>`
       WITH matching AS (
-        SELECT p.id, p."groupId", p.name, p.brand, p.barcode, p.price,
+        SELECT p.id, p."groupId", p.name, p.brand, p.barcode, p.price, p."environmentRank",
           p.size AS format,
           regexp_replace(p.name, ' talla [ML]$', '', 'i') AS type,
           upper(substring(p.name FROM '(?i) talla ([ML])$')) AS size

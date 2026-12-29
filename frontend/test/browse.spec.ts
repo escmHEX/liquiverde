@@ -65,6 +65,7 @@ test('mobile filters and price ordering work offline beyond the first hundred pr
   await expect(page.getByRole('article')).toHaveCount(8)
   await page.getByRole('combobox', { name: 'Ordenar por' }).press('ArrowDown')
   await page.getByRole('combobox', { name: 'Ordenar por' }).press('ArrowDown')
+  await page.getByRole('combobox', { name: 'Ordenar por' }).press('ArrowDown')
   await page.getByRole('combobox', { name: 'Ordenar por' }).press('Enter')
   await expect(page.locator('.market-card h3')).toHaveCount(8)
   await expect(page.locator('.market-card h3').first()).toContainText('Pañales')
@@ -95,4 +96,36 @@ test('home slides wrap, the search keeps one focus border, and adding highlights
     await page.locator('.shop-notice button').evaluate((el) => getComputedStyle(el).color),
   )
   await expect(page.locator('.market-footer-socials a')).toHaveCount(3)
+})
+
+test('environmental care is second and preserves the catalog order offline', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/')
+  await page.waitForFunction(
+    () =>
+      navigator.serviceWorker.controller &&
+      JSON.parse(localStorage.getItem('liquiverde:offline-catalog') || 'null')?.items.length ===
+        180,
+  )
+  const choose = async () => {
+    await page.getByRole('button', { name: 'Bebidas', exact: true }).click()
+    await page.getByRole('combobox', { name: 'Ordenar por' }).click()
+    const options = page.getByRole('option')
+    await expect(options.nth(0)).toHaveText('Relevancia')
+    await expect(options.nth(1)).toHaveText('Cuidado ambiental')
+    await options.nth(1).click()
+    const names = page.locator('.market-card h3')
+    await expect(names.first()).toHaveText('Té helado de durazno')
+    await expect(names.nth(1)).toHaveText('Agua mineral sin gas')
+    await expect(names).toHaveCount(12)
+    return page
+      .locator('.market-product-photo')
+      .evaluateAll((elements) => elements.map((el) => el.getAttribute('aria-label')))
+  }
+  const online = await choose()
+  await context.setOffline(true)
+  await page.reload()
+  expect(await choose()).toEqual(online)
 })
