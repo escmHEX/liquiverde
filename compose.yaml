@@ -1,0 +1,135 @@
+name: liquiverde
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: '3'
+
+x-backend: &backend
+  environment:
+    NODE_ENV: production
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your environment or .env file}
+  init: true
+  logging: *logging
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  pids_limit: 96
+  cpus: 0.75
+  mem_limit: 384m
+
+services:
+  db:
+    image: postgres:17.11-alpine
+    environment:
+      POSTGRES_DB: liquiverde
+      POSTGRES_USER: liquiverde
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your environment or .env file}
+    command:
+      - postgres
+      - -c
+      - max_connections=30
+      - -c
+      - max_wal_size=256MB
+    volumes:
+      - catalog:/var/lib/postgresql/data
+    networks:
+      - data
+    restart: unless-stopped
+    logging: *logging
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 96
+    cpus: 0.75
+    mem_limit: 384m
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'liquiverde', '-d', 'liquiverde']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+
+  init-db:
+    <<: *backend
+    build:
+      context: .
+      dockerfile: infrastructure/backend.Dockerfile
+      target: init-db
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - data
+    restart: 'no'
+
+  api:
+    <<: *backend
+    build:
+      context: .
+      dockerfile: infrastructure/backend.Dockerfile
+      target: api
+    depends_on:
+      init-db:
+        condition: service_completed_successfully
+    networks:
+      - app
+      - data
+      - outbound
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/api/v1/health').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 10s
+
+  web:
+    build:
+      context: .
+      dockerfile: infrastructure/frontend.Dockerfile
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - edge
+      - app
+    ports:
+      - '127.0.0.1:${WEB_PORT:-8180}:8080'
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    logging: *logging
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 32
+    cpus: 0.25
+    mem_limit: 64m
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:8080/']
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 5s
+
+networks:
+  edge:
+  outbound:
+  app:
+    internal: true
+  data:
+    internal: true
+
+volumes:
+  catalog:
+
