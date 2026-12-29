@@ -1,79 +1,72 @@
 # LiquiVerde
 
-LiquiVerde calcula cuánto puedes ahorrar al cambiar de marca y cómo varía la huella de carbono de tu compra. Conserva la cantidad, el formato y el tipo de cada producto.
+LiquiVerde te ayuda a elegir marcas según el precio y la sostenibilidad. Al revisar tu lista, puedes ver qué productos cambiarían, cuánto ahorrarías y cómo variaría la huella de carbono. Tú decides qué cambios aceptar.
 
 ## Ejecutar la tienda
 
-Necesitas Docker Desktop o Docker Engine con Compose v2. En Windows, macOS o Linux, abre una terminal en la carpeta del proyecto y ejecuta
+Necesitas Docker Desktop o Docker Engine con Compose v2. Con Docker en ejecución, abre una terminal en la carpeta del proyecto y ejecuta este comando en Windows, macOS o Linux.
 
 ```sh
 docker compose --env-file .env.example up --build -d --wait
 ```
 
-El comando inicia la tienda y la API, prepara PostgreSQL y carga los 180 productos. Abre [LiquiVerde](http://127.0.0.1:8180/).
+Cuando termine, abre [LiquiVerde](http://127.0.0.1:8180/). El comando inicia la tienda y la API, prepara PostgreSQL y carga el catálogo.
 
-1. Busca un producto, código o categoría. Dentro de una categoría puedes filtrar por marca, precio y formato.
-2. Pulsa **Elegir** o abre la foto. En **Elegir producto**, las marcas aparecen de menor a mayor precio. Elige una y pulsa **Agregar a mi lista**.
-3. Abre **Mi lista** y ajusta las cantidades. Pulsa **Optimizar compra** si hay cambios disponibles. Si la lista ya coincide con la propuesta o la consulta falla, pulsa **Ir a pagar**.
-4. Si hay una propuesta, revisa los cambios de marca, el ahorro y el impacto ambiental. Elige **Usar propuesta** o **Seguir con mi lista**. También puedes abrir **Optimizar compra** desde el catálogo y ajustar el presupuesto o la prioridad en **Preferencias**.
-5. Revisa el total y pulsa **Confirmar pedido**. La API simula la confirmación contra entrega. Devuelve un número de pedido sin guardar datos personales, generar cobros ni enviar productos.
-
-Para detener la aplicación y conservar la base de datos, ejecuta
+Para detener los servicios y conservar la base de datos, ejecuta lo siguiente.
 
 ```sh
 docker compose --env-file .env.example down
 ```
 
-## Cómo se elige la compra
+## Probar una compra
 
-- **Equivalencias.** Cada producto se compara con otras tres marcas del mismo grupo. Una bolsa de arroz de 1 kg solo se puede sustituir por otra del mismo tipo y peso.
-- **Sostenibilidad.** Cada producto recibe hasta 100 puntos según el precio, el impacto ambiental y los factores sociales. La huella de carbono se muestra por separado.
-- **Optimización.** El algoritmo de mochila compara combinaciones de marcas para toda la lista. Si el presupuesto es insuficiente, muestra la compra completa más económica.
+1. Busca por nombre, categoría o código de barras. Pulsa **Elegir** para ver las marcas ordenadas por precio.
+2. Selecciona una marca, pulsa **Agregar a mi lista** y abre **Mi lista**. Puedes cambiar las cantidades o quitar productos.
+3. Continúa según el botón que aparezca en **Mi lista**.
+   - **Optimizar compra** muestra las alternativas. Puedes mantener tu marca en productos concretos y elegir **Usar propuesta** o **Seguir con mi lista**.
+   - **Ir a pagar** te lleva directamente al resumen si tu lista ya coincide con la propuesta o la consulta falla.
+4. Revisa el total y pulsa **Confirmar pedido**. La API simula el pago contra entrega y devuelve un número de pedido. No guarda datos personales ni genera cobros o despachos.
 
+## Cómo se eligen las marcas
 
-Por ejemplo, dos bolsas de arroz y un paquete de tallarines de Raíz Cordillera cuestan **4.670 CLP**. Con la prioridad equilibrada la sugerencia cuesta **4.270 CLP** y ahorras **400 CLP**.
+La tienda compara **todas las marcas disponibles del mismo tipo de producto y formato**, incluida la que elegiste. Si pides dos paquetes de tallarines de 400 g, la propuesta conserva los dos paquetes, el tipo de pasta y el peso de cada uno.
 
-Consulta las [fórmulas y el ejemplo completo](docs/algorithms.md) y los [datos del catálogo](docs/dataset.md).
+Cada producto recibe un **puntaje de sostenibilidad de 0 a 100** según su precio, sus emisiones, el envase y factores sociales. La huella de carbono se muestra por separado porque un puntaje más alto puede coincidir con mayores emisiones.
+
+El **algoritmo de mochila multiobjetivo** elige las marcas para la lista completa. Por defecto, busca un equilibrio entre precio y sostenibilidad sin superar el total original. El ahorro es la diferencia entre ese total y el de la propuesta.
+
+Para buscar el menor precio, priorizar la sostenibilidad o fijar un límite más bajo, abre **Optimizar compra** desde el catálogo y entra en **Preferencias**. Si el presupuesto resulta insuficiente, puedes consultar cuánto cuesta la lista completa más barata.
+
+Consulta el [ejemplo paso a paso con las fórmulas](docs/algorithms.md) y la [guía del catálogo](docs/dataset.md).
 
 ## Tiendas y uso sin conexión
 
-En **Tiendas** puedes buscar por comuna, ordenar por cercanía y abrir la ruta en Google Maps. Los 27 puntos en Chile son ficticios. La ubicación se solicita al pulsar **Cerca de mí** y se descarta al cerrar el panel.
+En **Tiendas** puedes buscar por comuna y abrir una ruta en Google Maps. Los 27 puntos del mapa son ficticios. **Cerca de mí** solicita tu ubicación para ordenar las tiendas por distancia. Al cerrar el panel se descarta la ubicación.
 
-Para instalar la aplicación, abre la tienda en la dirección local o por HTTPS y elige la opción de instalación del navegador. En iPhone, usa **Compartir** y **Añadir a pantalla de inicio** en Safari.
+Puedes instalar la aplicación desde el navegador en la dirección local o por HTTPS. En Safari para iPhone, usa **Compartir** y **Añadir a pantalla de inicio**.
 
-Tras la primera descarga puedes consultar el catálogo, filtrar, armar tu lista y buscar tiendas sin conexión. Verás la fecha de los precios guardados. La lista y las preferencias se conservan mientras la página siga abierta. La confirmación de pedidos, las sugerencias, el mapa y las rutas necesitan conexión.
+Tras la primera descarga completa, puedes consultar el catálogo y su fecha de actualización, filtrar productos, armar tu lista y buscar tiendas sin conexión. La lista y las preferencias se conservan mientras la página siga abierta. Para optimizar, confirmar pedidos, consultar el mapa o abrir rutas necesitas conexión.
 
 ## Configuración y API
 
-Para usar otros valores, copia `.env.example` como `.env` y cambia `--env-file .env.example` por `--env-file .env` en los comandos de Docker. Mantén el archivo privado.
+Los valores de `.env.example` permiten ejecutar la tienda en local. Para personalizarlos, copia ese archivo como `.env`, edítalo y usa `--env-file .env` en ambos comandos de Docker. Mantén `.env` fuera de Git.
 
-| Variable | Uso |
-| --- | --- |
-| `WEB_PORT` | Puerto de la tienda y la API. El valor inicial es `8180`. |
-| `POSTGRES_PASSWORD` | Contraseña inicial de PostgreSQL. Usa una contraseña propia fuera del entorno local. |
+| Variable            | Uso                                                                                                             |
+| ------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `WEB_PORT`          | Puerto de la tienda y la API. Si cambias `8180`, usa el nuevo puerto en los enlaces locales.                    |
+| `POSTGRES_PASSWORD` | Contraseña que PostgreSQL utiliza al crear la base de datos. Usa una contraseña propia fuera del entorno local. |
 
 Compose configura la conexión interna a PostgreSQL. Usa una base dedicada porque cada carga reemplaza el catálogo.
 
-Abre [Swagger](http://127.0.0.1:8180/api/docs) para probar la API. En `POST /api/v1/optimize`, pulsa **Try it out**, pega este ejemplo y pulsa **Execute**.
+Abre [Swagger](http://127.0.0.1:8180/api/docs) para probar los endpoints. La [guía de la API](docs/api.md) explica cómo consultar productos, optimizar una lista y confirmar un pedido con los datos que devuelve tu catálogo.
 
-```json
-{
-  "items": [
-    { "productId": "rice-raiz-cordillera", "quantity": 2 },
-    { "productId": "pasta-raiz-cordillera", "quantity": 1 }
-  ],
-  "budget": 4670,
-  "priority": "balanced"
-}
-```
-
-La [guía de la API](docs/api.md) cubre los filtros, la paginación y los errores. Para identificar alimentos fuera del catálogo, la tienda puede consultar [Open Food Facts](https://world.openfoodfacts.org/) por código de barras. El mapa usa [OpenStreetMap](https://www.openstreetmap.org/copyright). Ambos servicios requieren internet y funcionan sin clave.
+La consulta de alimentos por código de barras usa [Open Food Facts](https://world.openfoodfacts.org/) cuando el producto no está en la tienda. El mapa usa [OpenStreetMap](https://www.openstreetmap.org/copyright). Ambos servicios requieren internet y funcionan sin clave.
 
 ## Desarrollo y pruebas
 
-El frontend usa React y Vite. La API usa NestJS con Express, Prisma y PostgreSQL. Los tipos compartidos están en `packages/shared`.
+La tienda usa React y Vite. La API usa NestJS con Express, Prisma y PostgreSQL. Los tipos compartidos están en `packages/shared`.
 
-Con Node.js 22.23.2 y pnpm 11.25.0, ejecuta desde la raíz
+Para ejecutar las mismas comprobaciones que GitHub Actions, usa Node.js 22.23.2 y pnpm 11.25.0 desde la raíz del proyecto.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -84,7 +77,7 @@ pnpm test:coverage
 pnpm build
 ```
 
-Con la tienda en ejecución y Chrome instalado, corre `pnpm exec playwright test`. GitHub Actions también comprueba el arranque de Docker y los límites de la API.
+Con la tienda en ejecución y Chrome instalado, ejecuta `pnpm exec playwright test`. GitHub Actions también comprueba el arranque de Docker y los límites de la API.
 
 ## Uso de IA
 

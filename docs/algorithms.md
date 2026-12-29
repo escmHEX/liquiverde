@@ -1,61 +1,73 @@
-# Cómo se calcula la sugerencia
+# Cómo se calcula la propuesta de compra
 
-El [ejemplo del README](../README.md#configuración-y-api) usa dos bolsas de arroz de 1 kg y un paquete de tallarines de 400 g. La compra original cuesta 4.670 CLP. Con ese límite, la prioridad que elijas cambia el resultado.
+La tienda responde dos preguntas distintas. Al elegir un producto, compara marcas equivalentes. Al optimizar, busca la mejor combinación para la lista completa según el presupuesto y la prioridad que elegiste.
 
-| Prioridad | Total | Ahorro | Puntaje por unidad | Huella de la compra |
-| --- | ---: | ---: | ---: | ---: |
-| Ahorro | 3.270 CLP | 1.400 CLP | 35/100 | 9,74 kg de CO₂e |
-| Equilibrio | 4.270 CLP | 400 CLP | 42/100 | 8,10 kg de CO₂e |
-| Sostenibilidad | 4.570 CLP | 100 CLP | 43/100 | 8,02 kg de CO₂e |
+## Un ejemplo de compra
 
-La lista original suma 7,50 kg de CO₂e. La propuesta equilibrada ahorra 400 CLP y emite 600 g más. El puntaje también considera el empaque, el origen y el precio.
+Imagina que compras dos paquetes de tallarines y un frasco de salsa. Para simplificar, usaremos dos marcas por producto y cifras ilustrativas. Los precios están en pesos chilenos (CLP).
 
-## Productos equivalentes
+| Producto            | Marca       | Precio por unidad | Puntaje sobre 100 | Huella por unidad |
+| ------------------- | ----------- | ----------------: | ----------------: | ----------------: |
+| Tallarines de 400 g | Elegida     |         1.000 CLP |                60 |     300 g de CO₂e |
+| Tallarines de 400 g | Alternativa |           800 CLP |                50 |     400 g de CO₂e |
+| Salsa de 200 g      | Elegida     |         2.000 CLP |                80 |     600 g de CO₂e |
+| Salsa de 200 g      | Alternativa |         1.500 CLP |                75 |     450 g de CO₂e |
 
-Cada grupo del [catálogo](dataset.md) reúne cuatro marcas del mismo producto y formato. El algoritmo elige una marca para todas las unidades de cada línea. Por ejemplo, si agregas dos bolsas de arroz, la sugerencia mantiene los dos kilos.
+La compra original cuesta **4.000 CLP**. Con ese presupuesto, cada prioridad da un resultado distinto.
 
-## Costo, ahorro y huella
+| Prioridad            | Qué cambia                |     Total |  Ahorro | Puntaje medio | Huella total |
+| -------------------- | ------------------------- | --------: | ------: | ------------: | -----------: |
+| Menor precio         | Ambas marcas              | 3.100 CLP | 900 CLP |            58 |      1.250 g |
+| Equilibrio           | Solo la salsa             | 3.500 CLP | 500 CLP |            65 |      1.050 g |
+| Mayor sostenibilidad | Se mantienen ambas marcas | 4.000 CLP |   0 CLP |            67 |      1.200 g |
 
-Para cada producto, $q_i$ es la cantidad, $p_i$ el precio en pesos y $g_i$ la huella por unidad en gramos de CO₂e.
+**¿Por qué el equilibrio cambia solo la salsa?** La otra salsa cuesta 500 CLP menos y resta 5 puntos a la suma de la lista. Cambiar también los tallarines ahorraría otros 400 CLP, pero restaría 20 puntos porque llevas dos paquetes.
+
+## Totales de la lista
+
+Para cada producto $i$, usamos la cantidad $q_i$, el precio unitario $p_i$, el puntaje $s_i$ y la huella por unidad $h_i$. La huella se mide en gramos de dióxido de carbono equivalente (CO₂e).
 
 $$
 C = \sum_i q_i p_i
 \qquad
-H = \sum_i q_i g_i
+H = \sum_i q_i h_i
 $$
 
-El ahorro es la diferencia entre el costo original y el sugerido. En la opción equilibrada, cada bolsa de arroz baja de 1.790 CLP a 1.590 CLP y los tallarines mantienen su precio.
+El ahorro es el costo original menos el costo propuesto. Con la opción equilibrada, los dos paquetes conservan su precio y solo cambia la salsa.
 
 $$
-A = 4670 - (2 \times 1590 + 1090) = 400
+A = C_{\text{original}} - C_{\text{propuesta}}
+= 4000 - (2 \times 1000 + 1500) = 500
 $$
 
-## Puntaje de sostenibilidad
-
-La [puntuación](../backend/src/optimization/scoring.ts) suma tres componentes y redondea el resultado una vez.
-
-| Componente | Puntos | Qué se considera |
-| --- | ---: | --- |
-| Precio | 15 | El precio frente a la referencia del grupo. Recibe los 15 puntos hasta el 50 % de la referencia y baja de forma lineal a cero al llegar al 130 %. |
-| Ambiental | 55 | Hasta 30 por menores emisiones, 10 por menor peso del empaque y 15 por material reciclado. |
-| Social | 30 | Hasta 20 por producción local y 10 por comercio justo. |
-
-La tienda muestra el promedio por unidad. Así, el arroz cuenta dos veces y los tallarines una. Para indicar cuántos puntos sube o baja, se comparan los promedios antes de redondearlos.
+La huella pasa de 1.200 a 1.050 g de CO₂e. El puntaje de la lista es el promedio por unidad, así que el puntaje de los tallarines se cuenta dos veces y el de la salsa una vez.
 
 $$
-\bar{s}=\frac{\sum_i q_i s_i}{\sum_i q_i}
-=\frac{2\times 36+54}{3}=42
+\bar{s} = \frac{\sum_i q_i s_i}{\sum_i q_i}
+= \frac{2 \times 60 + 75}{3} = 65
 $$
 
-## Elección de marcas
+Para mostrar cuánto varió el puntaje se calcula la diferencia entre los promedios antes de redondearlos.
 
-El [algoritmo de mochila](../backend/src/optimization/engine.ts) combina las alternativas de cada línea mediante programación dinámica. Si dos combinaciones parciales alcanzan el mismo puntaje, conserva la de menor costo. También descarta las que ya no permiten completar la compra dentro del presupuesto.
+## Cómo se elige la combinación
 
-- **Ahorro** elige el menor costo. En caso de empate, prefiere el puntaje más alto.
-- **Sostenibilidad** elige el puntaje más alto. En caso de empate, prefiere el menor costo.
-- **Equilibrio** da el mismo peso al precio y al puntaje. Convierte ambos a una escala de 0 a 1 antes de sumarlos.
+El [algoritmo de mochila multiobjetivo](../backend/src/optimization/engine.ts) considera todas las marcas del [grupo de equivalentes](dataset.md), incluida la original. Elige una marca para todas las unidades de cada producto de la lista.
 
-Para el equilibrio, $C$ es el costo y $S$ la suma de puntos de todas las unidades. Los mínimos y máximos se calculan entre las listas completas posibles.
+Combina los productos uno a uno mediante programación dinámica. Si una combinación parcial cuesta más y aporta los mismos puntos o menos que otra, puede descartarla. También reserva el dinero mínimo necesario para completar la compra.
+
+| Prioridad            | Criterio de elección                                                      |
+| -------------------- | ------------------------------------------------------------------------- |
+| Menor precio         | El menor total. Si hay empate, el mayor puntaje.                          |
+| Mayor sostenibilidad | El mayor puntaje dentro del presupuesto. Si hay empate, el menor total.   |
+| Equilibrio           | El mismo peso para el precio y el puntaje. Si hay empate, el menor total. |
+
+Si coinciden el costo y el puntaje, se prefiere la menor huella y luego la menor cantidad de cambios de marca.
+
+**Si el presupuesto no alcanza**, la API devuelve la lista completa más económica e indica que supera el límite. En el ejemplo, con 3.000 CLP faltarían 100 CLP. Se mantienen las cantidades.
+
+### Cómo se equilibran pesos y puntos
+
+Para comparar el costo $C$ y la suma de puntos $S = \sum_i q_i s_i$, se llevan ambos a una escala de 0 a 1. El menor costo recibe 1 en precio y el mayor puntaje recibe 1 en sostenibilidad. Los extremos se calculan sobre todas las combinaciones completas antes de aplicar el presupuesto.
 
 $$
 U = \frac{1}{2}\left(
@@ -65,36 +77,55 @@ U = \frac{1}{2}\left(
 \right)
 $$
 
-Se elige la lista con mayor valor de $U$ dentro del límite. Si un criterio es constante, decide el otro. Si el costo y el puntaje empatan, se prefiere la menor huella y luego la menor cantidad de cambios.
+Se elige la combinación con mayor $U$ que cabe en el presupuesto. Cuando un criterio es constante se omite su fracción. Si ambos son constantes, deciden la huella y los cambios de marca.
 
-Si el presupuesto fuera de 3.000 CLP, faltarían 270 CLP para comprar todo. La API devuelve la lista completa más económica e indica que supera el presupuesto.
+En el ejemplo, los costos van de 3.100 CLP a 4.000 CLP y la suma de puntos va de 175 a 200. La mejor combinación es cambiar solo la salsa ($U \approx 0{,}68$). Tanto la compra original como la más barata obtienen $0{,}50$. Si solo cambias los tallarines, el resultado baja a $0{,}32$.
 
-## Cómo leer los colores
+## Puntaje de sostenibilidad de un producto
 
-El color del puntaje corresponde al valor que se muestra sobre 100. La huella se compara con las alternativas del mismo producto y formato. Así, una botella de 500 ml se evalúa junto a otras de 500 ml.
+El [cálculo del puntaje](../backend/src/optimization/scoring.ts) suma hasta 100 puntos. Solo se redondea la suma final al entero más cercano. Si termina en medio punto, se redondea hacia arriba.
 
-| Color | Puntaje de sostenibilidad | Huella de carbono |
-| --- | --- | --- |
-| Verde | Más de 60 | Tercio inferior |
-| Naranja | De 40 a 60, incluidos | Tercio intermedio |
-| Rojo | Menos de 40 | Tercio superior |
+| Componente         | Máximo | Cómo se asignan los puntos                                                                                                                                            |
+| ------------------ | -----: | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Precio             |     15 | Si el precio es la mitad de la referencia del grupo o menos, recibe 15. Los puntos disminuyen de forma lineal hasta llegar a 0 al alcanzar el 130 % de la referencia. |
+| Emisiones          |     30 | Una huella menor aporta más puntos. Con 1.000 g de CO₂e aporta 15.                                                                                                    |
+| Peso del envase    |     10 | Un envase más liviano aporta más puntos. Con 30 g aporta 5.                                                                                                           |
+| Material reciclado |     15 | El 100 % aporta 15 puntos y el 50 % aporta 7,5.                                                                                                                       |
+| Producción local   |     20 | El 100 % aporta 20 puntos y el 50 % aporta 10.                                                                                                                        |
+| Comercio justo     |     10 | Aporta 10 si el producto cumple el criterio y 0 en caso contrario.                                                                                                    |
 
-Para saber en qué tercio cae una huella $H$, se calcula su posición entre la menor y la mayor huella posibles.
+Las emisiones y el envase se calculan con la huella $h$ y el peso del envase $m$, ambos en gramos.
+
+$$
+P_{\text{emisiones}} = 30 \frac{1000}{1000+h}
+\qquad
+P_{\text{envase}} = 10 \frac{30}{30+m}
+$$
+
+Así, una salsa puede tener menor huella y obtener menos puntos en total si, por ejemplo, su envase es más pesado o contiene menos material reciclado.
+
+## Colores y orden del catálogo
+
+El color de la sostenibilidad depende del puntaje. Para la huella, $r$ indica qué tan cerca está el valor de los dos extremos del grupo. El mínimo corresponde a 0 y el máximo a 1.
 
 $$
 r = \frac{H-H_{\min}}{H_{\max}-H_{\min}}
 $$
 
-Hasta $1/3$ corresponde al verde y hasta $2/3$ al naranja. Por encima de $2/3$ corresponde al rojo. Si todas las alternativas emiten lo mismo, se usa un tono neutro.
+| Color   | Puntaje de sostenibilidad | Huella de carbono  |
+| ------- | ------------------------- | ------------------ |
+| Verde   | Más de 60                 | $r \leq 1/3$       |
+| Naranja | De 40 a 60, incluidos     | $1/3 < r \leq 2/3$ |
+| Rojo    | Menos de 40               | $r > 2/3$          |
 
-En una lista completa, los extremos se obtienen sumando la huella mínima y máxima de cada producto, multiplicadas por su cantidad. El color se calcula en gramos antes de mostrar el valor en gramos o kilogramos.
+Para la lista completa, cada extremo es la suma de las huellas mínimas o máximas multiplicadas por las cantidades correspondientes. Si ambos extremos coinciden, la huella se muestra en un color neutro.
 
-## Orden por cuidado ambiental
-
-El orden da el mismo peso al puntaje de sostenibilidad $S$ y a las emisiones. La marca con menor huella entre alternativas equivalentes obtiene 100 puntos por emisiones y la de mayor huella obtiene 0. Si todas empatan, reciben 50.
+**Cuidado ambiental** ordena los productos del catálogo. Combina el puntaje de sostenibilidad $s$ con un puntaje de emisiones $E$. La menor huella del grupo recibe 100 puntos y la mayor recibe 0. Si todas son iguales, reciben 50.
 
 $$
-E = 100(1-r), \qquad C = 0{,}5 S + 0{,}5 E
+E = 100(1-r)
+\qquad
+P_{\text{cuidado}} = \frac{s+E}{2}
 $$
 
-Por ejemplo, un producto con 64 puntos de sostenibilidad y la menor huella de su grupo obtiene 82 puntos. Los productos se ordenan de mayor a menor $C$. Filtrar por marca o precio conserva los puntajes.
+El [orden del catálogo](../packages/shared/src/environment.ts) va de mayor a menor puntaje de cuidado ambiental. Los filtros cambian los productos visibles y mantienen la comparación con el grupo completo.

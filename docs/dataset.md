@@ -1,35 +1,32 @@
-# Catálogo de productos
+# Cómo se organiza el catálogo
 
-El [archivo de productos](../backend/prisma/products.json) reúne 180 productos en 45 grupos de cuatro marcas. Cada grupo comparte el tipo de producto, el formato y, cuando corresponde, la talla.
+Una ficha representa un producto de una marca y un formato concretos. El campo `groupId` reúne las fichas que se pueden sustituir entre sí. Para pertenecer al mismo grupo deben coincidir el tipo de producto, la presentación, la cantidad y, cuando corresponda, la talla.
 
-| Categoría | Productos | Grupos |
-| --- | ---: | ---: |
-| Despensa | 40 | 10 |
-| Bebidas | 36 | 9 |
-| Cuidado personal | 36 | 9 |
-| Lácteos | 36 | 9 |
-| Aseo del hogar | 32 | 8 |
+Por ejemplo, dos marcas de tallarines del mismo tipo en paquetes de 400 g pueden compartir grupo. Un paquete de 500 g pertenece a otro grupo, aunque tenga un precio por kilo menor.
 
-Los precios se expresan en pesos chilenos por unidad de venta. Se basan en rangos observados en Chile en diciembre de 2026. Las marcas son ficticias.
+## Productos y grupos
 
-## Ejemplo de equivalencia
+El [catálogo incluido](../backend/prisma/products.json) contiene 180 productos en 45 grupos. En estos datos hay cuatro marcas por grupo. **El optimizador consulta el grupo completo**. Si se incorpora otra marca equivalente con el mismo `groupId`, también se considera al optimizar.
 
-Una bolsa de arroz de grano largo de 1 kg tiene cuatro alternativas. Los precios van de 1.290 CLP a 2.290 CLP. La alternativa más barata tiene la mayor huella estimada del grupo.
+| Categoría        | Productos | Grupos |
+| ---------------- | --------: | -----: |
+| Despensa         |        40 |     10 |
+| Bebidas          |        36 |      9 |
+| Cuidado personal |        36 |      9 |
+| Lácteos          |        36 |      9 |
+| Aseo del hogar   |        32 |      8 |
 
-| Marca | Precio actual | Huella estimada |
-| --- | ---: | ---: |
-| Grano Puente | 1.290 CLP | 4.500 g de CO₂e |
-| Valle Lumbre | 1.590 CLP | 3.800 g de CO₂e |
-| Raíz Cordillera | 1.790 CLP | 3.500 g de CO₂e |
-| Sur Albor | 2.290 CLP | 2.900 g de CO₂e |
+## Cómo leer una ficha
 
-Prueba la búsqueda con `arroz` o con el código `9520000000011`. Los códigos de 13 dígitos son propios de este catálogo.
+| Campo                                | Significado                                                                                      |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| `id`                                 | Identificador del producto que se envía a la API al optimizar o confirmar un pedido.             |
+| `barcode`                            | Código de barras de 13 dígitos para buscar el producto en este catálogo.                         |
+| `size`                               | Contenido o número de unidades que incluye una presentación.                                     |
+| `price`                              | Precio de una presentación en pesos chilenos. Se usa para calcular el total y el ahorro.         |
+| `referencePrice`                     | Precio de referencia compartido por el grupo. Se usa para calcular el puntaje de sostenibilidad. |
+| `co2Grams`                           | Huella estimada de una presentación, en gramos de CO₂e.                                          |
+| `packagingGrams` y `recycledPercent` | Peso del envase en gramos y porcentaje de material reciclado.                                    |
+| `localPercent` y `fairTrade`         | Porcentaje de producción local e indicador de comercio justo.                                    |
 
-## Datos de cada producto
-
-- `groupId` identifica el grupo de equivalentes. `size` describe el contenido del envase o la cantidad de unidades.
-- `price` es el precio actual. `referencePrice` es común al grupo y se usa para calcular el puntaje.
-- `co2Grams` estima la huella de una unidad de venta en gramos de CO₂e. `packagingGrams` indica el peso del envase y `recycledPercent` su porcentaje de material reciclado.
-- `localPercent` representa la participación local en la producción y `fairTrade` indica comercio justo.
-
-Los datos ambientales y sociales son supuestos para comparar alternativas. Para evaluar productos reales se necesitarían mediciones y antecedentes de los proveedores.
+Las marcas son ficticias. Los precios se basan en rangos observados en Chile en diciembre de 2026. Los valores ambientales y sociales son estimaciones para ilustrar el [cálculo de sostenibilidad](algorithms.md). Para evaluar productos reales se necesitarían mediciones y antecedentes de sus proveedores.
