@@ -26,7 +26,6 @@ function product(id: string, groupId: string, fields: Partial<Product> = {}): Pr
     size: '500 g',
     price,
     referencePrice: 2_000,
-    weeklyPrices: [price, price, price, price],
     co2Grams: 400,
     packagingGrams: 15,
     recycledPercent: 20,
@@ -165,16 +164,6 @@ function verifyAgainstEnumeration(
       quantity: request.items[index].quantity,
       score: scoreExactly(item),
     })),
-    plan: winner.products.map((item, index) => {
-      const weeklyPrice = Math.min(...item.weeklyPrices)
-      const { quantity } = request.items[index]
-      return {
-        productId: item.id,
-        quantity,
-        week: item.weeklyPrices.indexOf(weeklyPrice) + 1,
-        cost: quantity * weeklyPrice,
-      }
-    }),
   })
 }
 
@@ -241,7 +230,6 @@ describe('basket optimization', () => {
           return product(`product-${group}-${option}`, `group-${group}`, {
             price,
             referencePrice: 1 + random(7_000),
-            weeklyPrices: [price, 1 + random(7_000), price, 1 + random(7_000)],
             co2Grams: random(8_000),
             packagingGrams: random(120),
             recycledPercent: random(100),
@@ -270,7 +258,7 @@ describe('basket optimization', () => {
 
   it('keeps equivalent original lines and quantities when the entire basket exceeds budget', () => {
     const products = [
-      product('original-a', 'same-size', { price: 900, weeklyPrices: [900, 900, 500, 500] }),
+      product('original-a', 'same-size', { price: 900 }),
       product('original-z', 'same-size', { price: 1_500 }),
       product('different-size', 'other-size', { price: 1 }),
     ]
@@ -291,10 +279,6 @@ describe('basket optimization', () => {
       items: [
         { originalId: 'original-z', productId: 'original-a', quantity: 2 },
         { originalId: 'original-a', productId: 'original-a', quantity: 3 },
-      ],
-      plan: [
-        { productId: 'original-a', quantity: 2, week: 3, cost: 1_000 },
-        { productId: 'original-a', quantity: 3, week: 3, cost: 1_500 },
       ],
     })
   })

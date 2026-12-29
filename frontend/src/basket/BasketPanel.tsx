@@ -3,7 +3,6 @@ import type { FormEvent, MouseEvent, ReactNode } from 'react'
 import type { OptimizationRequest, OptimizationResult } from '@liquiverde/shared'
 import {
   ArrowRight,
-  CalendarDays,
   ChevronDown,
   Leaf,
   Minus,
@@ -128,28 +127,7 @@ function BasketResult({
 }) {
   const catalog = new Map(store.catalog.map((product) => [product.id, product]))
   const items = groupSelections(result.items)
-  const schedule = new Map<string, OptimizationResult['plan'][number]>()
-  for (const line of result.plan) {
-    const key = line.week + ':' + line.productId
-    const existing = schedule.get(key)
-    schedule.set(
-      key,
-      existing
-        ? {
-            ...existing,
-            quantity: existing.quantity + line.quantity,
-            cost: existing.cost + line.cost,
-          }
-        : line,
-    )
-  }
-  const plan = [...schedule.values()].sort((first, second) => first.week - second.week)
-  const planTotal = plan.reduce((total, line) => total + line.cost, 0)
-
-  if (
-    result.items.some((line) => !catalog.has(line.originalId) || !catalog.has(line.productId)) ||
-    plan.some((line) => !catalog.has(line.productId))
-  ) {
+  if (result.items.some((line) => !catalog.has(line.originalId) || !catalog.has(line.productId))) {
     return (
       <>
         <p className="basket-warning" role="alert">
@@ -192,30 +170,6 @@ function BasketResult({
           )
         })}
       </ul>
-      {plan.length > 0 && (
-        <details className="basket-disclosure">
-          <summary>
-            <CalendarDays size={18} aria-hidden="true" /> Plan de compra por semana
-          </summary>
-          <p>
-            Total estimado para las cuatro semanas <strong>{store.money(planTotal)}</strong>
-          </p>
-          <ul className="basket-plan">
-            {plan.map((line) => {
-              const product = catalog.get(line.productId)!
-              return (
-                <li key={line.week + ':' + line.productId}>
-                  <strong>Semana {line.week}</strong>
-                  <span>
-                    {line.quantity} × {product.name} de {product.brand}
-                  </span>
-                  <strong>{store.money(line.cost)}</strong>
-                </li>
-              )
-            })}
-          </ul>
-        </details>
-      )}
     </>
   )
 }

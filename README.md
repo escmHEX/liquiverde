@@ -27,7 +27,7 @@ docker compose --env-file .env.example down
 - **Equivalencias.** Cada producto se compara con otras tres marcas del mismo grupo. Una bolsa de arroz de 1 kg solo se puede sustituir por otra del mismo tipo y peso.
 - **Sostenibilidad.** Cada producto recibe hasta 100 puntos según el precio, el impacto ambiental y los factores sociales. La huella de carbono se muestra por separado.
 - **Optimización.** El algoritmo de mochila compara combinaciones de marcas para toda la lista. Si el presupuesto es insuficiente, muestra la compra completa más económica.
-- **Plan semanal.** Para cada producto elegido se busca el menor precio entre cuatro semanas. El ahorro de hoy se calcula aparte.
+
 
 Por ejemplo, dos bolsas de arroz y un paquete de tallarines de Raíz Cordillera cuestan **4.670 CLP**. Con la prioridad equilibrada la sugerencia cuesta **4.270 CLP** y ahorras **400 CLP**.
 

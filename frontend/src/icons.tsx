@@ -50,20 +50,6 @@ export const X = icon(
     <path d="m6 6 12 12"></path>
   </>,
 )
-export const CalendarDays = icon(
-  <>
-    <path d="M8 2v3"></path>
-    <path d="M16 2v3"></path>
-    <rect x="3" y="3" width="18" height="18" rx="2"></rect>
-    <path d="M3 9h18"></path>
-    <path d="M8 13h.01"></path>
-    <path d="M12 13h.01"></path>
-    <path d="M16 13h.01"></path>
-    <path d="M8 17h.01"></path>
-    <path d="M12 17h.01"></path>
-    <path d="M16 17h.01"></path>
-  </>,
-)
 export const ArrowDown = icon(
   <>
     <path d="M12 5v14"></path>

@@ -9,12 +9,6 @@
     "size": "1 kg",
     "price": 1290,
     "referencePrice": 1990,
-    "weeklyPrices": [
-      1290,
-      1390,
-      1190,
-      1290
-    ],
     "co2Grams": 4500,
     "packagingGrams": 17,
     "recycledPercent": 0,
@@ -31,12 +25,6 @@
     "size": "1 kg",
     "price": 1590,
     "referencePrice": 1990,
-    "weeklyPrices": [
-      1590,
-      1690,
-      1290,
-      1590
-    ],
     "co2Grams": 3800,
     "packagingGrams": 15,
     "recycledPercent": 0,
@@ -53,12 +41,6 @@
     "size": "1 kg",
     "price": 1790,
     "referencePrice": 1990,
-    "weeklyPrices": [
-      1790,
-      1590,
-      1890,
-      1790
-    ],
     "co2Grams": 3500,
     "packagingGrams": 18,
     "recycledPercent": 18,
@@ -75,12 +57,6 @@
     "size": "1 kg",
     "price": 2290,
     "referencePrice": 1990,
-    "weeklyPrices": [
-      2290,
-      2290,
-      2390,
-      2090
-    ],
     "co2Grams": 2900,
     "packagingGrams": 13,
     "recycledPercent": 25,
@@ -97,12 +73,6 @@
     "size": "400 g",
     "price": 690,
     "referencePrice": 1190,
-    "weeklyPrices": [
-      690,
-      690,
-      790,
-      490
-    ],
     "co2Grams": 740,
     "packagingGrams": 9,
     "recycledPercent": 0,
@@ -119,12 +89,6 @@
     "size": "400 g",
     "price": 890,
     "referencePrice": 1190,
-    "weeklyPrices": [
-      890,
-      790,
-      990,
-      690
-    ],
     "co2Grams": 590,
     "packagingGrams": 8,
     "recycledPercent": 0,
@@ -141,12 +105,6 @@
     "size": "400 g",
     "price": 1090,
     "referencePrice": 1190,
-    "weeklyPrices": [
-      1090,
-      1190,
-      1090,
-      990
-    ],
     "co2Grams": 500,
     "packagingGrams": 22,
     "recycledPercent": 65,
@@ -163,12 +121,6 @@
     "size": "400 g",
     "price": 1390,
     "referencePrice": 1190,
-    "weeklyPrices": [
-      1390,
-      1190,
-      1390,
-      1490
-    ],
     "co2Grams": 420,
     "packagingGrams": 14,
     "recycledPercent": 50,
@@ -185,12 +137,6 @@
     "size": "900 ml",
     "price": 1690,
     "referencePrice": 2390,
-    "weeklyPrices": [
-      1690,
-      1490,
-      1690,
-      1790
-    ],
     "co2Grams": 2520,
     "packagingGrams": 37,
     "recycledPercent": 0,
@@ -207,12 +153,6 @@
     "size": "900 ml",
     "price": 2690,
     "referencePrice": 2390,
-    "weeklyPrices": [
-      2690,
-      2790,
-      2390,
-      2690
-    ],
     "co2Grams": 1990,
     "packagingGrams": 33,
     "recycledPercent": 20,
@@ -229,12 +169,6 @@
     "size": "900 ml",
     "price": 1990,
     "referencePrice": 2390,
-    "weeklyPrices": [
-      1990,
-      1990,
-      1890,
-      2190
-    ],
     "co2Grams": 2230,
     "packagingGrams": 30,
     "recycledPercent": 40,
@@ -251,12 +185,6 @@
     "size": "900 ml",
     "price": 2290,
     "referencePrice": 2390,
-    "weeklyPrices": [
-      2290,
-      2390,
-      2190,
-      2290
-    ],
     "co2Grams": 1690,
     "packagingGrams": 28,
     "recycledPercent": 55,
@@ -273,12 +201,6 @@
     "size": "500 g",
     "price": 990,
     "referencePrice": 1790,
-    "weeklyPrices": [
-      990,
-      1090,
-      890,
-      990
-    ],
     "co2Grams": 520,
     "packagingGrams": 12,
     "recycledPercent": 0,
@@ -295,12 +217,6 @@
     "size": "500 g",
     "price": 1390,
     "referencePrice": 1790,
-    "weeklyPrices": [
-      1390,
-      1190,
-      1490,
-      1390
-    ],
     "co2Grams": 410,
     "packagingGrams": 10,
     "recycledPercent": 0,
@@ -317,12 +233,6 @@
     "size": "500 g",
     "price": 1690,
     "referencePrice": 1790,
-    "weeklyPrices": [
-      1690,
-      1690,
-      1790,
-      1490
-    ],
     "co2Grams": 450,
     "packagingGrams": 26,
     "recycledPercent": 58,
@@ -339,12 +249,6 @@
     "size": "500 g",
     "price": 2090,
     "referencePrice": 1790,
-    "weeklyPrices": [
-      2090,
-      1990,
-      2190,
-      1890
-    ],
     "co2Grams": 320,
     "packagingGrams": 19,
     "recycledPercent": 60,
@@ -361,12 +265,6 @@
     "size": "1 L",
     "price": 1160,
     "referencePrice": 1390,
-    "weeklyPrices": [
-      1160,
-      1260,
-      1160,
-      1060
-    ],
     "co2Grams": 1850,
     "packagingGrams": 33,
     "recycledPercent": 0,
@@ -383,12 +281,6 @@
     "size": "1 L",
     "price": 990,
     "referencePrice": 1390,
-    "weeklyPrices": [
-      990,
-      890,
-      1090,
-      790
-    ],
     "co2Grams": 1660,
     "packagingGrams": 31,
     "recycledPercent": 0,
@@ -405,12 +297,6 @@
     "size": "1 L",
     "price": 1490,
     "referencePrice": 1390,
-    "weeklyPrices": [
-      1490,
-      1490,
-      1390,
-      1690
-    ],
     "co2Grams": 1420,
     "packagingGrams": 35,
     "recycledPercent": 15,
@@ -427,12 +313,6 @@
     "size": "1 L",
     "price": 1290,
     "referencePrice": 1390,
-    "weeklyPrices": [
-      1290,
-      1090,
-      1290,
-      1390
-    ],
     "co2Grams": 1150,
     "packagingGrams": 28,
     "recycledPercent": 12,
@@ -449,12 +329,6 @@
     "size": "100 g",
     "price": 3290,
     "referencePrice": 4990,
-    "weeklyPrices": [
-      3290,
-      3290,
-      3190,
-      3490
-    ],
     "co2Grams": 2630,
     "packagingGrams": 150,
     "recycledPercent": 32,
@@ -471,12 +345,6 @@
     "size": "100 g",
     "price": 3990,
     "referencePrice": 4990,
-    "weeklyPrices": [
-      3990,
-      4090,
-      3890,
-      3990
-    ],
     "co2Grams": 2110,
     "packagingGrams": 28,
     "recycledPercent": 45,
@@ -493,12 +361,6 @@
     "size": "100 g",
     "price": 4890,
     "referencePrice": 4990,
-    "weeklyPrices": [
-      4890,
-      4990,
-      4590,
-      4890
-    ],
     "co2Grams": 2270,
     "packagingGrams": 21,
     "recycledPercent": 10,
@@ -515,12 +377,6 @@
     "size": "100 g",
     "price": 6690,
     "referencePrice": 4990,
-    "weeklyPrices": [
-      6690,
-      5790,
-      6090,
-      5990
-    ],
     "co2Grams": 1630,
     "packagingGrams": 18,
     "recycledPercent": 30,
@@ -537,12 +393,6 @@
     "size": "20 bolsitas de 2 g",
     "price": 1090,
     "referencePrice": 1590,
-    "weeklyPrices": [
-      1090,
-      1090,
-      1190,
-      890
-    ],
     "co2Grams": 450,
     "packagingGrams": 27,
     "recycledPercent": 10,
@@ -559,12 +409,6 @@
     "size": "20 bolsitas de 2 g",
     "price": 1390,
     "referencePrice": 1590,
-    "weeklyPrices": [
-      1390,
-      1290,
-      1490,
-      1190
-    ],
     "co2Grams": 340,
     "packagingGrams": 22,
     "recycledPercent": 35,
@@ -581,12 +425,6 @@
     "size": "20 bolsitas de 2 g",
     "price": 890,
     "referencePrice": 1590,
-    "weeklyPrices": [
-      890,
-      690,
-      990,
-      890
-    ],
     "co2Grams": 290,
     "packagingGrams": 26,
     "recycledPercent": 45,
@@ -603,12 +441,6 @@
     "size": "20 bolsitas de 2 g",
     "price": 1890,
     "referencePrice": 1590,
-    "weeklyPrices": [
-      1890,
-      1990,
-      1890,
-      1790
-    ],
     "co2Grams": 215,
     "packagingGrams": 17,
     "recycledPercent": 60,
@@ -625,12 +457,6 @@
     "size": "1 kg",
     "price": 1190,
     "referencePrice": 1490,
-    "weeklyPrices": [
-      1190,
-      990,
-      1190,
-      1290
-    ],
     "co2Grams": 1330,
     "packagingGrams": 27,
     "recycledPercent": 0,
@@ -647,12 +473,6 @@
     "size": "1 kg",
     "price": 1390,
     "referencePrice": 1490,
-    "weeklyPrices": [
-      1390,
-      1390,
-      1290,
-      1590
-    ],
     "co2Grams": 1030,
     "packagingGrams": 24,
     "recycledPercent": 12,
@@ -669,12 +489,6 @@
     "size": "1 kg",
     "price": 990,
     "referencePrice": 1490,
-    "weeklyPrices": [
-      990,
-      1090,
-      990,
-      890
-    ],
     "co2Grams": 960,
     "packagingGrams": 28,
     "recycledPercent": 35,
@@ -691,12 +505,6 @@
     "size": "1 kg",
     "price": 1690,
     "referencePrice": 1490,
-    "weeklyPrices": [
-      1690,
-      1790,
-      1590,
-      1690
-    ],
     "co2Grams": 790,
     "packagingGrams": 22,
     "recycledPercent": 38,
@@ -713,12 +521,6 @@
     "size": "1 kg",
     "price": 1390,
     "referencePrice": 1490,
-    "weeklyPrices": [
-      1390,
-      1190,
-      1490,
-      1390
-    ],
     "co2Grams": 1510,
     "packagingGrams": 16,
     "recycledPercent": 0,
@@ -735,12 +537,6 @@
     "size": "1 kg",
     "price": 990,
     "referencePrice": 1490,
-    "weeklyPrices": [
-      990,
-      1090,
-      890,
-      990
-    ],
     "co2Grams": 1150,
     "packagingGrams": 14,
     "recycledPercent": 0,
@@ -757,12 +553,6 @@
     "size": "1 kg",
     "price": 1190,
     "referencePrice": 1490,
-    "weeklyPrices": [
-      1190,
-      1290,
-      890,
-      1190
-    ],
     "co2Grams": 1250,
     "packagingGrams": 24,
     "recycledPercent": 32,
@@ -779,12 +569,6 @@
     "size": "1 kg",
     "price": 1690,
     "referencePrice": 1490,
-    "weeklyPrices": [
-      1690,
-      1690,
-      1790,
-      1490
-    ],
     "co2Grams": 920,
     "packagingGrams": 20,
     "recycledPercent": 40,
@@ -801,12 +585,6 @@
     "size": "1 kg",
     "price": 3490,
     "referencePrice": 3690,
-    "weeklyPrices": [
-      3490,
-      3590,
-      3490,
-      3390
-    ],
     "co2Grams": 1380,
     "packagingGrams": 15,
     "recycledPercent": 0,
@@ -823,12 +601,6 @@
     "size": "1 kg",
     "price": 2490,
     "referencePrice": 3690,
-    "weeklyPrices": [
-      2490,
-      2490,
-      2590,
-      2290
-    ],
     "co2Grams": 1100,
     "packagingGrams": 13,
     "recycledPercent": 0,
@@ -845,12 +617,6 @@
     "size": "1 kg",
     "price": 2990,
     "referencePrice": 3690,
-    "weeklyPrices": [
-      2990,
-      2890,
-      3090,
-      2790
-    ],
     "co2Grams": 1020,
     "packagingGrams": 25,
     "recycledPercent": 35,
@@ -867,12 +633,6 @@
     "size": "1 kg",
     "price": 4190,
     "referencePrice": 3690,
-    "weeklyPrices": [
-      4190,
-      3990,
-      4190,
-      4290
-    ],
     "co2Grams": 825,
     "packagingGrams": 20,
     "recycledPercent": 48,
@@ -889,12 +649,6 @@
     "size": "3 L (40 lavados)",
     "price": 3990,
     "referencePrice": 6190,
-    "weeklyPrices": [
-      3990,
-      3790,
-      3990,
-      4090
-    ],
     "co2Grams": 4500,
     "packagingGrams": 145,
     "recycledPercent": 5,
@@ -911,12 +665,6 @@
     "size": "3 L (40 lavados)",
     "price": 4890,
     "referencePrice": 6190,
-    "weeklyPrices": [
-      4890,
-      4890,
-      4790,
-      5090
-    ],
     "co2Grams": 3720,
     "packagingGrams": 114,
     "recycledPercent": 25,
@@ -933,12 +681,6 @@
     "size": "3 L (40 lavados)",
     "price": 5790,
     "referencePrice": 6190,
-    "weeklyPrices": [
-      5790,
-      5890,
-      5690,
-      5790
-    ],
     "co2Grams": 3360,
     "packagingGrams": 68,
     "recycledPercent": 35,
@@ -955,12 +697,6 @@
     "size": "3 L (40 lavados)",
     "price": 6990,
     "referencePrice": 6190,
-    "weeklyPrices": [
-      6990,
-      7090,
-      6690,
-      6990
-    ],
     "co2Grams": 2590,
     "packagingGrams": 54,
     "recycledPercent": 48,
@@ -977,12 +713,6 @@
     "size": "90 g",
     "price": 590,
     "referencePrice": 1090,
-    "weeklyPrices": [
-      590,
-      690,
-      290,
-      590
-    ],
     "co2Grams": 260,
     "packagingGrams": 9,
     "recycledPercent": 0,
@@ -999,12 +729,6 @@
     "size": "90 g",
     "price": 790,
     "referencePrice": 1090,
-    "weeklyPrices": [
-      790,
-      590,
-      890,
-      790
-    ],
     "co2Grams": 205,
     "packagingGrams": 7,
     "recycledPercent": 23,
@@ -1021,12 +745,6 @@
     "size": "90 g",
     "price": 990,
     "referencePrice": 1090,
-    "weeklyPrices": [
-      990,
-      990,
-      1090,
-      790
-    ],
     "co2Grams": 185,
     "packagingGrams": 10,
     "recycledPercent": 60,
@@ -1043,12 +761,6 @@
     "size": "90 g",
     "price": 1290,
     "referencePrice": 1090,
-    "weeklyPrices": [
-      1290,
-      1190,
-      1390,
-      1090
-    ],
     "co2Grams": 150,
     "packagingGrams": 5,
     "recycledPercent": 65,
@@ -1065,12 +777,6 @@
     "size": "400 ml",
     "price": 2290,
     "referencePrice": 3990,
-    "weeklyPrices": [
-      2290,
-      2190,
-      2390,
-      2090
-    ],
     "co2Grams": 1240,
     "packagingGrams": 46,
     "recycledPercent": 0,
@@ -1087,12 +793,6 @@
     "size": "400 ml",
     "price": 3590,
     "referencePrice": 3990,
-    "weeklyPrices": [
-      3590,
-      3390,
-      3590,
-      3690
-    ],
     "co2Grams": 950,
     "packagingGrams": 39,
     "recycledPercent": 32,
@@ -1109,12 +809,6 @@
     "size": "400 ml",
     "price": 2990,
     "referencePrice": 3990,
-    "weeklyPrices": [
-      2990,
-      3090,
-      2990,
-      2890
-    ],
     "co2Grams": 1020,
     "packagingGrams": 34,
     "recycledPercent": 46,
@@ -1131,12 +825,6 @@
     "size": "400 ml",
     "price": 4590,
     "referencePrice": 3990,
-    "weeklyPrices": [
-      4590,
-      4590,
-      4490,
-      4790
-    ],
     "co2Grams": 705,
     "packagingGrams": 24,
     "recycledPercent": 65,
@@ -1153,12 +841,6 @@
     "size": "90 g",
     "price": 1490,
     "referencePrice": 1690,
-    "weeklyPrices": [
-      1490,
-      1590,
-      1190,
-      1490
-    ],
     "co2Grams": 320,
     "packagingGrams": 24,
     "recycledPercent": 0,
@@ -1175,12 +857,6 @@
     "size": "90 g",
     "price": 890,
     "referencePrice": 1690,
-    "weeklyPrices": [
-      890,
-      890,
-      790,
-      1090
-    ],
     "co2Grams": 255,
     "packagingGrams": 22,
     "recycledPercent": 15,
@@ -1197,12 +873,6 @@
     "size": "90 g",
     "price": 1890,
     "referencePrice": 1690,
-    "weeklyPrices": [
-      1890,
-      1690,
-      1990,
-      1890
-    ],
     "co2Grams": 228,
     "packagingGrams": 17,
     "recycledPercent": 20,
@@ -1219,12 +889,6 @@
     "size": "90 g",
     "price": 1190,
     "referencePrice": 1690,
-    "weeklyPrices": [
-      1190,
-      1290,
-      1090,
-      1190
-    ],
     "co2Grams": 184,
     "packagingGrams": 13,
     "recycledPercent": 35,
@@ -1241,12 +905,6 @@
     "size": "2 rollos de 20 m",
     "price": 1990,
     "referencePrice": 2690,
-    "weeklyPrices": [
-      1990,
-      1990,
-      2090,
-      1790
-    ],
     "co2Grams": 970,
     "packagingGrams": 25,
     "recycledPercent": 12,
@@ -1263,12 +921,6 @@
     "size": "2 rollos de 20 m",
     "price": 1590,
     "referencePrice": 2690,
-    "weeklyPrices": [
-      1590,
-      1390,
-      1690,
-      1590
-    ],
     "co2Grams": 780,
     "packagingGrams": 21,
     "recycledPercent": 38,
@@ -1285,12 +937,6 @@
     "size": "2 rollos de 20 m",
     "price": 2490,
     "referencePrice": 2690,
-    "weeklyPrices": [
-      2490,
-      2390,
-      2590,
-      2290
-    ],
     "co2Grams": 660,
     "packagingGrams": 24,
     "recycledPercent": 62,
@@ -1307,12 +953,6 @@
     "size": "2 rollos de 20 m",
     "price": 2990,
     "referencePrice": 2690,
-    "weeklyPrices": [
-      2990,
-      3090,
-      2990,
-      2890
-    ],
     "co2Grams": 460,
     "packagingGrams": 17,
     "recycledPercent": 70,
@@ -1329,12 +969,6 @@
     "size": "750 ml",
     "price": 2190,
     "referencePrice": 2290,
-    "weeklyPrices": [
-      2190,
-      2190,
-      2090,
-      2390
-    ],
     "co2Grams": 1550,
     "packagingGrams": 52,
     "recycledPercent": 0,
@@ -1351,12 +985,6 @@
     "size": "750 ml",
     "price": 1490,
     "referencePrice": 2290,
-    "weeklyPrices": [
-      1490,
-      1590,
-      1490,
-      1390
-    ],
     "co2Grams": 1280,
     "packagingGrams": 45,
     "recycledPercent": 22,
@@ -1373,12 +1001,6 @@
     "size": "750 ml",
     "price": 1790,
     "referencePrice": 2290,
-    "weeklyPrices": [
-      1790,
-      1590,
-      1790,
-      1890
-    ],
     "co2Grams": 1030,
     "packagingGrams": 36,
     "recycledPercent": 45,
@@ -1395,12 +1017,6 @@
     "size": "750 ml",
     "price": 2790,
     "referencePrice": 2290,
-    "weeklyPrices": [
-      2790,
-      2890,
-      2690,
-      2790
-    ],
     "co2Grams": 840,
     "packagingGrams": 28,
     "recycledPercent": 58,
@@ -1417,12 +1033,6 @@
     "size": "250 g",
     "price": 2490,
     "referencePrice": 2890,
-    "weeklyPrices": [
-      2490,
-      2590,
-      2490,
-      2540
-    ],
     "co2Grams": 3300,
     "packagingGrams": 9,
     "recycledPercent": 0,
@@ -1439,12 +1049,6 @@
     "size": "250 g",
     "price": 2890,
     "referencePrice": 2890,
-    "weeklyPrices": [
-      2890,
-      2840,
-      2940,
-      2890
-    ],
     "co2Grams": 2810,
     "packagingGrams": 8,
     "recycledPercent": 0,
@@ -1461,12 +1065,6 @@
     "size": "250 g",
     "price": 2690,
     "referencePrice": 2890,
-    "weeklyPrices": [
-      2690,
-      2690,
-      2640,
-      2740
-    ],
     "co2Grams": 2590,
     "packagingGrams": 13,
     "recycledPercent": 25,
@@ -1483,12 +1081,6 @@
     "size": "250 g",
     "price": 3090,
     "referencePrice": 2890,
-    "weeklyPrices": [
-      3090,
-      2990,
-      3090,
-      3040
-    ],
     "co2Grams": 2160,
     "packagingGrams": 7,
     "recycledPercent": 30,
@@ -1505,12 +1097,6 @@
     "size": "125 g",
     "price": 250,
     "referencePrice": 290,
-    "weeklyPrices": [
-      250,
-      260,
-      250,
-      255
-    ],
     "co2Grams": 265,
     "packagingGrams": 8,
     "recycledPercent": 0,
@@ -1527,12 +1113,6 @@
     "size": "125 g",
     "price": 295,
     "referencePrice": 290,
-    "weeklyPrices": [
-      295,
-      290,
-      300,
-      295
-    ],
     "co2Grams": 222,
     "packagingGrams": 7,
     "recycledPercent": 8,
@@ -1549,12 +1129,6 @@
     "size": "125 g",
     "price": 275,
     "referencePrice": 290,
-    "weeklyPrices": [
-      275,
-      275,
-      270,
-      280
-    ],
     "co2Grams": 200,
     "packagingGrams": 9,
     "recycledPercent": 30,
@@ -1571,12 +1145,6 @@
     "size": "125 g",
     "price": 320,
     "referencePrice": 290,
-    "weeklyPrices": [
-      320,
-      310,
-      320,
-      315
-    ],
     "co2Grams": 148,
     "packagingGrams": 6,
     "recycledPercent": 35,
@@ -1593,12 +1161,6 @@
     "size": "250 g",
     "price": 3490,
     "referencePrice": 3490,
-    "weeklyPrices": [
-      3490,
-      3440,
-      3540,
-      3490
-    ],
     "co2Grams": 3700,
     "packagingGrams": 18,
     "recycledPercent": 0,
@@ -1615,12 +1177,6 @@
     "size": "250 g",
     "price": 3000,
     "referencePrice": 3490,
-    "weeklyPrices": [
-      3000,
-      3100,
-      3000,
-      3050
-    ],
     "co2Grams": 3240,
     "packagingGrams": 16,
     "recycledPercent": 10,
@@ -1637,12 +1193,6 @@
     "size": "250 g",
     "price": 3690,
     "referencePrice": 3490,
-    "weeklyPrices": [
-      3690,
-      3590,
-      3690,
-      3640
-    ],
     "co2Grams": 2880,
     "packagingGrams": 20,
     "recycledPercent": 24,
@@ -1659,12 +1209,6 @@
     "size": "250 g",
     "price": 3250,
     "referencePrice": 3490,
-    "weeklyPrices": [
-      3250,
-      3250,
-      3200,
-      3300
-    ],
     "co2Grams": 2370,
     "packagingGrams": 14,
     "recycledPercent": 40,
@@ -1681,12 +1225,6 @@
     "size": "1,5 L",
     "price": 1100,
     "referencePrice": 1190,
-    "weeklyPrices": [
-      1100,
-      1140,
-      1100,
-      1120
-    ],
     "co2Grams": 470,
     "packagingGrams": 40,
     "recycledPercent": 0,
@@ -1703,12 +1241,6 @@
     "size": "1,5 L",
     "price": 1190,
     "referencePrice": 1190,
-    "weeklyPrices": [
-      1190,
-      1170,
-      1210,
-      1190
-    ],
     "co2Grams": 375,
     "packagingGrams": 37,
     "recycledPercent": 25,
@@ -1725,12 +1257,6 @@
     "size": "1,5 L",
     "price": 1260,
     "referencePrice": 1190,
-    "weeklyPrices": [
-      1260,
-      1220,
-      1260,
-      1240
-    ],
     "co2Grams": 322,
     "packagingGrams": 35,
     "recycledPercent": 45,
@@ -1747,12 +1273,6 @@
     "size": "1,5 L",
     "price": 1150,
     "referencePrice": 1190,
-    "weeklyPrices": [
-      1150,
-      1150,
-      1130,
-      1170
-    ],
     "co2Grams": 243,
     "packagingGrams": 32,
     "recycledPercent": 65,
@@ -1769,12 +1289,6 @@
     "size": "1 L",
     "price": 1000,
     "referencePrice": 1190,
-    "weeklyPrices": [
-      1000,
-      1080,
-      1000,
-      1040
-    ],
     "co2Grams": 790,
     "packagingGrams": 40,
     "recycledPercent": 0,
@@ -1791,12 +1305,6 @@
     "size": "1 L",
     "price": 1190,
     "referencePrice": 1190,
-    "weeklyPrices": [
-      1190,
-      1150,
-      1230,
-      1190
-    ],
     "co2Grams": 620,
     "packagingGrams": 35,
     "recycledPercent": 8,
@@ -1813,12 +1321,6 @@
     "size": "1 L",
     "price": 1090,
     "referencePrice": 1190,
-    "weeklyPrices": [
-      1090,
-      1090,
-      1050,
-      1130
-    ],
     "co2Grams": 650,
     "packagingGrams": 32,
     "recycledPercent": 15,
@@ -1835,12 +1337,6 @@
     "size": "1 L",
     "price": 1350,
     "referencePrice": 1190,
-    "weeklyPrices": [
-      1350,
-      1270,
-      1350,
-      1310
-    ],
     "co2Grams": 490,
     "packagingGrams": 29,
     "recycledPercent": 25,
@@ -1857,12 +1353,6 @@
     "size": "160 g (104 g drenado)",
     "price": 1290,
     "referencePrice": 1390,
-    "weeklyPrices": [
-      1290,
-      1290,
-      1240,
-      1340
-    ],
     "co2Grams": 1010,
     "packagingGrams": 40,
     "recycledPercent": 20,
@@ -1879,12 +1369,6 @@
     "size": "160 g (104 g drenado)",
     "price": 1090,
     "referencePrice": 1390,
-    "weeklyPrices": [
-      1090,
-      1190,
-      1090,
-      1140
-    ],
     "co2Grams": 830,
     "packagingGrams": 39,
     "recycledPercent": 35,
@@ -1901,12 +1385,6 @@
     "size": "160 g (104 g drenado)",
     "price": 1390,
     "referencePrice": 1390,
-    "weeklyPrices": [
-      1390,
-      1340,
-      1440,
-      1390
-    ],
     "co2Grams": 710,
     "packagingGrams": 37,
     "recycledPercent": 45,
@@ -1923,12 +1401,6 @@
     "size": "160 g (104 g drenado)",
     "price": 1590,
     "referencePrice": 1390,
-    "weeklyPrices": [
-      1590,
-      1490,
-      1590,
-      1540
-    ],
     "co2Grams": 560,
     "packagingGrams": 36,
     "recycledPercent": 55,
@@ -1945,12 +1417,6 @@
     "size": "1 L",
     "price": 990,
     "referencePrice": 1190,
-    "weeklyPrices": [
-      990,
-      990,
-      940,
-      1040
-    ],
     "co2Grams": 860,
     "packagingGrams": 54,
     "recycledPercent": 0,
@@ -1967,12 +1433,6 @@
     "size": "1 L",
     "price": 810,
     "referencePrice": 1190,
-    "weeklyPrices": [
-      810,
-      910,
-      810,
-      860
-    ],
     "co2Grams": 748,
     "packagingGrams": 49,
     "recycledPercent": 15,
@@ -1989,12 +1449,6 @@
     "size": "1 L",
     "price": 1190,
     "referencePrice": 1190,
-    "weeklyPrices": [
-      1190,
-      1140,
-      1240,
-      1190
-    ],
     "co2Grams": 650,
     "packagingGrams": 45,
     "recycledPercent": 35,
@@ -2011,12 +1465,6 @@
     "size": "1 L",
     "price": 1520,
     "referencePrice": 1190,
-    "weeklyPrices": [
-      1520,
-      1420,
-      1520,
-      1470
-    ],
     "co2Grams": 490,
     "packagingGrams": 40,
     "recycledPercent": 52,
@@ -2033,12 +1481,6 @@
     "size": "500 ml",
     "price": 2590,
     "referencePrice": 2590,
-    "weeklyPrices": [
-      2590,
-      2550,
-      2630,
-      2590
-    ],
     "co2Grams": 930,
     "packagingGrams": 70,
     "recycledPercent": 0,
@@ -2055,12 +1497,6 @@
     "size": "500 ml",
     "price": 2470,
     "referencePrice": 2590,
-    "weeklyPrices": [
-      2470,
-      2470,
-      2430,
-      2510
-    ],
     "co2Grams": 710,
     "packagingGrams": 63,
     "recycledPercent": 20,
@@ -2077,12 +1513,6 @@
     "size": "500 ml",
     "price": 2290,
     "referencePrice": 2590,
-    "weeklyPrices": [
-      2290,
-      2370,
-      2290,
-      2330
-    ],
     "co2Grams": 752,
     "packagingGrams": 60,
     "recycledPercent": 40,
@@ -2099,12 +1529,6 @@
     "size": "500 ml",
     "price": 2850,
     "referencePrice": 2590,
-    "weeklyPrices": [
-      2850,
-      2770,
-      2850,
-      2810
-    ],
     "co2Grams": 510,
     "packagingGrams": 55,
     "recycledPercent": 52,
@@ -2121,12 +1545,6 @@
     "size": "400 ml",
     "price": 2990,
     "referencePrice": 3990,
-    "weeklyPrices": [
-      2990,
-      3090,
-      2990,
-      3040
-    ],
     "co2Grams": 1330,
     "packagingGrams": 47,
     "recycledPercent": 0,
@@ -2143,12 +1561,6 @@
     "size": "400 ml",
     "price": 4190,
     "referencePrice": 3990,
-    "weeklyPrices": [
-      4190,
-      4090,
-      4190,
-      4140
-    ],
     "co2Grams": 1080,
     "packagingGrams": 42,
     "recycledPercent": 18,
@@ -2165,12 +1577,6 @@
     "size": "400 ml",
     "price": 3990,
     "referencePrice": 3990,
-    "weeklyPrices": [
-      3990,
-      3940,
-      4040,
-      3990
-    ],
     "co2Grams": 930,
     "packagingGrams": 37,
     "recycledPercent": 38,
@@ -2187,12 +1593,6 @@
     "size": "400 ml",
     "price": 3490,
     "referencePrice": 3990,
-    "weeklyPrices": [
-      3490,
-      3490,
-      3440,
-      3540
-    ],
     "co2Grams": 770,
     "packagingGrams": 34,
     "recycledPercent": 56,
@@ -2209,12 +1609,6 @@
     "size": "1 L",
     "price": 1090,
     "referencePrice": 1190,
-    "weeklyPrices": [
-      1090,
-      1140,
-      1050,
-      1190
-    ],
     "co2Grams": 1510,
     "packagingGrams": 34,
     "recycledPercent": 0,
@@ -2231,12 +1625,6 @@
     "size": "1 L",
     "price": 1050,
     "referencePrice": 1190,
-    "weeklyPrices": [
-      1050,
-      1050,
-      1050,
-      1100
-    ],
     "co2Grams": 1630,
     "packagingGrams": 32,
     "recycledPercent": 0,
@@ -2253,12 +1641,6 @@
     "size": "1 L",
     "price": 1190,
     "referencePrice": 1190,
-    "weeklyPrices": [
-      1190,
-      1140,
-      1240,
-      1190
-    ],
     "co2Grams": 1330,
     "packagingGrams": 32,
     "recycledPercent": 13,
@@ -2275,12 +1657,6 @@
     "size": "1 L",
     "price": 1290,
     "referencePrice": 1190,
-    "weeklyPrices": [
-      1290,
-      1190,
-      1290,
-      1240
-    ],
     "co2Grams": 1090,
     "packagingGrams": 29,
     "recycledPercent": 18,
@@ -2297,12 +1673,6 @@
     "size": "200 ml",
     "price": 1290,
     "referencePrice": 1390,
-    "weeklyPrices": [
-      1290,
-      1330,
-      1250,
-      1370
-    ],
     "co2Grams": 900,
     "packagingGrams": 14,
     "recycledPercent": 0,
@@ -2319,12 +1689,6 @@
     "size": "200 ml",
     "price": 1250,
     "referencePrice": 1390,
-    "weeklyPrices": [
-      1250,
-      1250,
-      1250,
-      1290
-    ],
     "co2Grams": 1050,
     "packagingGrams": 15,
     "recycledPercent": 0,
@@ -2341,12 +1705,6 @@
     "size": "200 ml",
     "price": 1390,
     "referencePrice": 1390,
-    "weeklyPrices": [
-      1390,
-      1350,
-      1430,
-      1390
-    ],
     "co2Grams": 760,
     "packagingGrams": 13,
     "recycledPercent": 18,
@@ -2363,12 +1721,6 @@
     "size": "200 ml",
     "price": 1490,
     "referencePrice": 1390,
-    "weeklyPrices": [
-      1490,
-      1410,
-      1490,
-      1450
-    ],
     "co2Grams": 645,
     "packagingGrams": 12,
     "recycledPercent": 25,
@@ -2385,12 +1737,6 @@
     "size": "200 g",
     "price": 1650,
     "referencePrice": 1890,
-    "weeklyPrices": [
-      1650,
-      1720,
-      1650,
-      1790
-    ],
     "co2Grams": 1730,
     "packagingGrams": 21,
     "recycledPercent": 0,
@@ -2407,12 +1753,6 @@
     "size": "200 g",
     "price": 1790,
     "referencePrice": 1890,
-    "weeklyPrices": [
-      1790,
-      1790,
-      1650,
-      1860
-    ],
     "co2Grams": 1390,
     "packagingGrams": 18,
     "recycledPercent": 14,
@@ -2429,12 +1769,6 @@
     "size": "200 g",
     "price": 1890,
     "referencePrice": 1890,
-    "weeklyPrices": [
-      1890,
-      1820,
-      1960,
-      1890
-    ],
     "co2Grams": 1470,
     "packagingGrams": 16,
     "recycledPercent": 24,
@@ -2451,12 +1785,6 @@
     "size": "200 g",
     "price": 2090,
     "referencePrice": 1890,
-    "weeklyPrices": [
-      2090,
-      1950,
-      2090,
-      2020
-    ],
     "co2Grams": 1140,
     "packagingGrams": 14,
     "recycledPercent": 40,
@@ -2473,12 +1801,6 @@
     "size": "397 g",
     "price": 1790,
     "referencePrice": 1890,
-    "weeklyPrices": [
-      1790,
-      1870,
-      1710,
-      1950
-    ],
     "co2Grams": 1640,
     "packagingGrams": 44,
     "recycledPercent": 24,
@@ -2495,12 +1817,6 @@
     "size": "397 g",
     "price": 1490,
     "referencePrice": 1890,
-    "weeklyPrices": [
-      1490,
-      1490,
-      1490,
-      1570
-    ],
     "co2Grams": 1900,
     "packagingGrams": 47,
     "recycledPercent": 10,
@@ -2517,12 +1833,6 @@
     "size": "397 g",
     "price": 1650,
     "referencePrice": 1890,
-    "weeklyPrices": [
-      1650,
-      1570,
-      1730,
-      1650
-    ],
     "co2Grams": 1510,
     "packagingGrams": 40,
     "recycledPercent": 30,
@@ -2539,12 +1849,6 @@
     "size": "397 g",
     "price": 2050,
     "referencePrice": 1890,
-    "weeklyPrices": [
-      2050,
-      1890,
-      2050,
-      1970
-    ],
     "co2Grams": 1230,
     "packagingGrams": 39,
     "recycledPercent": 50,
@@ -2561,12 +1865,6 @@
     "size": "1 L",
     "price": 1490,
     "referencePrice": 1650,
-    "weeklyPrices": [
-      1490,
-      1560,
-      1490,
-      1630
-    ],
     "co2Grams": 1910,
     "packagingGrams": 35,
     "recycledPercent": 0,
@@ -2583,12 +1881,6 @@
     "size": "1 L",
     "price": 1590,
     "referencePrice": 1650,
-    "weeklyPrices": [
-      1590,
-      1590,
-      1490,
-      1660
-    ],
     "co2Grams": 1580,
     "packagingGrams": 32,
     "recycledPercent": 8,
@@ -2605,12 +1897,6 @@
     "size": "1 L",
     "price": 1650,
     "referencePrice": 1650,
-    "weeklyPrices": [
-      1650,
-      1580,
-      1720,
-      1650
-    ],
     "co2Grams": 1660,
     "packagingGrams": 34,
     "recycledPercent": 15,
@@ -2627,12 +1913,6 @@
     "size": "1 L",
     "price": 1750,
     "referencePrice": 1650,
-    "weeklyPrices": [
-      1750,
-      1610,
-      1750,
-      1680
-    ],
     "co2Grams": 1360,
     "packagingGrams": 29,
     "recycledPercent": 20,
@@ -2649,12 +1929,6 @@
     "size": "3 unidades",
     "price": 1190,
     "referencePrice": 1990,
-    "weeklyPrices": [
-      1190,
-      1290,
-      1190,
-      1390
-    ],
     "co2Grams": 217,
     "packagingGrams": 7,
     "recycledPercent": 0,
@@ -2671,12 +1945,6 @@
     "size": "3 unidades",
     "price": 1490,
     "referencePrice": 1990,
-    "weeklyPrices": [
-      1490,
-      1490,
-      1290,
-      1590
-    ],
     "co2Grams": 187,
     "packagingGrams": 5,
     "recycledPercent": 0,
@@ -2693,12 +1961,6 @@
     "size": "3 unidades",
     "price": 1990,
     "referencePrice": 1990,
-    "weeklyPrices": [
-      1990,
-      1890,
-      2090,
-      1990
-    ],
     "co2Grams": 141,
     "packagingGrams": 9,
     "recycledPercent": 50,
@@ -2715,12 +1977,6 @@
     "size": "3 unidades",
     "price": 2490,
     "referencePrice": 1990,
-    "weeklyPrices": [
-      2490,
-      2290,
-      2490,
-      2390
-    ],
     "co2Grams": 115,
     "packagingGrams": 6,
     "recycledPercent": 62,
@@ -2737,12 +1993,6 @@
     "size": "1 L",
     "price": 1990,
     "referencePrice": 2250,
-    "weeklyPrices": [
-      1990,
-      2070,
-      1990,
-      2150
-    ],
     "co2Grams": 1220,
     "packagingGrams": 57,
     "recycledPercent": 0,
@@ -2759,12 +2009,6 @@
     "size": "1 L",
     "price": 2150,
     "referencePrice": 2250,
-    "weeklyPrices": [
-      2150,
-      2150,
-      1990,
-      2230
-    ],
     "co2Grams": 970,
     "packagingGrams": 48,
     "recycledPercent": 20,
@@ -2781,12 +2025,6 @@
     "size": "1 L",
     "price": 2250,
     "referencePrice": 2250,
-    "weeklyPrices": [
-      2250,
-      2170,
-      2330,
-      2250
-    ],
     "co2Grams": 1060,
     "packagingGrams": 43,
     "recycledPercent": 35,
@@ -2803,12 +2041,6 @@
     "size": "1 L",
     "price": 2490,
     "referencePrice": 2250,
-    "weeklyPrices": [
-      2490,
-      2330,
-      2490,
-      2410
-    ],
     "co2Grams": 760,
     "packagingGrams": 36,
     "recycledPercent": 55,
@@ -2825,12 +2057,6 @@
     "size": "4 rollos de 30 m",
     "price": 1290,
     "referencePrice": 1590,
-    "weeklyPrices": [
-      1290,
-      1350,
-      1290,
-      1410
-    ],
     "co2Grams": 1050,
     "packagingGrams": 26,
     "recycledPercent": 28,
@@ -2847,12 +2073,6 @@
     "size": "4 rollos de 30 m",
     "price": 1590,
     "referencePrice": 1590,
-    "weeklyPrices": [
-      1590,
-      1590,
-      1470,
-      1650
-    ],
     "co2Grams": 790,
     "packagingGrams": 29,
     "recycledPercent": 45,
@@ -2869,12 +2089,6 @@
     "size": "4 rollos de 30 m",
     "price": 1750,
     "referencePrice": 1590,
-    "weeklyPrices": [
-      1750,
-      1690,
-      1810,
-      1750
-    ],
     "co2Grams": 705,
     "packagingGrams": 24,
     "recycledPercent": 60,
@@ -2891,12 +2105,6 @@
     "size": "4 rollos de 30 m",
     "price": 1890,
     "referencePrice": 1590,
-    "weeklyPrices": [
-      1890,
-      1770,
-      1890,
-      1830
-    ],
     "co2Grams": 560,
     "packagingGrams": 21,
     "recycledPercent": 72,
@@ -2913,12 +2121,6 @@
     "size": "16 unidades",
     "price": 8590,
     "referencePrice": 9990,
-    "weeklyPrices": [
-      8590,
-      8790,
-      8590,
-      8990
-    ],
     "co2Grams": 4650,
     "packagingGrams": 44,
     "recycledPercent": 0,
@@ -2935,12 +2137,6 @@
     "size": "16 unidades",
     "price": 9290,
     "referencePrice": 9990,
-    "weeklyPrices": [
-      9290,
-      9290,
-      8890,
-      9490
-    ],
     "co2Grams": 4070,
     "packagingGrams": 39,
     "recycledPercent": 15,
@@ -2957,12 +2153,6 @@
     "size": "16 unidades",
     "price": 9990,
     "referencePrice": 9990,
-    "weeklyPrices": [
-      9990,
-      9790,
-      10190,
-      9990
-    ],
     "co2Grams": 3720,
     "packagingGrams": 34,
     "recycledPercent": 30,
@@ -2979,12 +2169,6 @@
     "size": "16 unidades",
     "price": 10490,
     "referencePrice": 9990,
-    "weeklyPrices": [
-      10490,
-      10090,
-      10490,
-      10290
-    ],
     "co2Grams": 3220,
     "packagingGrams": 32,
     "recycledPercent": 40,
@@ -3001,12 +2185,6 @@
     "size": "16 unidades",
     "price": 8990,
     "referencePrice": 10990,
-    "weeklyPrices": [
-      8990,
-      9230,
-      8990,
-      9470
-    ],
     "co2Grams": 5300,
     "packagingGrams": 48,
     "recycledPercent": 0,
@@ -3023,12 +2201,6 @@
     "size": "16 unidades",
     "price": 9390,
     "referencePrice": 10990,
-    "weeklyPrices": [
-      9390,
-      9390,
-      8990,
-      9630
-    ],
     "co2Grams": 4650,
     "packagingGrams": 43,
     "recycledPercent": 17,
@@ -3045,12 +2217,6 @@
     "size": "16 unidades",
     "price": 10990,
     "referencePrice": 10990,
-    "weeklyPrices": [
-      10990,
-      10750,
-      11230,
-      10990
-    ],
     "co2Grams": 4120,
     "packagingGrams": 37,
     "recycledPercent": 30,
@@ -3067,12 +2233,6 @@
     "size": "16 unidades",
     "price": 11990,
     "referencePrice": 10990,
-    "weeklyPrices": [
-      11990,
-      11510,
-      11990,
-      11750
-    ],
     "co2Grams": 3620,
     "packagingGrams": 35,
     "recycledPercent": 42,
@@ -3089,12 +2249,6 @@
     "size": "80 unidades",
     "price": 1280,
     "referencePrice": 1490,
-    "weeklyPrices": [
-      1280,
-      1350,
-      1280,
-      1420
-    ],
     "co2Grams": 720,
     "packagingGrams": 27,
     "recycledPercent": 0,
@@ -3111,12 +2265,6 @@
     "size": "80 unidades",
     "price": 1350,
     "referencePrice": 1490,
-    "weeklyPrices": [
-      1350,
-      1350,
-      1280,
-      1420
-    ],
     "co2Grams": 555,
     "packagingGrams": 22,
     "recycledPercent": 20,
@@ -3133,12 +2281,6 @@
     "size": "80 unidades",
     "price": 1490,
     "referencePrice": 1490,
-    "weeklyPrices": [
-      1490,
-      1420,
-      1560,
-      1490
-    ],
     "co2Grams": 510,
     "packagingGrams": 25,
     "recycledPercent": 35,
@@ -3155,12 +2297,6 @@
     "size": "80 unidades",
     "price": 1690,
     "referencePrice": 1490,
-    "weeklyPrices": [
-      1690,
-      1550,
-      1690,
-      1620
-    ],
     "co2Grams": 392,
     "packagingGrams": 19,
     "recycledPercent": 45,
@@ -3177,12 +2313,6 @@
     "size": "250 ml",
     "price": 1790,
     "referencePrice": 2690,
-    "weeklyPrices": [
-      1790,
-      1880,
-      1790,
-      1970
-    ],
     "co2Grams": 785,
     "packagingGrams": 42,
     "recycledPercent": 0,
@@ -3199,12 +2329,6 @@
     "size": "250 ml",
     "price": 2250,
     "referencePrice": 2690,
-    "weeklyPrices": [
-      2250,
-      2250,
-      2070,
-      2340
-    ],
     "co2Grams": 640,
     "packagingGrams": 37,
     "recycledPercent": 15,
@@ -3221,12 +2345,6 @@
     "size": "250 ml",
     "price": 2690,
     "referencePrice": 2690,
-    "weeklyPrices": [
-      2690,
-      2600,
-      2780,
-      2690
-    ],
     "co2Grams": 590,
     "packagingGrams": 34,
     "recycledPercent": 35,
@@ -3243,12 +2361,6 @@
     "size": "250 ml",
     "price": 2890,
     "referencePrice": 2690,
-    "weeklyPrices": [
-      2890,
-      2710,
-      2890,
-      2800
-    ],
     "co2Grams": 442,
     "packagingGrams": 29,
     "recycledPercent": 50,
@@ -3265,12 +2377,6 @@
     "size": "2 unidades",
     "price": 1090,
     "referencePrice": 2290,
-    "weeklyPrices": [
-      1090,
-      1190,
-      1090,
-      1290
-    ],
     "co2Grams": 232,
     "packagingGrams": 13,
     "recycledPercent": 0,
@@ -3287,12 +2393,6 @@
     "size": "2 unidades",
     "price": 1690,
     "referencePrice": 2290,
-    "weeklyPrices": [
-      1690,
-      1690,
-      1490,
-      1790
-    ],
     "co2Grams": 193,
     "packagingGrams": 11,
     "recycledPercent": 10,
@@ -3309,12 +2409,6 @@
     "size": "2 unidades",
     "price": 2290,
     "referencePrice": 2290,
-    "weeklyPrices": [
-      2290,
-      2190,
-      2390,
-      2290
-    ],
     "co2Grams": 145,
     "packagingGrams": 9,
     "recycledPercent": 45,
@@ -3331,12 +2425,6 @@
     "size": "2 unidades",
     "price": 2890,
     "referencePrice": 2290,
-    "weeklyPrices": [
-      2890,
-      2690,
-      2890,
-      2790
-    ],
     "co2Grams": 112,
     "packagingGrams": 8,
     "recycledPercent": 55,
@@ -3353,12 +2441,6 @@
     "size": "1,5 L",
     "price": 1090,
     "referencePrice": 1190,
-    "weeklyPrices": [
-      1090,
-      1120,
-      1090,
-      1150
-    ],
     "co2Grams": 480,
     "packagingGrams": 41,
     "recycledPercent": 0,
@@ -3375,12 +2457,6 @@
     "size": "1,5 L",
     "price": 1150,
     "referencePrice": 1190,
-    "weeklyPrices": [
-      1150,
-      1150,
-      1090,
-      1180
-    ],
     "co2Grams": 375,
     "packagingGrams": 37,
     "recycledPercent": 20,
@@ -3397,12 +2473,6 @@
     "size": "1,5 L",
     "price": 1190,
     "referencePrice": 1190,
-    "weeklyPrices": [
-      1190,
-      1160,
-      1220,
-      1190
-    ],
     "co2Grams": 313,
     "packagingGrams": 35,
     "recycledPercent": 40,
@@ -3419,12 +2489,6 @@
     "size": "1,5 L",
     "price": 1260,
     "referencePrice": 1190,
-    "weeklyPrices": [
-      1260,
-      1200,
-      1260,
-      1230
-    ],
     "co2Grams": 259,
     "packagingGrams": 32,
     "recycledPercent": 65,
@@ -3441,12 +2505,6 @@
     "size": "1,5 L",
     "price": 1690,
     "referencePrice": 1990,
-    "weeklyPrices": [
-      1690,
-      1780,
-      1690,
-      1870
-    ],
     "co2Grams": 815,
     "packagingGrams": 43,
     "recycledPercent": 0,
@@ -3463,12 +2521,6 @@
     "size": "1,5 L",
     "price": 1890,
     "referencePrice": 1990,
-    "weeklyPrices": [
-      1890,
-      1890,
-      1710,
-      1980
-    ],
     "co2Grams": 672,
     "packagingGrams": 39,
     "recycledPercent": 23,
@@ -3485,12 +2537,6 @@
     "size": "1,5 L",
     "price": 1990,
     "referencePrice": 1990,
-    "weeklyPrices": [
-      1990,
-      1900,
-      2080,
-      1990
-    ],
     "co2Grams": 597,
     "packagingGrams": 35,
     "recycledPercent": 50,
@@ -3507,12 +2553,6 @@
     "size": "1,5 L",
     "price": 2250,
     "referencePrice": 1990,
-    "weeklyPrices": [
-      2250,
-      2070,
-      2250,
-      2160
-    ],
     "co2Grams": 463,
     "packagingGrams": 33,
     "recycledPercent": 70,
@@ -3529,12 +2569,6 @@
     "size": "1,5 L",
     "price": 1590,
     "referencePrice": 2050,
-    "weeklyPrices": [
-      1590,
-      1680,
-      1590,
-      1770
-    ],
     "co2Grams": 755,
     "packagingGrams": 41,
     "recycledPercent": 0,
@@ -3551,12 +2585,6 @@
     "size": "1,5 L",
     "price": 1790,
     "referencePrice": 2050,
-    "weeklyPrices": [
-      1790,
-      1790,
-      1610,
-      1880
-    ],
     "co2Grams": 591,
     "packagingGrams": 38,
     "recycledPercent": 22,
@@ -3573,12 +2601,6 @@
     "size": "1,5 L",
     "price": 2050,
     "referencePrice": 2050,
-    "weeklyPrices": [
-      2050,
-      1960,
-      2140,
-      2050
-    ],
     "co2Grams": 635,
     "packagingGrams": 36,
     "recycledPercent": 43,
@@ -3595,12 +2617,6 @@
     "size": "1,5 L",
     "price": 2250,
     "referencePrice": 2050,
-    "weeklyPrices": [
-      2250,
-      2070,
-      2250,
-      2160
-    ],
     "co2Grams": 460,
     "packagingGrams": 33,
     "recycledPercent": 62,
@@ -3617,12 +2633,6 @@
     "size": "1 L",
     "price": 990,
     "referencePrice": 1250,
-    "weeklyPrices": [
-      990,
-      1035,
-      990,
-      1080
-    ],
     "co2Grams": 751,
     "packagingGrams": 37,
     "recycledPercent": 0,
@@ -3639,12 +2649,6 @@
     "size": "1 L",
     "price": 1090,
     "referencePrice": 1250,
-    "weeklyPrices": [
-      1090,
-      1090,
-      1000,
-      1135
-    ],
     "co2Grams": 595,
     "packagingGrams": 34,
     "recycledPercent": 8,
@@ -3661,12 +2665,6 @@
     "size": "1 L",
     "price": 1190,
     "referencePrice": 1250,
-    "weeklyPrices": [
-      1190,
-      1145,
-      1235,
-      1190
-    ],
     "co2Grams": 510,
     "packagingGrams": 32,
     "recycledPercent": 17,
@@ -3683,12 +2681,6 @@
     "size": "1 L",
     "price": 1290,
     "referencePrice": 1250,
-    "weeklyPrices": [
-      1290,
-      1200,
-      1290,
-      1245
-    ],
     "co2Grams": 437,
     "packagingGrams": 29,
     "recycledPercent": 25,
@@ -3705,12 +2697,6 @@
     "size": "500 ml",
     "price": 790,
     "referencePrice": 1090,
-    "weeklyPrices": [
-      790,
-      835,
-      790,
-      880
-    ],
     "co2Grams": 360,
     "packagingGrams": 26,
     "recycledPercent": 0,
@@ -3727,12 +2713,6 @@
     "size": "500 ml",
     "price": 890,
     "referencePrice": 1090,
-    "weeklyPrices": [
-      890,
-      890,
-      800,
-      935
-    ],
     "co2Grams": 290,
     "packagingGrams": 23,
     "recycledPercent": 18,
@@ -3749,12 +2729,6 @@
     "size": "500 ml",
     "price": 1090,
     "referencePrice": 1090,
-    "weeklyPrices": [
-      1090,
-      1045,
-      1135,
-      1090
-    ],
     "co2Grams": 248,
     "packagingGrams": 21,
     "recycledPercent": 40,
@@ -3771,12 +2745,6 @@
     "size": "500 ml",
     "price": 1190,
     "referencePrice": 1090,
-    "weeklyPrices": [
-      1190,
-      1100,
-      1190,
-      1145
-    ],
     "co2Grams": 197,
     "packagingGrams": 20,
     "recycledPercent": 50,
@@ -3793,12 +2761,6 @@
     "size": "500 ml",
     "price": 890,
     "referencePrice": 1190,
-    "weeklyPrices": [
-      890,
-      945,
-      890,
-      1000
-    ],
     "co2Grams": 340,
     "packagingGrams": 28,
     "recycledPercent": 0,
@@ -3815,12 +2777,6 @@
     "size": "500 ml",
     "price": 990,
     "referencePrice": 1190,
-    "weeklyPrices": [
-      990,
-      990,
-      890,
-      1045
-    ],
     "co2Grams": 285,
     "packagingGrams": 25,
     "recycledPercent": 18,
@@ -3837,12 +2793,6 @@
     "size": "500 ml",
     "price": 1190,
     "referencePrice": 1190,
-    "weeklyPrices": [
-      1190,
-      1135,
-      1245,
-      1190
-    ],
     "co2Grams": 243,
     "packagingGrams": 23,
     "recycledPercent": 38,
@@ -3859,12 +2809,6 @@
     "size": "500 ml",
     "price": 1290,
     "referencePrice": 1190,
-    "weeklyPrices": [
-      1290,
-      1180,
-      1290,
-      1235
-    ],
     "co2Grams": 191,
     "packagingGrams": 21,
     "recycledPercent": 55,
@@ -3881,12 +2825,6 @@
     "size": "350 ml",
     "price": 790,
     "referencePrice": 990,
-    "weeklyPrices": [
-      790,
-      835,
-      790,
-      880
-    ],
     "co2Grams": 242,
     "packagingGrams": 18,
     "recycledPercent": 20,
@@ -3903,12 +2841,6 @@
     "size": "350 ml",
     "price": 890,
     "referencePrice": 990,
-    "weeklyPrices": [
-      890,
-      890,
-      800,
-      935
-    ],
     "co2Grams": 204,
     "packagingGrams": 16,
     "recycledPercent": 40,
@@ -3925,12 +2857,6 @@
     "size": "350 ml",
     "price": 990,
     "referencePrice": 990,
-    "weeklyPrices": [
-      990,
-      945,
-      1035,
-      990
-    ],
     "co2Grams": 210,
     "packagingGrams": 15,
     "recycledPercent": 52,
@@ -3947,12 +2873,6 @@
     "size": "350 ml",
     "price": 1090,
     "referencePrice": 990,
-    "weeklyPrices": [
-      1090,
-      1000,
-      1090,
-      1045
-    ],
     "co2Grams": 153,
     "packagingGrams": 14,
     "recycledPercent": 68,

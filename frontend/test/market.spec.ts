@@ -292,9 +292,6 @@ test('a smaller budget retains all units and the suggestion shows its total foot
   await expect(dialog.getByRole('tooltip')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(dialog.getByRole('tooltip')).toBeHidden()
-  await dialog.getByText('Plan de compra por semana', { exact: true }).click()
-  await expect(dialog).toContainText('$2.380')
-  await expect(dialog).toContainText('Semana 3')
   await expect(dialog).toBeInViewport()
   expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
 })
@@ -336,9 +333,6 @@ test('applying a priority with no extra budget groups two substitutions into one
   await expect(list.getByRole('listitem')).toHaveCount(1)
   await expect(list).toContainText('2 × Arroz')
   await expect(list).toContainText('$2.580')
-  await dialog.getByText('Plan de compra por semana', { exact: true }).click()
-  await expect(dialog.locator('details li')).toHaveCount(1)
-  await expect(dialog.locator('details li')).toContainText('2 × Arroz')
 })
 
 test('the automatic suggestion can be retried with the same items after failure', async ({

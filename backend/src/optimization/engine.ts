@@ -138,21 +138,11 @@ function solve(basket: ReturnType<typeof prepare>, request: OptimizationRequest)
   return best
 }
 
-function schedule(product: Product, quantity: number): OptimizationResult['plan'][number] {
-  const prices = product.weeklyPrices
-  let index = 0
-  for (let i = 1; i < prices.length; i++) {
-    if (prices[i] < prices[index]) index = i
-  }
-  return { productId: product.id, quantity, week: index + 1, cost: quantity * prices[index] }
-}
-
 /** Receives a validated request and an authoritative catalog snapshot. */
 export function optimize(request: OptimizationRequest, products: Product[]): OptimizationResult {
   const basket = prepare(request.items, products)
   const selected = solve(basket, request)
   const items: OptimizationResult['items'] = []
-  const plan: OptimizationResult['plan'] = []
   let originalCost = 0
   let originalCo2Grams = 0
   for (let step = selected.path; step; step = step.next) {
@@ -161,7 +151,6 @@ export function optimize(request: OptimizationRequest, products: Product[]): Opt
     originalCost += original.price * quantity
     originalCo2Grams += original.co2Grams * quantity
     items.push({ originalId: original.id, productId: product.id, quantity, score: rating })
-    plan.push(schedule(product, quantity))
   }
   return {
     feasible: basket.minimumCost <= request.budget,
@@ -172,6 +161,5 @@ export function optimize(request: OptimizationRequest, products: Product[]): Opt
     originalCo2Grams,
     totalCo2Grams: selected.emissions,
     items,
-    plan,
   }
 }

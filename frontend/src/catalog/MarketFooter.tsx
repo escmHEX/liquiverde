@@ -168,13 +168,6 @@ export default function MarketFooter({ onSearch, onList }: FooterProps) {
               <b>Aplicar preferencias</b>.
             </p>
           </details>
-          <details name="shopping-help">
-            <summary>¿Qué puedo comprar cada semana?</summary>
-            <p>
-              En tu lista sugerida, abre <b>Plan de compra por semana</b> para ver qué productos
-              comprar y cuánto gastarías cada semana.
-            </p>
-          </details>
         </section>
       </dialog>
     </footer>
