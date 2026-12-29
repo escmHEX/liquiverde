@@ -10,7 +10,7 @@ El [archivo de productos](../backend/prisma/products.json) reúne 180 productos 
 | Lácteos | 36 | 9 |
 | Aseo del hogar | 32 | 8 |
 
-Los precios se expresan en pesos chilenos por unidad de venta. Se basan en rangos observados en Chile en diciembre de 2026. Las marcas y las series de cuatro semanas son ficticias.
+Los precios se expresan en pesos chilenos por unidad de venta. Se basan en rangos observados en Chile en diciembre de 2026. Las marcas son ficticias.
 
 ## Ejemplo de equivalencia
 
@@ -28,7 +28,7 @@ Prueba la búsqueda con `arroz` o con el código `9520000000011`. Los códigos d
 ## Datos de cada producto
 
 - `groupId` identifica el grupo de equivalentes. `size` describe el contenido del envase o la cantidad de unidades.
-- `price` es el precio actual y coincide con la primera semana de `weeklyPrices`. Las tres semanas siguientes permiten planificar la compra. `referencePrice` es común al grupo y se usa para calcular el puntaje.
+- `price` es el precio actual. `referencePrice` es común al grupo y se usa para calcular el puntaje.
 - `co2Grams` estima la huella de una unidad de venta en gramos de CO₂e. `packagingGrams` indica el peso del envase y `recycledPercent` su porcentaje de material reciclado.
 - `localPercent` representa la participación local en la producción y `fairTrade` indica comercio justo.
 

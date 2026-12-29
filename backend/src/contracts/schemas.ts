@@ -19,7 +19,6 @@ export const MAX_CATALOG_FACET_VALUE_LENGTH = 80
 export const MAX_BASKET_ITEMS = 20
 export const MAX_QUANTITY = 20
 export const MAX_BUDGET = 10_000_000
-export const PLAN_WEEKS = 4
 const POSTGRES_INT_MAX = 2_147_483_647
 export const MAX_CATALOG_PRICE = POSTGRES_INT_MAX
 
@@ -50,28 +49,22 @@ const requiredLabelSchema = z
   .min(1)
   .refine((value) => value.trim().length > 0)
 
-export const productSchema = z
-  .strictObject({
-    id: productIdSchema,
-    barcode: z.string().regex(BARCODE_PATTERN),
-    name: requiredLabelSchema,
-    brand: requiredLabelSchema,
-    category: requiredLabelSchema.max(MAX_CATEGORY_LENGTH),
-    groupId: productIdSchema,
-    size: requiredLabelSchema,
-    price: productPriceSchema,
-    referencePrice: productPriceSchema,
-    weeklyPrices: z.array(productPriceSchema).length(PLAN_WEEKS),
-    co2Grams: productWeightSchema,
-    packagingGrams: productWeightSchema,
-    recycledPercent: percentSchema,
-    localPercent: percentSchema,
-    fairTrade: z.boolean(),
-  })
-  .refine((product) => product.weeklyPrices[0] === product.price, {
-    path: ['weeklyPrices', 0],
-    error: 'The first weekly price must match the current price',
-  }) satisfies z.ZodType<Product>
+export const productSchema = z.strictObject({
+  id: productIdSchema,
+  barcode: z.string().regex(BARCODE_PATTERN),
+  name: requiredLabelSchema,
+  brand: requiredLabelSchema,
+  category: requiredLabelSchema.max(MAX_CATEGORY_LENGTH),
+  groupId: productIdSchema,
+  size: requiredLabelSchema,
+  price: productPriceSchema,
+  referencePrice: productPriceSchema,
+  co2Grams: productWeightSchema,
+  packagingGrams: productWeightSchema,
+  recycledPercent: percentSchema,
+  localPercent: percentSchema,
+  fairTrade: z.boolean(),
+}) satisfies z.ZodType<Product>
 
 function optionalQueryText(maxLength: number) {
   return z

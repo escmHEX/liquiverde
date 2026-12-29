@@ -68,7 +68,3 @@ $$
 Se elige la lista con mayor valor de $U$ dentro del límite. Si un criterio es constante, decide el otro. Si el costo y el puntaje empatan, se prefiere la menor huella y luego la menor cantidad de cambios.
 
 Si el presupuesto fuera de 3.000 CLP, faltarían 270 CLP para comprar todo. La API devuelve la lista completa más económica e indica que supera el presupuesto.
-
-## Plan de cuatro semanas
-
-Para cada producto de la sugerencia se elige la primera semana con el precio más bajo. En el ejemplo equilibrado, las dos bolsas de arroz cuestan 2.580 CLP en la semana 3 y los tallarines 990 CLP en la semana 4. Si puedes esperar, el plan suma **3.570 CLP**. El cálculo supone que hay stock y que cada visita no añade gastos.

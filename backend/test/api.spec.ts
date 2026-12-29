@@ -20,7 +20,6 @@ const original: Product = {
   size: '250 g',
   price: 2000,
   referencePrice: 2000,
-  weeklyPrices: [2000, 2000, 2000, 2000],
   co2Grams: 450,
   packagingGrams: 20,
   recycledPercent: 0,
@@ -34,7 +33,6 @@ const alternative: Product = {
   barcode: '9520000000011',
   brand: 'Marca Dos',
   price: 1500,
-  weeklyPrices: [1500, 1350, 1500, 1500],
   co2Grams: 300,
   recycledPercent: 50,
 }
@@ -268,7 +266,7 @@ describe('LiquiVerde HTTP API', () => {
       .send(basket)
       .expect(200)
 
-    expect(response.body).toMatchObject({
+    expect(response.body).toEqual({
       feasible: true,
       minimumCost: 3000,
       originalCost: 4000,
@@ -284,7 +282,6 @@ describe('LiquiVerde HTTP API', () => {
           score: expect.any(Number),
         },
       ],
-      plan: [{ productId: alternative.id, quantity: 2, week: 2, cost: 2700 }],
     })
   })
 
@@ -460,8 +457,15 @@ describe('LiquiVerde HTTP API', () => {
     expect(document.components.schemas.OptimizationRequestDto.required).toEqual(
       expect.arrayContaining(['items', 'budget']),
     )
-    expect(document.components.schemas.OptimizationResultDto.required).toEqual(
-      expect.arrayContaining(['feasible', 'minimumCost', 'items', 'plan']),
-    )
+    expect([...document.components.schemas.OptimizationResultDto.required].sort()).toEqual([
+      'feasible',
+      'items',
+      'minimumCost',
+      'originalCo2Grams',
+      'originalCost',
+      'savings',
+      'totalCo2Grams',
+      'totalCost',
+    ])
   })
 })

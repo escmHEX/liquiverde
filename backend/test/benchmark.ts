@@ -64,7 +64,6 @@ function tradeoffCatalog(): Product[] {
         groupId: `stress-${group}`,
         price,
         referencePrice: price,
-        weeklyPrices: [price, price - 50, price, price + 25],
         co2Grams: (3 - option) * 350 + ((group * 37) % 150),
         packagingGrams: 21 - option * 4,
         localPercent: 25 + option * 22,

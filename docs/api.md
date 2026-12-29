@@ -6,9 +6,9 @@ Todas las rutas usan el prefijo `/api/v1`. Puedes probarlas en [Swagger](http://
 | --- | --- |
 | `GET /catalog` | Consultar grupos de productos equivalentes. Con `view=products` se obtiene una ficha por producto. |
 | `GET /products` | Obtener una página de productos sin agrupar. |
-| `GET /products/{id}` | Consultar el detalle, la puntuación y los precios semanales. |
+| `GET /products/{id}` | Consultar el detalle y la puntuación. |
 | `GET /barcodes/{code}` | Identificar un alimento externo. Muestra el enlace de atribución que devuelve `sourceUrl`. |
-| `POST /optimize` | Calcular el ahorro, el impacto y el plan semanal de una lista. |
+| `POST /optimize` | Calcular el ahorro y el impacto de una lista. |
 | `GET /health` | Comprobar que la API responde. |
 
 ## Buscar y filtrar

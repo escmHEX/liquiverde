@@ -8,7 +8,6 @@ export interface Product {
   size: string
   price: number
   referencePrice: number
-  weeklyPrices: number[]
   co2Grams: number
   packagingGrams: number
   recycledPercent: number
@@ -76,5 +75,4 @@ export interface OptimizationResult {
   originalCo2Grams: number
   totalCo2Grams: number
   items: Selection[]
-  plan: { productId: string; quantity: number; week: number; cost: number }[]
 }

@@ -17,7 +17,6 @@ model Product {
   size            String
   price           Int
   referencePrice  Int
-  weeklyPrices    Int[]
   co2Grams        Int
   packagingGrams  Int
   recycledPercent Int

@@ -37,7 +37,6 @@ import {
   MAX_PRODUCT_PAGE_SIZE,
   MAX_QUANTITY,
   MAX_SEARCH_LENGTH,
-  PLAN_WEEKS,
   PRODUCT_ID_PATTERN,
   catalogSorts,
   priorities,
@@ -172,16 +171,6 @@ export class ProductDto implements Product {
 
   @ApiProperty({ ...positiveMoney, description: 'Reference unit price in CLP.' })
   referencePrice!: number
-
-  @ApiProperty({
-    type: 'array',
-    minItems: PLAN_WEEKS,
-    maxItems: PLAN_WEEKS,
-    items: positiveMoney,
-    description:
-      'Unit prices in CLP for weeks 1 through 4. The first value is the current unit price.',
-  })
-  weeklyPrices!: number[]
 
   @ApiProperty(weight)
   co2Grams!: number
@@ -329,22 +318,6 @@ export class SelectionDto implements Selection {
   score!: number
 }
 
-type PlannedPurchase = OptimizationResult['plan'][number]
-
-export class PlannedPurchaseDto implements PlannedPurchase {
-  @ApiProperty(productId)
-  productId!: string
-
-  @ApiProperty({ type: 'integer', minimum: 1 })
-  quantity!: number
-
-  @ApiProperty({ type: 'integer', minimum: 1, maximum: PLAN_WEEKS })
-  week!: number
-
-  @ApiProperty(positiveMoney)
-  cost!: number
-}
-
 export class OptimizationResultDto implements OptimizationResult {
   @ApiProperty({
     type: 'boolean',
@@ -375,9 +348,6 @@ export class OptimizationResultDto implements OptimizationResult {
 
   @ApiProperty({ type: [SelectionDto] })
   items!: SelectionDto[]
-
-  @ApiProperty({ type: [PlannedPurchaseDto] })
-  plan!: PlannedPurchaseDto[]
 }
 
 export class ApiErrorDto implements ApiError {

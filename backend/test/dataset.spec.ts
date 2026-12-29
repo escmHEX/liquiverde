@@ -104,7 +104,7 @@ describe('demo product dataset', () => {
     }
   })
 
-  it('offers equivalent alternatives with price, emissions, and weekly price variation', () => {
+  it('offers equivalent alternatives with tradeoffs between price and emissions', () => {
     const groups = new Map<string, Product[]>()
     for (const product of products) {
       const group = groups.get(product.groupId)
@@ -128,11 +128,6 @@ describe('demo product dataset', () => {
         ),
       )
       expect(priceEmissionsTradeoff, groupId).toBe(true)
-
-      const hasChangingPrices = group.some((product) =>
-        product.weeklyPrices.some((price) => price !== product.price),
-      )
-      expect(hasChangingPrices, groupId).toBe(true)
     }
   })
 })

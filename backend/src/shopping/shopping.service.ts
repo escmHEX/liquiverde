@@ -34,12 +34,10 @@ function card(product: Product): CatalogItem {
 }
 
 function detail(product: Product) {
-  const { referencePrice, weeklyPrices, packagingGrams, recycledPercent, localPercent, fairTrade } =
-    product
+  const { referencePrice, packagingGrams, recycledPercent, localPercent, fairTrade } = product
   return {
     ...card(product),
     referencePrice,
-    weeklyPrices,
     packagingGrams,
     recycledPercent,
     localPercent,
