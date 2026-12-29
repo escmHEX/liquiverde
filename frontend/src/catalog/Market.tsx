@@ -1,0 +1,241 @@
+import { useRef } from 'react'
+import { ArrowDown, ArrowRight, Leaf, Plus, Search, ShoppingBag, X } from '../icons'
+import haul from '../assets/haul.webp'
+import type { Item, Store } from '../store'
+import BarcodeLookup from './BarcodeLookup'
+import './market.css'
+
+const barcodePattern = /^[0-9]{8,14}$/
+
+function ProductCard({ item, store, eager }: { item: Item; store: Store; eager: boolean }) {
+  const quantity = store.cart.find((line) => line.productId === item.id)?.quantity ?? 0
+  const atLimit = quantity >= 20 || (quantity === 0 && store.cart.length >= 20)
+  const productLabel = `${item.name} de ${item.brand}`
+
+  return (
+    <article className="market-card">
+      <button
+        className="market-product-photo"
+        type="button"
+        onClick={() => store.show(item)}
+        aria-label={`Comparar marcas de ${productLabel}`}
+      >
+        <span className="market-compare-tag">Comparar marcas</span>
+        <img
+          src={store.photo(item)}
+          alt=""
+          width="312"
+          height="312"
+          loading={eager ? 'eager' : 'lazy'}
+        />
+      </button>
+      <div className="market-card-body">
+        <span className="market-product-brand">{item.brand}</span>
+        <h3>{item.name}</h3>
+        <span className="market-product-size">{item.size}</span>
+        <div className="market-card-price">
+          <strong>{store.money(item.price)}</strong>
+          {quantity > 0 && <small>{quantity} en tu lista</small>}
+        </div>
+        <button
+          className="market-add"
+          type="button"
+          onClick={() => store.add(item)}
+          disabled={atLimit}
+          aria-label={`Agregar ${productLabel} a la lista`}
+        >
+          {!atLimit && <Plus aria-hidden="true" size={18} />}
+          {atLimit ? 'Límite alcanzado' : 'Agregar'}
+        </button>
+      </div>
+    </article>
+  )
+}
+
+export default function Market(s: Store) {
+  const searchInput = useRef<HTMLInputElement>(null)
+  const productsHeading = useRef<HTMLHeadingElement>(null)
+  const query = s.search.trim()
+  const filtered = Boolean(query || s.category)
+  const barcode =
+    s.products.length === 0 &&
+    barcodePattern.test(query) &&
+    !s.catalog.some((item) => item.barcode === query)
+  const resultTitle = query ? 'Resultados de búsqueda' : s.category || 'Productos para tu lista'
+  const listLabel = `Mi lista, ${s.count} ${s.count === 1 ? 'unidad' : 'unidades'}`
+
+  function goToProducts() {
+    productsHeading.current?.focus({ preventScroll: true })
+    productsHeading.current?.scrollIntoView({ block: 'start' })
+  }
+
+  function reset() {
+    s.setSearch('')
+    s.setCategory('')
+  }
+
+  return (
+    <div className="market">
+      <header className="market-header">
+        <div className="market-wrap market-header-row">
+          <button
+            className="market-brand"
+            type="button"
+            onClick={() => {
+              reset()
+              window.scrollTo(0, 0)
+            }}
+            aria-label="LiquiVerde, inicio"
+          >
+            <span>
+              <Leaf size={25} aria-hidden="true" strokeWidth={2.5} />
+            </span>
+            LiquiVerde
+          </button>
+          <form
+            className="market-search"
+            role="search"
+            onSubmit={(event) => {
+              event.preventDefault()
+              goToProducts()
+            }}
+          >
+            <button className="market-search-submit" type="submit" aria-label="Buscar">
+              <Search size={21} aria-hidden="true" />
+            </button>
+            <input
+              ref={searchInput}
+              type="search"
+              maxLength={120}
+              aria-label="Buscar por producto o código de barras"
+              placeholder="Busca un producto o código de barras"
+              value={s.search}
+              onChange={(event) => s.setSearch(event.target.value)}
+            />
+            {s.search && (
+              <button
+                className="market-search-end"
+                type="button"
+                onClick={() => {
+                  s.setSearch('')
+                  searchInput.current?.focus()
+                }}
+                aria-label="Borrar búsqueda"
+              >
+                <X size={19} aria-hidden="true" />
+              </button>
+            )}
+          </form>
+          <button
+            className="market-list-button"
+            type="button"
+            onClick={s.openCart}
+            aria-label={listLabel}
+          >
+            <ShoppingBag size={21} aria-hidden="true" />
+            <span>Mi lista</span>
+            <strong>{s.count}</strong>
+          </button>
+        </div>
+      </header>
+      <nav className="market-categories" aria-label="Categorías de productos">
+        <div className="market-wrap market-categories-row">
+          <button type="button" aria-pressed={!s.category} onClick={() => s.setCategory('')}>
+            Todos
+          </button>
+          {s.categories.map((category) => (
+            <button
+              key={category}
+              type="button"
+              aria-pressed={s.category === category}
+              onClick={() => s.setCategory(category)}
+            >
+              {category}
+            </button>
+          ))}
+        </div>
+      </nav>
+      <main className="market-wrap market-main">
+        {!filtered && (
+          <section className="market-hero" aria-labelledby="market-title">
+            <img src={haul} width="1983" height="793" alt="" fetchPriority="high" />
+            <div className="market-hero-copy">
+              <h1 id="market-title">Arma tu lista de compras</h1>
+              <p>Elige tus productos y revisa si te alcanza el presupuesto.</p>
+              <button className="market-primary" type="button" onClick={goToProducts}>
+                Explorar productos <ArrowDown size={17} aria-hidden="true" />
+              </button>
+            </div>
+          </section>
+        )}
+        <section className="market-products" aria-labelledby="market-products-title">
+          <div className="market-products-head">
+            <div>
+              {filtered ? (
+                <h1 id="market-products-title" ref={productsHeading} tabIndex={-1}>
+                  {resultTitle}
+                </h1>
+              ) : (
+                <h2 id="market-products-title" ref={productsHeading} tabIndex={-1}>
+                  {resultTitle}
+                </h2>
+              )}
+              {query && (
+                <p role="status">
+                  {s.products.length === 1 ? '1 resultado' : `${s.products.length} resultados`} para{' '}
+                  <bdi>{query}</bdi>
+                </p>
+              )}
+            </div>
+            {filtered ? (
+              <button
+                type="button"
+                className="market-clear"
+                onClick={() => {
+                  reset()
+                  searchInput.current?.focus()
+                }}
+              >
+                Limpiar filtros <X size={15} aria-hidden="true" />
+              </button>
+            ) : (
+              <button type="button" className="market-clear" onClick={s.openCart}>
+                Ver mi lista <ArrowRight size={17} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+          {s.products.length > 0 ? (
+            <div className="market-grid">
+              {s.products.map((item, index) => (
+                <ProductCard key={item.id} item={item} store={s} eager={index < 5} />
+              ))}
+            </div>
+          ) : (
+            <div className="market-empty">
+              <Search size={31} aria-hidden="true" />
+              <h2>{barcode ? 'Este código no está en el catálogo' : 'No encontramos productos'}</h2>
+              {barcode ? (
+                <BarcodeLookup key={query} code={query} />
+              ) : (
+                <p>
+                  {s.category
+                    ? 'Elige otra categoría o cambia tu búsqueda.'
+                    : 'Busca por nombre, marca o código de barras.'}
+                </p>
+              )}
+              {filtered && (
+                <button
+                  type="button"
+                  className={barcode ? 'market-clear' : 'market-primary'}
+                  onClick={reset}
+                >
+                  Ver todos los productos
+                </button>
+              )}
+            </div>
+          )}
+        </section>
+      </main>
+    </div>
+  )
+}

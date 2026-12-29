@@ -1,0 +1,105 @@
+@import 'tailwindcss/utilities' layer(utilities);
+@font-face {
+  font-family: Manrope;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('./assets/manrope.woff2') format('woff2');
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+body {
+  font:
+    15px/1.45 Manrope,
+    Arial,
+    sans-serif;
+  color: #161d57;
+  background: #f7f8fc;
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+:where(button, a, summary, input, select):focus-visible {
+  outline: 3px solid #1762b0;
+  outline-offset: 3px;
+}
+img {
+  max-width: 100%;
+}
+svg {
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+.shop-message {
+  margin: 18vh auto 0;
+  max-width: 480px;
+  padding: 24px;
+  text-align: center;
+}
+.shop-message p {
+  margin: 16px auto;
+}
+.shop-message button {
+  background: #2e348c;
+  padding: 12px 20px;
+  border-radius: 9px;
+  color: white;
+  font-weight: 700;
+}
+
+.shop-notice {
+  position: fixed;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  width: max-content;
+  max-width: 92%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 10;
+}
+.shop-notice button {
+  pointer-events: auto;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-height: 38px;
+  padding-inline: 6px;
+  color: #ffdc55;
+  white-space: nowrap;
+}
+.shop-notice button:focus-visible {
+  outline-color: #ffdc55;
+}
+.shop-notice span {
+  display: block;
+  font-weight: 700;
+  color: white;
+  background: #202669;
+  padding: 8px 16px;
+  border-radius: 12px;
+  box-shadow: 0 6px 24px #161d5733;
+}
