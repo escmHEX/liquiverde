@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { ArrowDown, ArrowRight, Leaf, Plus, Search, ShoppingBag, X } from '../icons'
-import haul from '../assets/haul.webp'
+import { ArrowRight, Leaf, Plus, Search, ShoppingBag, X } from '../icons'
+import Carousel from './Carousel'
 import type { Item, Store } from '../store'
 import StoresButton from '../stores/StoresButton'
 import BarcodeLookup from './BarcodeLookup'
@@ -208,18 +208,7 @@ export default function Market(s: Store) {
         </div>
       </nav>
       <main className="market-wrap market-main">
-        {!filtered && (
-          <section className="market-hero" aria-labelledby="market-title">
-            <img src={haul} width="1983" height="793" alt="" fetchPriority="high" />
-            <div className="market-hero-copy">
-              <h1 id="market-title">¿Cuánto puedes ahorrar?</h1>
-              <p>Agrega tus productos para ver el ahorro y la huella de carbono de tu compra.</p>
-              <button className="market-primary" type="button" onClick={goToProducts}>
-                Explorar productos <ArrowDown size={17} aria-hidden="true" />
-              </button>
-            </div>
-          </section>
-        )}
+        {!filtered && <Carousel onExplore={goToProducts} />}
         <section className="market-products" aria-labelledby="market-products-title">
           <div className="market-products-head">
             <div>
