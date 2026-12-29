@@ -1,28 +1,35 @@
-# Catálogo de demostración
+# Catálogo de productos
 
-[El catálogo](../backend/prisma/products.json) contiene 100 productos ficticios en 25 grupos. Cada grupo reúne cuatro marcas con el mismo tipo de producto, uso y contenido por unidad de venta. Por ejemplo, el grupo de leche solo incluye leche entera UHT de 1 L y el de detergente líquido incluye 3 L con un rendimiento supuesto de 40 lavados por unidad. El optimizador puede sustituir una unidad por otra dentro del mismo grupo sin cambiar la cantidad solicitada.
+El [archivo de productos](../backend/prisma/products.json) reúne 180 productos en 45 grupos de cuatro marcas. Cada grupo comparte el tipo de producto, el formato y, cuando corresponde, la talla.
 
-En cada formato se asignaron cuatro series semanales dentro de un mismo segmento de precios. El orden de las marcas varía por producto. La huella y las condiciones de fabricación se asignan por separado. En el escenario de leche entera de 1 L, pasar de Grano Puente a Valle Lumbre reduce el costo de $1.160 a $990 y la huella estimada de 1.850 a 1.660 g de CO2e. Para el arroz de 1 kg, cambiar de Valle Lumbre a Grano Puente reduce el precio de $1.590 a $1.290, pero la huella sube de 3.800 a 4.500 g de CO2e.
+| Categoría | Productos | Grupos |
+| --- | ---: | ---: |
+| Despensa | 40 | 10 |
+| Bebidas | 36 | 9 |
+| Cuidado personal | 36 | 9 |
+| Lácteos | 36 | 9 |
+| Aseo del hogar | 32 | 8 |
 
-## Precios y formatos
+Los precios se expresan en pesos chilenos por unidad de venta. Se basan en rangos observados en Chile en diciembre de 2026. Las marcas y las series de cuatro semanas son ficticias.
 
-Los precios se expresan en pesos chilenos y varían según la marca y el formato. Solo se comparan alternativas equivalentes.
+## Ejemplo de equivalencia
 
-| Campo | Significado |
-| --- | --- |
-| `price` | Precio inicial por unidad de venta, en pesos chilenos enteros. |
-| `referencePrice` | Precio de comparación del escenario. Es común a las cuatro alternativas del grupo y sirve al componente económico del puntaje. |
-| `weeklyPrices` | Cuatro precios fijos del escenario, en orden de semana 1 a 4. La primera semana coincide con `price`. Los cambios simulan precios temporales y permiten reproducir la misma planificación con las mismas entradas. |
-| `co2Grams` | Gramos estimados de CO2 equivalente por unidad de venta. El escenario abarca insumos, elaboración, empaque y transporte a tienda. El uso doméstico y el fin de vida quedan fuera de ese límite. |
-| `packagingGrams` | Gramos del empaque por unidad de venta, incluidos sus componentes. |
-| `recycledPercent` | Porcentaje en masa del empaque que se supone fabricado con material reciclado. |
-| `localPercent` | Porcentaje supuesto del valor de producción aportado por insumos y procesos realizados en Chile. |
-| `fairTrade` | Indicador ficticio de comercio justo para demostrar su efecto en el puntaje. |
+Una bolsa de arroz de grano largo de 1 kg tiene cuatro alternativas. Los precios van de 1.290 CLP a 2.290 CLP. La alternativa más barata tiene la mayor huella estimada del grupo.
 
-## Alcance de las estimaciones
+| Marca | Precio actual | Huella estimada |
+| --- | ---: | ---: |
+| Grano Puente | 1.290 CLP | 4.500 g de CO₂e |
+| Valle Lumbre | 1.590 CLP | 3.800 g de CO₂e |
+| Raíz Cordillera | 1.790 CLP | 3.500 g de CO₂e |
+| Sur Albor | 2.290 CLP | 2.900 g de CO₂e |
 
-Las huellas, el peso y composición del empaque, y los indicadores sociales son supuestos independientes por alternativa. Los valores de cada producto, incluidos los de higiene y limpieza, se definieron para el escenario y carecen de una evaluación de ciclo de vida o auditoría de proveedores. La API devuelve la huella original y la de la lista elegida con los mismos supuestos.
+Prueba la búsqueda con `arroz` o con el código `9520000000011`. Los códigos de 13 dígitos son propios de este catálogo.
 
-## Probar el catálogo
+## Datos de cada producto
 
-Busca `arroz` o ingresa el código `9520000000011` para encontrar el arroz de Grano Puente. El código `9520000000417` identifica el detergente líquido de Casa Trigal. Los códigos tienen 13 dígitos, un dígito de control válido y el prefijo GS1 `952` de demostración. Su unicidad se limita a este catálogo.
+- `groupId` identifica el grupo de equivalentes. `size` describe el contenido del envase o la cantidad de unidades.
+- `price` es el precio actual y coincide con la primera semana de `weeklyPrices`. Las tres semanas siguientes permiten planificar la compra. `referencePrice` es común al grupo y se usa para calcular el puntaje.
+- `co2Grams` estima la huella de una unidad de venta en gramos de CO₂e. `packagingGrams` indica el peso del envase y `recycledPercent` su porcentaje de material reciclado.
+- `localPercent` representa la participación local en la producción y `fairTrade` indica comercio justo.
+
+Los datos ambientales y sociales son supuestos para comparar alternativas. Para evaluar productos reales se necesitarían mediciones y antecedentes de los proveedores.
