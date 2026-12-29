@@ -15,6 +15,8 @@ El comando inicia la tienda y la API, prepara PostgreSQL y carga los 180 product
 1. Busca un producto, código o categoría. Dentro de una categoría puedes filtrar por marca, precio y formato.
 2. Pulsa **Comparar marcas** para ver las alternativas o **Agregar** para llevar el producto a tu lista.
 3. Abre **Mi lista**. La sugerencia equilibra precio y sostenibilidad sin superar el total que elegiste. En **Preferencias** puedes cambiar la prioridad o fijar un presupuesto menor.
+4. Marca **Mantener** para conservar una marca y usa **Editar mi lista** para ajustar cantidades.
+5. Pulsa **Ir a pagar**, revisa las marcas y el total y elige **Confirmar pedido**. La API simula la confirmación contra entrega. Devuelve un número de pedido sin guardar datos personales, generar cobros ni enviar productos.
 
 Para detener la aplicación y conservar la base de datos, ejecuta
 
@@ -39,7 +41,7 @@ En **Tiendas** puedes buscar por comuna, ordenar por cercanía y abrir la ruta e
 
 Para instalar la aplicación, abre la tienda en la dirección local o por HTTPS y elige la opción de instalación del navegador. En iPhone, usa **Compartir** y **Añadir a pantalla de inicio** en Safari.
 
-Tras la primera descarga puedes consultar el catálogo, filtrar, armar tu lista y buscar tiendas sin conexión. Verás la fecha de los precios guardados. La lista y las preferencias se conservan mientras la página siga abierta. Las sugerencias, el mapa y las rutas necesitan conexión.
+Tras la primera descarga puedes consultar el catálogo, filtrar, armar tu lista y buscar tiendas sin conexión. Verás la fecha de los precios guardados. La lista y las preferencias se conservan mientras la página siga abierta. La confirmación de pedidos, las sugerencias, el mapa y las rutas necesitan conexión.
 
 ## Configuración y API
 
