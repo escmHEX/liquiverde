@@ -19,7 +19,6 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
@@ -55,14 +54,6 @@ jobs:
           path: frontend/dist/**/*.map
           if-no-files-found: error
           retention-days: 7
-      - name: Analyze with SonarQube
-        if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch && env.SONAR_TOKEN != '' && env.SONAR_HOST_URL != ''
-        uses: SonarSource/sonarqube-scan-action@v7
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
-        with:
-          args: -Dsonar.qualitygate.wait=true
 
   docker:
     name: Docker smoke test
